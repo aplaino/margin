@@ -12,6 +12,10 @@ struct Activity: Codable, Equatable {
   var model: String?
   var project: Project?
   var since: Double?
+  // Strings, so a value from a newer margind never fails decoding.
+  var state: String?
+  var work: String?
+  var agents: Int?
 }
 
 struct Stats: Codable, Equatable {
@@ -76,6 +80,9 @@ struct Share: Codable, Equatable {
   var tokens: Bool
   // Missing from an older margind, which means on.
   var prompts: Bool?
+  var state: Bool?
+  var work: Bool?
+  var agents: Bool?
 }
 
 struct PrivacySettings: Codable, Equatable {

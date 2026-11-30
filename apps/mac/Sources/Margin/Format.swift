@@ -169,20 +169,62 @@ enum Format {
     return calendar.isDate(a, inSameDayAs: b)
   }
 
-  // "Claude Code · maya/tidepool-ui", "idle · OpenCode · private project", "online"
+  // "editing · Claude Code · maya/tidepool-ui", "idle · OpenCode · private project", "online"
   static func what(_ presence: Presence) -> String {
-    if presence.status == "offline" { return String(localized: "offline") }
+    String(whatText(presence).characters)
+  }
+
+  // The same, with a public repo as a link to it on GitHub.
+  static func whatText(_ presence: Presence) -> AttributedString {
+    if presence.status == "offline" { return AttributedString(String(localized: "offline")) }
     let idle = presence.status == "idle"
     let state = idle ? String(localized: "idle") : String(localized: "online")
-    guard let activity = presence.activity else { return state }
-    var parts: [String] = []
-    if idle { parts.append(state) }
-    if let tool = activity.tool { parts.append(Format.tool(tool)) }
-    if let project = activity.project {
-      parts.append(
-        project.visibility == "public" ? (project.repo ?? String(localized: "public repo")) : String(localized: "private project"))
+    guard let activity = presence.activity else { return AttributedString(state) }
+    var parts: [AttributedString] = []
+    if idle {
+      parts.append(AttributedString(state))
+    } else if let turn = turn(activity) {
+      parts.append(AttributedString(turn))
     }
-    return parts.isEmpty ? state : parts.joined(separator: " · ")
+    if let tool = activity.tool { parts.append(AttributedString(Format.tool(tool))) }
+    if let project = activity.project {
+      if project.visibility == "public", let repo = project.repo {
+        var link = AttributedString(repo)
+        link.link = githubURL(repo)
+        parts.append(link)
+      } else {
+        parts.append(AttributedString(
+          project.visibility == "public" ? String(localized: "public repo") : String(localized: "private project")))
+      }
+    }
+    guard var text = parts.first else { return AttributedString(state) }
+    for part in parts.dropFirst() { text += AttributedString(" · ") + part }
+    return text
+  }
+
+  // Where their agent's turn is: "editing", "working", "needs approval", "waiting for you".
+  static func turn(_ activity: Activity) -> String? {
+    switch activity.state {
+    case "approval": return String(localized: "needs approval")
+    case "waiting": return String(localized: "waiting for you")
+    case "working":
+      switch activity.work {
+      case "read": return String(localized: "reading")
+      case "edit": return String(localized: "editing")
+      case "run": return String(localized: "running commands")
+      case "web": return String(localized: "on the web")
+      case "browser": return String(localized: "in the browser")
+      case "agents": return String(localized: "running agents")
+      default: return String(localized: "working")
+      }
+    default: return nil
+    }
+  }
+
+  // Only an owner/name that a GitHub repo could have; anything else gets no link.
+  static func githubURL(_ repo: String) -> URL? {
+    guard repo.wholeMatch(of: #/[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}/#) != nil else { return nil }
+    return URL(string: "https://github.com/\(repo)")
   }
 
   // When a friend read your message: "2:14 PM" today, otherwise "Yesterday" or the date.
@@ -246,11 +288,14 @@ enum Format {
     return formatter.string(from: TimeInterval(minutes * 60)) ?? ""
   }
 
-  // "claude-opus-5-5 · 3h 4m"
+  // "claude-opus-5-5 · 3h 4m · 3 agents"
   static func detail(_ presence: Presence, now: Date = .now) -> String {
     var parts: [String] = []
     if let model = presence.activity?.model { parts.append(model) }
     if let since = presence.activity?.since { parts.append(duration(since: since, now: now)) }
+    if let agents = presence.activity?.agents, agents > 0 {
+      parts.append(String(localized: "\(agents) agents"))
+    }
     return parts.joined(separator: " · ")
   }
 }

@@ -31,7 +31,16 @@ export type ToolEnv = {
   self: string[]; // how to run margind: [bun, main.ts] in development, [binary] when built
 };
 
-const CLAUDE_EVENTS = ['SessionStart', 'UserPromptSubmit', 'Stop', 'SessionEnd', 'PostModelSwitch'];
+// Turn state, kind of work and subagents: tool calls, permission prompts and subagents.
+const CLAUDE_TURN = ['PreToolUse', 'PostToolUse', 'Notification', 'SubagentStart', 'SubagentStop'];
+const CLAUDE_EVENTS = [
+  'SessionStart',
+  'UserPromptSubmit',
+  'Stop',
+  'SessionEnd',
+  'PostModelSwitch',
+  ...CLAUDE_TURN,
+];
 // Codex fires SessionEnd only when the next session starts, so it's not used.
 const CODEX_EVENTS = ['SessionStart', 'UserPromptSubmit', 'Stop'];
 // The tools that copied Claude Code's hooks, without its model-switch event.
@@ -174,9 +183,11 @@ function readEvents(path: string, layout: Layout) {
   }
 }
 
+// Connected while any of Margin's hooks is there: an install from an older version, with
+// fewer events, still counts (and is brought up to date at launch).
 function hooksInstalled(path: string, spec: JsonHooks) {
   const events = readEvents(path, spec.layout);
-  return spec.events.every((event) => entriesOf(events[event]).some(ours));
+  return spec.events.some((event) => entriesOf(events[event]).some(ours));
 }
 
 function setHooks(path: string, spec: JsonHooks, command: string | null) {
@@ -219,7 +230,7 @@ function kimiHooks(path: string): KimiHook[] {
 }
 
 const kimiInstalled = (path: string) =>
-  KIMI_EVENTS.every((event) =>
+  KIMI_EVENTS.some((event) =>
     kimiHooks(path).some((h) => h.event === event && h.command?.includes(MARKER)),
   );
 
@@ -428,7 +439,8 @@ const belongsHere = (env: ToolEnv, command: string | undefined) =>
   !!command?.includes(MARKER) && command.includes(`MARGIN_HOME=${quote(env.dataHome)} `);
 
 // After Margin moves (say, from Downloads into Applications), points its existing hooks at
-// where it is now. Returns the tools it changed.
+// where it is now, and gives an install from an older version this version's events.
+// Returns the tools it changed.
 export function repointTools(env: ToolEnv): Tool[] {
   if (!installed(env)) return [];
   const changed: Tool[] = [];
@@ -442,7 +454,7 @@ export function repointTools(env: ToolEnv): Tool[] {
     const current = spec.events.every((event) =>
       entriesOf(readEvents(path, spec.layout)[event]).some((e) => commandsOf(e).includes(command)),
     );
-    if (mine && hooksInstalled(path, spec) && !current) {
+    if (mine && !current) {
       setHooks(path, spec, command);
       changed.push(tool);
     }
@@ -452,7 +464,6 @@ export function repointTools(env: ToolEnv): Tool[] {
   const hooks = kimiHooks(kimi);
   if (
     hooks.some((h) => belongsHere(env, h.command)) &&
-    kimiInstalled(kimi) &&
     !KIMI_EVENTS.every((event) => hooks.some((h) => h.event === event && h.command === command))
   ) {
     setKimiHooks(kimi, command);

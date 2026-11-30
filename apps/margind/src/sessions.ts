@@ -1,4 +1,4 @@
-import type { ReporterEvent, Tool } from '@margin/protocol';
+import type { ReporterEvent, Tool, TurnState, Work } from '@margin/protocol';
 
 export type LocalSession = {
   tool: Tool;
@@ -6,6 +6,12 @@ export type LocalSession = {
   model?: string;
   cwd?: string;
   pid?: number;
+  // Where the current turn is, what it's doing (only while working) and its subagents.
+  state?: TurnState;
+  work?: Work;
+  agents?: number;
+  // The main turn has stopped; subagents in the background may still be running.
+  done?: boolean;
   startedAt: number;
   lastEventAt: number;
   // Which session reported most recently, even within the same millisecond.
@@ -44,6 +50,45 @@ const alive = (pid: number) => {
   }
 };
 
+// Claude Code runs subagents in the background: its turn can stop while they work on, and
+// they report tool calls and their own stop afterwards. The session counts as working until
+// the last one ends.
+function turn(
+  event: ReporterEvent,
+  existing?: LocalSession,
+): Pick<LocalSession, 'state' | 'work' | 'agents' | 'done'> {
+  const agents = existing?.agents ?? 0;
+  const done = existing?.done;
+  switch (event.event) {
+    case 'start':
+      return { agents: 0 };
+    case 'prompt':
+      return { state: 'working', agents, done: false };
+    case 'tool':
+      return { state: 'working', work: event.work, agents, done };
+    case 'tool-done':
+      return { state: 'working', work: existing?.work, agents, done };
+    case 'approval':
+      return { state: 'approval', work: existing?.work, agents, done };
+    case 'agent-start':
+      return { state: 'working', work: existing?.work, agents: agents + 1, done };
+    case 'agent-stop':
+      if (agents <= 1 && done) return { state: 'waiting', agents: 0, done };
+      return {
+        state: existing?.state,
+        work: existing?.work,
+        agents: Math.max(0, agents - 1),
+        done,
+      };
+    case 'stop':
+      return agents > 0
+        ? { state: 'working', agents, done: true }
+        : { state: 'waiting', agents: 0, done: true };
+    default:
+      return { state: existing?.state, work: existing?.work, agents, done };
+  }
+}
+
 export class Sessions {
   private sessions = new Map<string, LocalSession>();
   private events = 0;
@@ -62,15 +107,19 @@ export class Sessions {
       return false;
     }
     const existing = this.sessions.get(key);
+    // Only what you do (a new session, a prompt) brings a session to the front; tool calls
+    // in a background session shouldn't take over what friends see.
+    const yours = event.event === 'start' || event.event === 'prompt' || !existing;
     this.sessions.set(key, {
       tool: event.tool,
       sessionId: event.sessionId,
       model: event.model ?? existing?.model,
       cwd: event.cwd ?? existing?.cwd,
       pid: event.pid ?? existing?.pid,
+      ...turn(event, existing),
       startedAt: existing?.startedAt ?? now,
       lastEventAt: now,
-      order: ++this.events,
+      order: yours ? ++this.events : (existing?.order ?? 0),
     });
     return !existing;
   }

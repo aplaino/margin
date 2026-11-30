@@ -37,6 +37,8 @@ type Bot = {
   // Sends you a friend request you haven't accepted.
   pending?: boolean;
   opening?: string[];
+  // Where its turn is after each prompt: tool calls, subagents, an approval or a stop.
+  turn?: { event: string; work?: string }[];
 };
 
 const BOTS: Bot[] = [
@@ -48,6 +50,7 @@ const BOTS: Bot[] = [
     model: 'claude-opus-5-5',
     repo: 'maya-chen/tidepool-ui',
     public: true,
+    turn: [{ event: 'tool', work: 'edit' }, { event: 'agent-start' }, { event: 'agent-start' }],
   },
   {
     handle: 'leo-park',
@@ -57,6 +60,7 @@ const BOTS: Bot[] = [
     model: 'gpt-6.1-sol',
     repo: 'leo-park/ledger',
     opening: ['hey, are you around later?', 'want to pair on the sync bug?'],
+    turn: [{ event: 'tool', work: 'run' }, { event: 'approval' }],
   },
   {
     handle: 'kai-tanaka',
@@ -65,6 +69,7 @@ const BOTS: Bot[] = [
     tool: 'claude-code',
     model: 'claude-fable-5-1',
     repo: 'kai-tanaka/notes',
+    turn: [{ event: 'stop' }],
   },
   {
     handle: 'nina-kowalski',
@@ -308,8 +313,13 @@ for (const { bot, c } of bots) {
       cwd: project,
       ...(bot.model ? { model: bot.model } : {}),
     };
+    const prompt = () => {
+      c.notify({ op: 'event', event: { ...event, event: 'prompt' } });
+      for (const step of bot.turn ?? []) c.notify({ op: 'event', event: { ...event, ...step } });
+    };
     c.notify({ op: 'event', event: { ...event, event: 'start' } });
-    setInterval(() => c.notify({ op: 'event', event: { ...event, event: 'prompt' } }), 60_000);
+    if (bot.turn) prompt();
+    setInterval(prompt, 60_000);
   }
   // Reply to whatever you send.
   c.on((p) => {

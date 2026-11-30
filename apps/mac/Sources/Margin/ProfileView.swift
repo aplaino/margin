@@ -59,19 +59,22 @@ struct ProfileView: View {
         HStack(alignment: .top, spacing: 5) {
           PresenceDot(status: presence?.status ?? "offline", size: theme.rowDot - 1).padding(.top, 4)
           Text(status).font(theme.small).foregroundStyle(theme.secondary)
+            .tint(theme.secondary)
             .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 2)
+        .modifier(RepoLinkAction(presence: presence?.status == "offline" ? nil : presence))
       }
     }
     .padding(.top, 2)
   }
 
-  private var status: String {
-    guard let presence else { return String(localized: "offline") }
-    if presence.status != "offline" || isMe { return Format.what(presence) }
+  private var status: AttributedString {
+    guard let presence else { return AttributedString(String(localized: "offline")) }
+    if presence.status != "offline" || isMe { return Format.whatText(presence) }
     let ago = Format.ago(friend?.lastSeenAt ?? 0)
-    return ago.isEmpty ? String(localized: "offline") : String(localized: "offline · last seen \(ago)")
+    return AttributedString(
+      ago.isEmpty ? String(localized: "offline") : String(localized: "offline · last seen \(ago)"))
   }
 
   // An offline friend's stats are from when they were last here.

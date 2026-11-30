@@ -2,7 +2,12 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DEFAULT_SETTINGS, type PublicPresence, type Settings } from '@margin/protocol';
+import {
+  DEFAULT_SETTINGS,
+  type PublicPresence,
+  type ReporterEvent,
+  type Settings,
+} from '@margin/protocol';
 import {
   assertPublic,
   buildView,
@@ -146,6 +151,66 @@ describe('sessions', () => {
     expect(sessions.current()?.tool).toBe('claude-code');
   });
 
+  test('a turn: working while prompting and using tools, approval, then waiting', () => {
+    const sessions = new Sessions(() => true);
+    const on = (event: Partial<ReporterEvent>) =>
+      sessions.onEvent({ tool: 'claude-code', sessionId: 'a', event: 'prompt', ...event }, 1000);
+    const now = () => sessions.current();
+    on({ event: 'start' });
+    expect(now()?.state).toBeUndefined();
+    on({ event: 'prompt' });
+    expect(now()).toMatchObject({ state: 'working', agents: 0 });
+    on({ event: 'tool', work: 'edit' });
+    expect(now()).toMatchObject({ state: 'working', work: 'edit' });
+    on({ event: 'approval' });
+    expect(now()).toMatchObject({ state: 'approval', work: 'edit' });
+    on({ event: 'tool-done' });
+    expect(now()).toMatchObject({ state: 'working', work: 'edit' });
+    on({ event: 'agent-start' });
+    on({ event: 'agent-start' });
+    on({ event: 'agent-stop' });
+    expect(now()?.agents).toBe(1);
+    on({ event: 'tool' });
+    expect(now()?.work).toBeUndefined();
+    on({ event: 'agent-stop' });
+    on({ event: 'stop' });
+    expect(now()).toMatchObject({ state: 'waiting', agents: 0 });
+    expect(now()?.work).toBeUndefined();
+    on({ event: 'agent-stop' });
+    expect(now()?.agents).toBe(0);
+  });
+
+  test('a turn that stops while background subagents work stays working until the last ends', () => {
+    const sessions = new Sessions(() => true);
+    const on = (event: Partial<ReporterEvent>) =>
+      sessions.onEvent({ tool: 'claude-code', sessionId: 'a', event: 'prompt', ...event }, 1000);
+    const now = () => sessions.current();
+    on({ event: 'prompt' });
+    on({ event: 'agent-start' });
+    on({ event: 'agent-start' });
+    on({ event: 'stop' });
+    expect(now()).toMatchObject({ state: 'working', agents: 2 });
+    expect(now()?.work).toBeUndefined();
+    // A subagent's own tool calls after the turn stopped.
+    on({ event: 'tool', work: 'run' });
+    on({ event: 'agent-stop' });
+    expect(now()).toMatchObject({ state: 'working', work: 'run', agents: 1 });
+    on({ event: 'agent-stop' });
+    expect(now()).toMatchObject({ state: 'waiting', agents: 0 });
+    expect(now()?.work).toBeUndefined();
+  });
+
+  test('tool calls in a background session don’t take over what friends see', () => {
+    const sessions = new Sessions(() => true);
+    sessions.onEvent({ tool: 'claude-code', event: 'prompt', sessionId: 'bg' }, 1000);
+    sessions.onEvent({ tool: 'codex', event: 'prompt', sessionId: 'front' }, 2000);
+    sessions.onEvent({ tool: 'claude-code', event: 'tool', sessionId: 'bg', work: 'run' }, 3000);
+    sessions.onEvent({ tool: 'claude-code', event: 'agent-start', sessionId: 'bg' }, 3000);
+    expect(sessions.current()?.sessionId).toBe('front');
+    sessions.onEvent({ tool: 'claude-code', event: 'prompt', sessionId: 'bg' }, 4000);
+    expect(sessions.current()?.sessionId).toBe('bg');
+  });
+
   test('keeps the model and start time across events, and an AI tool beats the shell', () => {
     const sessions = new Sessions(() => true);
     sessions.onEvent(
@@ -211,6 +276,35 @@ describe('what friends see', () => {
     expect(off('model')?.model).toBeUndefined();
     expect(off('repo')?.project).toBeUndefined();
     expect(off('time')?.since).toBeUndefined();
+    const busy = session({ state: 'working', work: 'edit', agents: 3 });
+    const without = (key: keyof Settings['share']) =>
+      shareable(
+        busy,
+        publicRepo,
+        'maya/open',
+        settings({ share: { ...DEFAULT_SETTINGS.share, [key]: false } }),
+      );
+    expect(shareable(busy, publicRepo, 'maya/open', settings())).toMatchObject({
+      state: 'working',
+      work: 'edit',
+      agents: 3,
+    });
+    expect(without('state')?.state).toBeUndefined();
+    expect(without('work')?.work).toBeUndefined();
+    expect(without('agents')?.agents).toBeUndefined();
+  });
+
+  test('the kind of work shows only while working, and a shell or local model has no turns', () => {
+    const waiting = session({ state: 'waiting', work: 'edit' });
+    expect(shareable(waiting, publicRepo, 'maya/open', settings())).toMatchObject({
+      state: 'waiting',
+    });
+    expect(shareable(waiting, publicRepo, 'maya/open', settings())?.work).toBeUndefined();
+    const shell = session({ tool: 'shell', state: 'working', work: 'run', agents: 2 });
+    const shared = shareable(shell, publicRepo, 'maya/open', settings());
+    expect(shared?.state).toBeUndefined();
+    expect(shared?.work).toBeUndefined();
+    expect(shared?.agents).toBeUndefined();
   });
 
   test('repo overrides hide a repo entirely or keep it private, ignoring case', () => {

@@ -87,6 +87,7 @@ async function startUser(handle: string, data = 'data') {
     isAlive: () => true,
     heartbeatMs: 300,
     tokenScanMs: 300,
+    burstMs: 50,
   });
   const app = await connectApp(where.socket);
   return { handle, daemon, app, where };
@@ -258,6 +259,36 @@ describe('two users, two daemons, one server', () => {
     ]) {
       expect(everything).not.toContain(leak);
     }
+  });
+
+  test('a friend follows a turn: working on an edit with subagents, approval, then waiting', async () => {
+    const turn = (event: string, extra: Record<string, unknown> = {}) =>
+      maya.app.notify({
+        op: 'event',
+        event: { tool: 'claude-code', event, sessionId: 'abc', ...extra },
+      });
+    const activity = (match: (a: NonNullable<Friend['presence']['activity']>) => boolean) =>
+      leo.app.until(friendIn('maya', (f) => !!f.presence.activity && match(f.presence.activity)));
+
+    turn('prompt');
+    turn('tool', { work: 'edit' });
+    turn('agent-start');
+    turn('agent-start');
+    let roster = await activity((a) => a.work === 'edit' && a.agents === 2);
+    expect(friendOf(roster, 'maya')?.presence.activity).toMatchObject({
+      tool: 'claude-code',
+      state: 'working',
+      work: 'edit',
+      agents: 2,
+    });
+    turn('approval');
+    await activity((a) => a.state === 'approval');
+    turn('agent-stop');
+    turn('agent-stop');
+    turn('stop');
+    roster = await activity((a) => a.state === 'waiting');
+    expect(friendOf(roster, 'maya')?.presence.activity?.work).toBeUndefined();
+    expect(friendOf(roster, 'maya')?.presence.activity?.agents).toBeUndefined();
   });
 
   test('hiding tokens and going invisible take effect on the other machine', async () => {

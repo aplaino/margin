@@ -94,4 +94,29 @@ import Testing
     #expect(Format.what(Presence(status: "online", at: 0)) == "online")
     #expect(Format.what(Presence(status: "offline", activity: tool, at: 0)) == "offline")
   }
+
+  @Test func turnAndAgents() {
+    var editing = Activity(tool: "claude-code", state: "working", work: "edit", agents: 3)
+    #expect(Format.what(Presence(status: "online", activity: editing, at: 0)) == "editing · Claude Code")
+    #expect(Format.detail(Presence(status: "online", activity: editing, at: 0)) == "3 agents")
+    // Idle wins, and a kind of work from a newer margind still reads as working.
+    #expect(Format.what(Presence(status: "idle", activity: editing, at: 0)) == "idle · Claude Code")
+    editing.work = "juggling"
+    #expect(Format.what(Presence(status: "online", activity: editing, at: 0)) == "working · Claude Code")
+    let approval = Activity(tool: "codex", state: "approval", work: "run")
+    #expect(Format.what(Presence(status: "online", activity: approval, at: 0)) == "needs approval · Codex")
+    let waiting = Activity(tool: "codex", state: "waiting")
+    #expect(Format.what(Presence(status: "online", activity: waiting, at: 0)) == "waiting for you · Codex")
+  }
+
+  @Test func publicRepoLinksToGitHub() {
+    let open = Activity(tool: "claude-code", project: Project(visibility: "public", repo: "maya/tidepool-ui"))
+    let text = Format.whatText(Presence(status: "online", activity: open, at: 0))
+    #expect(text.runs.compactMap(\.link) == [URL(string: "https://github.com/maya/tidepool-ui")!])
+    let closed = Activity(tool: "codex", project: Project(visibility: "private"))
+    #expect(Format.whatText(Presence(status: "online", activity: closed, at: 0)).runs.compactMap(\.link).isEmpty)
+    #expect(Format.githubURL("evil.com/x?y") == nil)
+    #expect(Format.githubURL("../x") == nil)
+    #expect(Format.githubURL("maya/tidepool-ui")?.absoluteString == "https://github.com/maya/tidepool-ui")
+  }
 }
