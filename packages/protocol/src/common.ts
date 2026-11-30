@@ -45,6 +45,14 @@ export const Model = v.pipe(v.string(), v.regex(/^[A-Za-z0-9._:/@-]{1,80}$/));
 // "owner/name" of a public GitHub repo.
 export const Repo = v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/));
 
+// Where a coding tool's turn is: running, finished and waiting for you, or asking to use a tool.
+export const TurnState = v.picklist(['working', 'waiting', 'approval']);
+export type TurnState = v.InferOutput<typeof TurnState>;
+
+// What the agent is doing, from the name of the tool it's using (never its input).
+export const Work = v.picklist(['read', 'edit', 'run', 'web', 'browser', 'agents']);
+export type Work = v.InferOutput<typeof Work>;
+
 export const Timestamp = v.pipe(v.number(), v.integer(), v.minValue(0));
 export const Count = v.pipe(
   v.number(),
@@ -70,6 +78,11 @@ export const PublicActivity = v.object({
   project: v.optional(PublicProject),
   // Session start, rounded down to the minute.
   since: v.optional(Timestamp),
+  // Values added in a later version are dropped, like a newer tool.
+  state: v.optional(v.fallback(v.optional(TurnState), undefined)),
+  work: v.optional(v.fallback(v.optional(Work), undefined)),
+  // Subagents running in this session.
+  agents: v.optional(v.pipe(Count, v.maxValue(99))),
 });
 export type PublicActivity = v.InferOutput<typeof PublicActivity>;
 

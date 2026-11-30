@@ -11,6 +11,7 @@ import {
   Repo,
   Timestamp,
   Tool,
+  Work,
 } from './common';
 import { Requests } from './server';
 
@@ -21,12 +22,24 @@ const Pid = v.pipe(v.number(), v.integer(), v.minValue(1));
 
 export const ReporterEvent = v.object({
   tool: Tool,
-  event: v.picklist(['start', 'prompt', 'stop', 'end', 'model']),
+  event: v.picklist([
+    'start',
+    'prompt',
+    'stop',
+    'end',
+    'model',
+    'tool',
+    'tool-done',
+    'approval',
+    'agent-start',
+    'agent-stop',
+  ]),
   sessionId: v.pipe(v.string(), v.regex(/^[A-Za-z0-9._-]{1,128}$/)),
   model: v.optional(v.pipe(v.string(), v.maxLength(80), NoControl)),
   // Local only: used to find the git remote, never sent.
   cwd: v.optional(v.pipe(v.string(), v.maxLength(4096), NoControl)),
   pid: v.optional(Pid),
+  work: v.optional(Work),
 });
 export type ReporterEvent = v.InferOutput<typeof ReporterEvent>;
 
@@ -39,6 +52,9 @@ export const Settings = v.object({
     time: v.boolean(),
     tokens: v.boolean(),
     prompts: v.boolean(),
+    state: v.boolean(),
+    work: v.boolean(),
+    agents: v.boolean(),
   }),
   repos: v.record(Repo, v.picklist(['hidden', 'private'])),
   // "close": only closeFriends see activity; everyone else sees online/idle.
@@ -55,7 +71,17 @@ export type Settings = v.InferOutput<typeof Settings>;
 
 export const DEFAULT_SETTINGS: Settings = {
   invisible: false,
-  share: { tool: true, model: true, repo: true, time: true, tokens: true, prompts: true },
+  share: {
+    tool: true,
+    model: true,
+    repo: true,
+    time: true,
+    tokens: true,
+    prompts: true,
+    state: true,
+    work: true,
+    agents: true,
+  },
   repos: {},
   audience: 'everyone',
   closeFriends: [],

@@ -87,11 +87,14 @@ Margin starts on **Chats** (owner's call, 2026-11-24: it's what you come back to
 ### Friends tab
 ```
 │ ● Maya Chen            48.1M │
-│   Claude Code · tidepool-ui  │  tool · public repo (or "private project")
-│   claude-opus-5-5 · 3h 4m    │  model · time in this session
+│   editing · Claude Code ·    │  what it's doing · tool · public repo (a link)
+│   maya/tidepool-ui           │    (or "private project")
+│   claude-opus-5-5 · 3h 4m ·  │  model · time in this session · subagents
+│   2 agents                   │
 │   1.2M · 8.4M wk · 14h · 9/14d│  stats: today · this week · time this week · active days
 │ ● Leo Park             21.7M │
-│   Codex · private project    │
+│   needs approval · Codex ·   │
+│   private project            │
 │   gpt-6.1-sol · 47m          │
 │   310K · 2.1M wk · 6h · 7/14d│
 │ ◐ Sam Rivera           12.9M │
@@ -103,6 +106,8 @@ Margin starts on **Chats** (owner's call, 2026-11-24: it's what you come back to
 ```
 - Online first (in a tool, then idle), then offline in one line each with "last seen".
 - What they're doing wraps onto more lines rather than being cut off.
+- **What their agent is doing (agreed with the owner 2026-11-30):** the line starts with where its turn is: **working**, or the kind of work while it's working (**reading**, **editing**, **running commands**, **on the web**, **in the browser** for Claude in Chrome, **running agents**), **needs approval** while it's asking to use a tool, and **waiting for you** once the turn is done. Subagents still running show as "2 agents" after the session time; a turn whose subagents work on in the background stays working until the last one ends. Idle wins over all of it. Only the tool's name is read to tell the kind of work, never what it was given. Each follows its own Privacy → Friends see switch (**Working or waiting**, **Kind of work**, **Subagents**, on by default). Claude Code only for now; other tools join once their hooks are checked.
+- **A public repo is a link (owner's call 2026-11-30):** its owner/name on the row and in the profile opens it on GitHub in the browser; anywhere else on the row still opens the profile. Built only from a name that passed the repo check, so it can only lead to github.com; private projects are never links.
 - **Stats (agreed with the owner 2026-11-22):** one line on every online card, visible without opening anything: tokens today, tokens over the last 7 days ("wk"), time in a tool over the last 7 days (minutes under an hour, then whole hours) and how many of the last 14 days they used a tool ("9/14d"). Days follow the sender's local midnight. Each Mac works them out from its own log (the day's starting token total, and time while a tool session is open and you're not idle) and sends only the four numbers. The token numbers follow Privacy → Friends see → **tokens**, time and days follow **time**; with close friends only, everyone else gets the token numbers like the total. History from before the update isn't counted. Offline rows stay one line; the full breakdown is on their profile. No rankings or streaks.
 - Click a friend (online or offline), or press Return on them, to open their profile.
 - Unread messages show only on Chats (its rows and the "Chats (n)" tab), never on Friends; opening a chat from the message tab beside the strip leaves Chats underneath, so Back goes there (owner's call 2026-11-22).
@@ -302,7 +307,7 @@ Claude Code, Codex, OpenCode, Gemini CLI, Qwen Code, Factory, CodeBuddy, Qoder, 
 | Nudges | Shake |
 | New messages | Margin's own alerts, with a preview |
 | Invisible | Off |
-| Friends see | Tool, model, repo, time, tokens |
+| Friends see | Tool, model, repo, working or waiting, kind of work, subagents, time, tokens, prompts |
 | Theme | Graphite, System appearance, blue accent |
 | Audience | Everyone (not close friends only) |
 | Connected tools | Chosen during first launch |

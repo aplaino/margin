@@ -582,14 +582,12 @@ struct SettingsView: View {
       switchRow("Tool", bind(\.share.tool))
       switchRow("Model", bind(\.share.model))
       switchRow("Repo", bind(\.share.repo))
+      switchRow("Working or waiting", bindNew(\.share.state))
+      switchRow("Kind of work", bindNew(\.share.work))
+      switchRow("Subagents", bindNew(\.share.agents))
       switchRow("Time", bind(\.share.time))
       switchRow("Tokens", bind(\.share.tokens))
-      switchRow(
-        "Prompts",
-        Binding(
-          get: { model.settings?.share.prompts ?? true },
-          set: { on in model.updateSettings { $0.share.prompts = on } }),
-        last: true)
+      switchRow("Prompts", bindNew(\.share.prompts), last: true)
     }
     SettingsGroup("Close friends") {
       switchRow(
@@ -681,6 +679,13 @@ struct SettingsView: View {
   private func bind(_ path: WritableKeyPath<PrivacySettings, Bool>) -> Binding<Bool> {
     Binding(
       get: { model.settings?[keyPath: path] ?? false },
+      set: { value in model.updateSettings { $0[keyPath: path] = value } })
+  }
+
+  // A switch added after the first release: an older margind doesn't send it, which means on.
+  private func bindNew(_ path: WritableKeyPath<PrivacySettings, Bool?>) -> Binding<Bool> {
+    Binding(
+      get: { model.settings?[keyPath: path] ?? true },
       set: { value in model.updateSettings { $0[keyPath: path] = value } })
   }
 

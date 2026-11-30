@@ -84,6 +84,14 @@ export function shareable(
         : { visibility: 'private' };
   }
   if (settings.share.time) activity.since = Math.floor(session.startedAt / 60_000) * 60_000;
+  // A local model or the shell has no turns: it's in use or it isn't.
+  const turns = !local && session.tool !== 'shell';
+  if (turns && settings.share.state && session.state) activity.state = session.state;
+  if (turns && settings.share.work && session.state === 'working' && session.work) {
+    activity.work = session.work;
+  }
+  const agents = session.agents ?? 0;
+  if (turns && settings.share.agents && agents > 0) activity.agents = Math.min(agents, 99);
   return Object.keys(activity).length ? activity : undefined;
 }
 

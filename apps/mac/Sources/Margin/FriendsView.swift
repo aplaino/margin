@@ -72,7 +72,8 @@ struct FriendRow: View {
               Text(Format.tokens(tokens)).font(theme.mono).foregroundStyle(theme.secondary)
             }
           }
-          Text(Format.what(friend.presence)).font(theme.small).foregroundStyle(theme.secondary)
+          Text(Format.whatText(friend.presence)).font(theme.small).foregroundStyle(theme.secondary)
+            .tint(theme.secondary)
             .fixedSize(horizontal: false, vertical: true)
           let detail = Format.detail(friend.presence, now: now)
           if !detail.isEmpty {
@@ -95,6 +96,7 @@ struct FriendRow: View {
     .buttonStyle(.plain)
     .onHover { hovering = $0 }
     .accessibilityLabel("\(friend.displayName), \(Format.what(friend.presence))")
+    .modifier(RepoLinkAction(presence: friend.presence))
   }
 
   private var dot: some View {
@@ -131,5 +133,21 @@ struct OfflineRow: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+  }
+}
+
+// A public repo in someone's activity opens on GitHub, for VoiceOver too.
+struct RepoLinkAction: ViewModifier {
+  var presence: Presence?
+  @Environment(\.openURL) private var openURL
+
+  func body(content: Content) -> some View {
+    if let repo = presence?.activity?.project?.repo, presence?.activity?.project?.visibility == "public",
+      let url = Format.githubURL(repo)
+    {
+      content.accessibilityAction(named: Text("Open \(repo) on GitHub")) { openURL(url) }
+    } else {
+      content
+    }
   }
 }

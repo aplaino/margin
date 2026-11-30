@@ -43,6 +43,8 @@ import {
   toolStatus,
 } from './tools';
 
+const BURSTY = new Set<ReporterEvent['event']>(['tool', 'tool-done', 'agent-start', 'agent-stop']);
+
 export type DaemonOptions = {
   paths: Paths;
   keys: KeyProvider;
@@ -59,6 +61,8 @@ export type DaemonOptions = {
   idle?: () => Promise<number>;
   isAlive?: (pid: number) => boolean;
   heartbeatMs?: number;
+  // How long tool calls and subagent events are gathered before presence is recomputed.
+  burstMs?: number;
   tokenScanMs?: number;
   localModels?: LocalModelSources;
   localModelMs?: number;
@@ -355,13 +359,18 @@ export async function startDaemon(options: DaemonOptions) {
 
   async function handle(request: Request, socket: Socket): Promise<unknown> {
     switch (request.op) {
-      case 'event':
-        presence
-          .countEvent(request.event, sessions.onEvent(request.event))
-          .catch((e) => problem('could not count a tool event', e));
+      case 'event': {
+        const newSession = sessions.onEvent(request.event);
+        const bursty = BURSTY.has(request.event.event);
+        if (!bursty || newSession)
+          presence
+            .countEvent(request.event, newSession)
+            .catch((e) => problem('could not count a tool event', e));
         if (request.event.event === 'stop') setTimeout(() => void refreshTokens(), 2000);
-        void recompute();
+        if (bursty) recomputeSoon();
+        else void recompute();
         return undefined;
+      }
       case 'subscribe':
         subscribers.add(socket);
         socket.on('close', () => {
@@ -516,13 +525,23 @@ export async function startDaemon(options: DaemonOptions) {
     }
   }
 
+  // Tool calls and subagents come in bursts (and the server caps presence frames), so
+  // one recompute shortly after covers them; prompts and turn changes go at once.
+  let soon: ReturnType<typeof setTimeout> | undefined;
+  function recomputeSoon() {
+    soon ??= setTimeout(() => {
+      soon = undefined;
+      void recompute();
+    }, options.burstMs ?? 3000);
+  }
+
   // A reporter event with an odd optional field keeps the event and drops the field.
   function parseRequest(input: unknown): Request | undefined {
     const parsed = v.safeParse(Request, input);
     if (parsed.success) return parsed.output;
     const event = (input as { op?: unknown; event?: Record<string, unknown> })?.event;
     if ((input as { op?: unknown })?.op !== 'event' || !event) return undefined;
-    const { cwd: _c, model: _m, ...bare } = event;
+    const { cwd: _c, model: _m, work: _w, ...bare } = event;
     const retry = v.safeParse(ReporterEvent, bare);
     return retry.success ? { op: 'event', event: retry.output } : undefined;
   }
@@ -599,6 +618,7 @@ export async function startDaemon(options: DaemonOptions) {
     async stop() {
       stopped = true;
       clearInterval(heartbeat);
+      clearTimeout(soon);
       clearInterval(tokenTimer);
       clearInterval(localModelTimer);
       chat.stop();

@@ -8,6 +8,8 @@ node_modules/
 apps/mac/.build/
 apps/mac/build/
 .dev/
+# Xcode's workspace when apps/mac/Package.swift is opened for previews
+apps/mac/.swiftpm/
 
 # Claude Code worktrees
 .claude/worktrees/

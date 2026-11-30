@@ -211,6 +211,11 @@ final class AppModel {
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
       [weak self] _ in MainActor.assumeIsolated { self?.arrivals.settle(from: .now) }
     }
+  }
+
+  // Connects to margind and starts notifications. Separate from init, so a model made for
+  // Xcode previews never touches a running Margin.
+  func start() {
     client.start()
     notifier.start(self)
   }

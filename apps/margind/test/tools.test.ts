@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { toEvent } from '../src/reporters/hook';
+import { toEvent, workKind } from '../src/reporters/hook';
 import {
   connectTool,
   disconnectTool,
@@ -336,6 +336,26 @@ describe('when Margin moves', () => {
     expect(repointTools({ ...app('Margin'), dataHome: join(root, 'someone-else') })).toEqual([]);
   });
 
+  test('an install from an older version, with fewer events, is connected and brought up to date', () => {
+    const margin = app('Margin');
+    const entry = {
+      hooks: [{ type: 'command', command: hookCommand(margin, 'claude-code'), timeout: 5 }],
+    };
+    const old = ['SessionStart', 'UserPromptSubmit', 'Stop', 'SessionEnd', 'PostModelSwitch'];
+    writeFileSync(
+      claudeSettings(),
+      JSON.stringify({ hooks: Object.fromEntries(old.map((e) => [e, [entry]])) }),
+    );
+    expect(toolStatus(margin)[0]?.connected).toBe(true);
+    expect(repointTools(margin)).toEqual(['claude-code']);
+    const hooks = read(claudeSettings()).hooks;
+    expect(hooks.PreToolUse).toHaveLength(1);
+    expect(hooks.Notification).toHaveLength(1);
+    expect(hooks.SubagentStop).toHaveLength(1);
+    expect(hooks.Stop).toHaveLength(1);
+    expect(repointTools(margin)).toEqual([]);
+  });
+
   test('tools that were never connected are left alone', () => {
     expect(repointTools(app('Margin'))).toEqual([]);
   });
@@ -396,11 +416,83 @@ describe('hook reporter', () => {
     });
   });
 
+  test('a tool call keeps only its kind of work, never its input or output', () => {
+    const event = toEvent('claude-code', {
+      hook_event_name: 'PreToolUse',
+      session_id: 's',
+      cwd: '/Users/me/app',
+      tool_name: 'Bash',
+      tool_input: { command: 'cat ~/.ssh/id_ed25519' },
+      tool_use_id: 'toolu_1',
+    });
+    expect(event).toEqual({
+      tool: 'claude-code',
+      event: 'tool',
+      sessionId: 's',
+      cwd: '/Users/me/app',
+      work: 'run',
+    });
+    expect(
+      toEvent('claude-code', {
+        hook_event_name: 'PostToolUse',
+        session_id: 's',
+        tool_name: 'Read',
+        tool_response: { content: 'secret file' },
+      }),
+    ).toEqual({ tool: 'claude-code', event: 'tool-done', sessionId: 's' });
+  });
+
+  test('which tools count as which kind of work', () => {
+    expect(workKind('Read')).toBe('read');
+    expect(workKind('Grep')).toBe('read');
+    expect(workKind('Edit')).toBe('edit');
+    expect(workKind('Write')).toBe('edit');
+    expect(workKind('Bash')).toBe('run');
+    expect(workKind('WebFetch')).toBe('web');
+    expect(workKind('WebSearch')).toBe('web');
+    expect(workKind('mcp__claude-in-chrome__navigate')).toBe('browser');
+    expect(workKind('Agent')).toBe('agents');
+    expect(workKind('mcp__acme-internal__deploy')).toBeUndefined();
+  });
+
+  test('only a permission prompt means waiting for approval, and its text stays', () => {
+    expect(
+      toEvent('claude-code', {
+        hook_event_name: 'Notification',
+        session_id: 's',
+        notification_type: 'permission_prompt',
+        message: 'Claude needs your permission to use Bash',
+      }),
+    ).toEqual({ tool: 'claude-code', event: 'approval', sessionId: 's' });
+    expect(
+      toEvent('claude-code', {
+        hook_event_name: 'Notification',
+        session_id: 's',
+        notification_type: 'idle_prompt',
+      }),
+    ).toBeNull();
+    expect(
+      toEvent('claude-code', { hook_event_name: 'Notification', session_id: 's', message: 'x' }),
+    ).toBeNull();
+  });
+
+  test('subagents starting and stopping', () => {
+    const agent = { session_id: 's', agent_id: 'a1', agent_type: 'Explore' };
+    expect(toEvent('claude-code', { hook_event_name: 'SubagentStart', ...agent })).toEqual({
+      tool: 'claude-code',
+      event: 'agent-start',
+      sessionId: 's',
+    });
+    expect(toEvent('claude-code', { hook_event_name: 'SubagentStop', ...agent })?.event).toBe(
+      'agent-stop',
+    );
+  });
+
   test('an odd optional field is dropped, not the event; unknown events are ignored', () => {
     expect(
       toEvent('codex', { hook_event_name: 'Stop', session_id: 's', cwd: '/tmp/\u001b[2Jevil' }),
     ).toEqual({ tool: 'codex', event: 'stop', sessionId: 's' });
-    expect(toEvent('codex', { hook_event_name: 'PreToolUse', session_id: 's' })).toBeNull();
+    expect(toEvent('codex', { hook_event_name: 'PreCompact', session_id: 's' })).toBeNull();
     expect(toEvent('codex', { hook_event_name: 'Stop', session_id: '../../x' })).toBeNull();
   });
 });

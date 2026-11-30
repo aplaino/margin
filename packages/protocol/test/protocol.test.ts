@@ -60,6 +60,16 @@ describe('PublicPresence', () => {
     expect(parsed.activity?.model).toBe('qwen3-coder');
   });
 
+  test('a turn state or kind of work from a newer version is dropped, not the whole presence', () => {
+    const parsed = v.parse(PublicPresence, {
+      status: 'online',
+      at: 1,
+      activity: { tool: 'claude-code', state: 'dreaming', work: 'painting', agents: 2 },
+    });
+    expect(parsed.activity).toEqual({ tool: 'claude-code', agents: 2 });
+    expect(ok(PublicPresence, { status: 'online', at: 1, activity: { agents: 100 } })).toBe(false);
+  });
+
   test('rejects negative or fractional token counts', () => {
     expect(ok(PublicPresence, { status: 'idle', at: 1, tokens: -1 })).toBe(false);
     expect(ok(PublicPresence, { status: 'idle', at: 1, tokens: 1.5 })).toBe(false);

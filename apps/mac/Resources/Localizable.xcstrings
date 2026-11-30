@@ -71,6 +71,12 @@
     },
     "%@ and %@ are online" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %1$@ και ο/η %2$@ είναι online"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -83,22 +89,16 @@
             "value" : "%1$@ y %2$@ están conectados"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 和 %2$@ 已上线"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ と %2$@ がオンラインになりました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %1$@ και ο/η %2$@ είναι online"
+            "value" : "%1$@ 和 %2$@ 已上线"
           }
         }
       }
@@ -161,16 +161,16 @@
     },
     "%@ is online" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ είναι online"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está conectado"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 已上线"
           }
         },
         "ja" : {
@@ -179,26 +179,26 @@
             "value" : "%@ がオンラインになりました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ είναι online"
+            "value" : "%@ 已上线"
           }
         }
       }
     },
     "%@ sent you a nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ σου έστειλε ένα σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ te ha dado un toque"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 拍了拍你"
           }
         },
         "ja" : {
@@ -207,10 +207,10 @@
             "value" : "%@ がつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ σου έστειλε ένα σκούντημα"
+            "value" : "%@ 拍了拍你"
           }
         }
       }
@@ -368,6 +368,12 @@
     },
     "%@, %@ and %lld more are online" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι %1$@, %2$@ και %3$lld ακόμη είναι online"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -380,38 +386,32 @@
             "value" : "%1$@, %2$@ y %3$lld más están conectados"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@、%2$@ 和另外 %3$lld 人已上线"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@、%2$@ ほか %3$lld 人がオンラインになりました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Οι %1$@, %2$@ και %3$lld ακόμη είναι online"
+            "value" : "%1$@、%2$@ 和另外 %3$lld 人已上线"
           }
         }
       }
     },
     "%@." : {
       "localizations" : {
-        "es" : {
+        "el" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
           }
         },
-        "zh-Hans" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@。"
+            "value" : "%@."
           }
         },
         "ja" : {
@@ -420,16 +420,62 @@
             "value" : "%@。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@."
+            "value" : "%@。"
           }
         }
       }
     },
     "%lld" : {
       "shouldTranslate" : false
+    },
+    "%lld agents" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld agent"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld agents"
+                }
+              }
+            }
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "πράκτορες: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agentes: %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェント %lld 個"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个代理"
+          }
+        }
+      }
     },
     "%lld waiting" : {
       "localizations" : {
@@ -815,16 +861,16 @@
     },
     "A friend’s nudge shakes Margin at most once every few minutes; Quiet shows it only in the chat." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το σκούντημα ενός φίλου κουνάει το Margin το πολύ μία φορά κάθε λίγα λεπτά· με το Αθόρυβα εμφανίζεται μόνο στη συνομιλία."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "El toque de un amigo sacude Margin como mucho una vez cada pocos minutos; con Silencioso solo aparece en el chat."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好友的拍一拍最多每隔几分钟让 Margin 晃动一次；选择“安静”则只在聊天中显示。"
           }
         },
         "ja" : {
@@ -833,26 +879,26 @@
             "value" : "友達のつつきで Margin が揺れるのは数分に1回までです。「静か」ではチャットに表示されるだけです。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το σκούντημα ενός φίλου κουνάει το Margin το πολύ μία φορά κάθε λίγα λεπτά· με το Αθόρυβα εμφανίζεται μόνο στη συνομιλία."
+            "value" : "好友的拍一拍最多每隔几分钟让 Margin 晃动一次；选择“安静”则只在聊天中显示。"
           }
         }
       }
     },
     "A quiet note beside the strip, at most once an hour for each friend and never for a quick reconnect." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια διακριτική σημείωση δίπλα στη λωρίδα, το πολύ μία φορά την ώρα για κάθε φίλο και ποτέ για μια γρήγορη επανασύνδεση."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un aviso discreto junto a la franja, como mucho una vez por hora para cada amigo y nunca por una reconexión rápida."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在边条旁显示一条低调提示，每位好友每小时最多一次，短暂重连不会提示。"
           }
         },
         "ja" : {
@@ -861,10 +907,10 @@
             "value" : "ストリップの横に控えめな通知を表示します。友達ごとに1時間に1回まで、すぐの再接続では表示しません。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μια διακριτική σημείωση δίπλα στη λωρίδα, το πολύ μία φορά την ώρα για κάθε φίλο και ποτέ για μια γρήγορη επανασύνδεση."
+            "value" : "在边条旁显示一条低调提示，每位好友每小时最多一次，短暂重连不会提示。"
           }
         }
       }
@@ -1935,16 +1981,16 @@
     },
     "Bottom left" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάτω αριστερά"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abajo a la izquierda"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "左下角"
           }
         },
         "ja" : {
@@ -1953,26 +1999,26 @@
             "value" : "左下"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κάτω αριστερά"
+            "value" : "左下角"
           }
         }
       }
     },
     "Bottom right" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάτω δεξιά"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abajo a la derecha"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右下角"
           }
         },
         "ja" : {
@@ -1981,10 +2027,10 @@
             "value" : "右下"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κάτω δεξιά"
+            "value" : "右下角"
           }
         }
       }
@@ -2551,16 +2597,16 @@
     },
     "Corner" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γωνία"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esquina"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "角落"
           }
         },
         "ja" : {
@@ -2569,10 +2615,10 @@
             "value" : "隅"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Γωνία"
+            "value" : "角落"
           }
         }
       }
@@ -3363,16 +3409,16 @@
     },
     "Drag the strip to another corner, or pick one here. It keeps a little clear of the very corner, so a macOS Hot Corner there still works." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρε τη λωρίδα σε άλλη γωνία ή διάλεξε μία εδώ. Μένει λίγο μακριά από την άκρη της γωνίας, ώστε μια Ενεργή γωνία του macOS εκεί να λειτουργεί ακόμα."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrastra la franja a otra esquina o elige una aquí. Se queda un poco apartada del vértice, para que una esquina activa de macOS siga funcionando."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将边条拖到另一个角落，或在这里选择。它会与屏幕最角落保持一点距离，因此那里的 macOS 触发角仍然有效。"
           }
         },
         "ja" : {
@@ -3381,10 +3427,10 @@
             "value" : "ストリップを別の隅へドラッグするか、ここで選びます。画面の角から少し離れるので、そこにある macOS のホットコーナーもそのまま使えます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σύρε τη λωρίδα σε άλλη γωνία ή διάλεξε μία εδώ. Μένει λίγο μακριά από την άκρη της γωνίας, ώστε μια Ενεργή γωνία του macOS εκεί να λειτουργεί ακόμα."
+            "value" : "将边条拖到另一个角落，或在这里选择。它会与屏幕最角落保持一点距离，因此那里的 macOS 触发角仍然有效。"
           }
         }
       }
@@ -3615,16 +3661,16 @@
     },
     "Everyone" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλοι"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有人"
           }
         },
         "ja" : {
@@ -3633,10 +3679,10 @@
             "value" : "全員"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όλοι"
+            "value" : "所有人"
           }
         }
       }
@@ -3923,16 +3969,16 @@
     },
     "Friends coming online" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φίλοι που συνδέονται"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amigos que se conectan"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好友上线"
           }
         },
         "ja" : {
@@ -3941,10 +3987,10 @@
             "value" : "友達のオンライン"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Φίλοι που συνδέονται"
+            "value" : "好友上线"
           }
         }
       }
@@ -4455,16 +4501,16 @@
     },
     "Hide in full-screen apps" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απόκρυψη σε εφαρμογές πλήρους οθόνης"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocultar en apps a pantalla completa"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在全屏 App 中隐藏"
           }
         },
         "ja" : {
@@ -4473,10 +4519,10 @@
             "value" : "フルスクリーンのアプリでは隠す"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Απόκρυψη σε εφαρμογές πλήρους οθόνης"
+            "value" : "在全屏 App 中隐藏"
           }
         }
       }
@@ -4813,6 +4859,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日文"
+          }
+        }
+      }
+    },
+    "Kind of work" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Είδος εργασίας"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de trabajo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作業の種類"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作类型"
           }
         }
       }
@@ -6345,16 +6419,16 @@
     },
     "Nudge %@" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκούντημα στον/στην %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dar un toque a %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拍一拍 %@"
           }
         },
         "ja" : {
@@ -6363,26 +6437,26 @@
             "value" : "%@ をつつく"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σκούντημα στον/στην %@"
+            "value" : "拍一拍 %@"
           }
         }
       }
     },
     "Nudge %@ (or type /nudge)" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκούντημα στον/στην %@ (ή γράψε /nudge)"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dar un toque a %@ (o escribe /nudge)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拍一拍 %@（或输入 /nudge）"
           }
         },
         "ja" : {
@@ -6391,26 +6465,26 @@
             "value" : "%@ をつつく（/nudge と入力しても可）"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σκούντημα στον/στην %@ (ή γράψε /nudge)"
+            "value" : "拍一拍 %@（或输入 /nudge）"
           }
         }
       }
     },
     "Nudges" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκουντήματα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toques"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拍一拍"
           }
         },
         "ja" : {
@@ -6419,10 +6493,10 @@
             "value" : "つつき"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σκουντήματα"
+            "value" : "拍一拍"
           }
         }
       }
@@ -6535,6 +6609,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omega"
+          }
+        }
+      }
+    },
+    "Open %@ on GitHub" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα του %@ στο GitHub"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %@ en GitHub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub で %@ を開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 GitHub 上打开 %@"
           }
         }
       }
@@ -6793,16 +6895,16 @@
     },
     "Peek out" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να ξεπροβάλλει"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asomarse"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "探出提示"
           }
         },
         "ja" : {
@@ -6811,10 +6913,10 @@
             "value" : "のぞかせる"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Να ξεπροβάλλει"
+            "value" : "探出提示"
           }
         }
       }
@@ -7185,16 +7287,16 @@
     },
     "Quiet" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αθόρυβα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Silencioso"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安静"
           }
         },
         "ja" : {
@@ -7203,10 +7305,10 @@
             "value" : "静か"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αθόρυβα"
+            "value" : "安静"
           }
         }
       }
@@ -8448,16 +8550,16 @@
     },
     "Shake" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κούνημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sacudir"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "晃动"
           }
         },
         "ja" : {
@@ -8466,10 +8568,10 @@
             "value" : "揺らす"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κούνημα"
+            "value" : "晃动"
           }
         }
       }
@@ -9064,16 +9166,16 @@
     },
     "Stay in the corner" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να μένει στη γωνία"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quedarse en la esquina"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "留在角落"
           }
         },
         "ja" : {
@@ -9082,10 +9184,38 @@
             "value" : "隅にとどめる"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留在角落"
+          }
+        }
+      }
+    },
+    "Subagents" : {
+      "localizations" : {
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Να μένει στη γωνία"
+            "value" : "Υποπράκτορες"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subagentes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブエージェント"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子代理"
           }
         }
       }
@@ -9624,16 +9754,16 @@
     },
     "Top left" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάνω αριστερά"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arriba a la izquierda"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "左上角"
           }
         },
         "ja" : {
@@ -9642,26 +9772,26 @@
             "value" : "左上"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πάνω αριστερά"
+            "value" : "左上角"
           }
         }
       }
     },
     "Top right" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάνω δεξιά"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arriba a la derecha"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右上角"
           }
         },
         "ja" : {
@@ -9670,10 +9800,10 @@
             "value" : "右上"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πάνω δεξιά"
+            "value" : "右上角"
           }
         }
       }
@@ -10294,6 +10424,34 @@
         }
       }
     },
+    "Working or waiting" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε εργασία ή σε αναμονή"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajando o en espera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作業中か待機中か"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作中或等待中"
+          }
+        }
+      }
+    },
     "Yellow" : {
       "localizations" : {
         "el" : {
@@ -10380,16 +10538,16 @@
     },
     "You sent a nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έστειλες ένα σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has dado un toque"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你拍了拍对方"
           }
         },
         "ja" : {
@@ -10398,10 +10556,10 @@
             "value" : "つつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Έστειλες ένα σκούντημα"
+            "value" : "你拍了拍对方"
           }
         }
       }
@@ -10798,6 +10956,34 @@
         }
       }
     },
+    "editing" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "επεξεργάζεται"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "editando"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑中"
+          }
+        }
+      }
+    },
     "hover over the strip" : {
       "localizations" : {
         "el" : {
@@ -10878,6 +11064,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在工具中"
+          }
+        }
+      }
+    },
+    "in the browser" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "στο πρόγραμμα περιήγησης"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en el navegador"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザで作業中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在浏览器中"
           }
         }
       }
@@ -10994,6 +11208,34 @@
         }
       }
     },
+    "needs approval" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "χρειάζεται έγκριση"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "necesita aprobación"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認待ち"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要批准"
+          }
+        }
+      }
+    },
     "not found" : {
       "localizations" : {
         "el" : {
@@ -11074,6 +11316,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "离线 · 最后在线 %@"
+          }
+        }
+      }
+    },
+    "on the web" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "στο διαδίκτυο"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en la web"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web を検索中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在网上查找"
           }
         }
       }
@@ -11249,18 +11519,102 @@
         }
       }
     },
-    "sent you a nudge" : {
+    "reading" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "διαβάζει"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "te ha dado un toque"
+            "value" : "leyendo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取り中"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拍了拍你"
+            "value" : "阅读中"
+          }
+        }
+      }
+    },
+    "running agents" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "εκτελεί πράκτορες"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ejecutando agentes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントを実行中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行代理中"
+          }
+        }
+      }
+    },
+    "running commands" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "εκτελεί εντολές"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ejecutando comandos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コマンドを実行中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行命令中"
+          }
+        }
+      }
+    },
+    "sent you a nudge" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "σου έστειλε ένα σκούντημα"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "te ha dado un toque"
           }
         },
         "ja" : {
@@ -11269,10 +11623,10 @@
             "value" : "がつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "σου έστειλε ένα σκούντημα"
+            "value" : "拍了拍你"
           }
         }
       }
@@ -11385,6 +11739,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未读"
+          }
+        }
+      }
+    },
+    "waiting for you" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "σε περιμένει"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esperándote"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの返事待ち"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等你回复"
+          }
+        }
+      }
+    },
+    "working" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "δουλεύει"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trabajando"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作業中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作中"
           }
         }
       }

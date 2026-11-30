@@ -58,12 +58,13 @@ Library: `libsignal` 6.0.0 (npm, the JS port: X3DH + Double Ratchet). Code: `src
 
 ## 3. Compatibility layer: getting activity out of tools
 
-Rule: **whitelist fields at the reporter**, so raw payloads (prompts, replies, branch names) never reach friendd. The hook reporter (`src/reporters/hook.ts`) keeps only `{tool, event, sessionId, model?, cwd?, pid?}`, is silent on stdout, and always exits 0 with a short socket timeout.
+Rule: **whitelist fields at the reporter**, so raw payloads (prompts, replies, branch names) never reach friendd. The hook reporter (`src/reporters/hook.ts`) keeps only `{tool, event, sessionId, model?, cwd?, pid?, work?}` (`work` is the kind of work told from a tool call's name, never its input), is silent on stdout, and always exits 0 with a short socket timeout.
 
 ### Claude Code (tested on 2.1.311)
 - Events used: `SessionStart`, `UserPromptSubmit`, `Stop`, `SessionEnd`, `PostModelSwitch`, registered in `~/.claude/settings.json` → `hooks[Event] = [{hooks: [{type: "command", command, timeout: 5}]}]`. Add yours alongside other tools' hooks; never replace the array.
 - `SessionStart` has `model`, `source`, `cwd`, `session_id`. `PostModelSwitch` has `from_model`/`to_model`. `Stop` has no model but has `last_assistant_message` (drop it). `UserPromptSubmit` has the full `prompt` (drop it).
 - `SessionEnd` fires on `/exit` (`reason: prompt_input_exit`) and SIGTERM (`reason: other`). Hook config changes apply to running sessions (hot reload).
+- **Turns, tool calls and subagents (checked on 2.1.326, 2026-11-30, in a scratch folder with `--setting-sources project`):** `PreToolUse`/`PostToolUse` carry `tool_name` (`Read`, `Bash`, `Agent`…) beside `tool_input`/`tool_response` (drop both). `SubagentStart`/`SubagentStop` fire for subagents, and subagents run **in the background**: the parent's `Agent` tool call ends at once, the turn's `Stop` can come while the subagent still works, its tool calls and `SubagentStop` arrive after, then Claude Code sends another `UserPromptSubmit` (and `Stop`) to hand over the result, so that one isn't a prompt you typed. `Notification` with `notification_type: "permission_prompt"` means it's waiting for approval (can't fire under `-p`, so not seen yet; other types such as `idle_prompt` are dropped, and `message` is never kept). Each hook added ~1 ms of its own work; the process start is the cost.
 - **Liveness**: walk up from the hook's parent PID to the `claude` process and watch it; a session ends when that PID dies even without `SessionEnd`.
 - **stdout matters**: whatever a `SessionStart` or `UserPromptSubmit` hook prints is added to the model's context. Print nothing there (measured: 0 bytes, ~20 ms per hook).
 - **`Stop` hook `{"systemMessage": "..."}`** is documented as shown to the user in the session, not given to the model (not verified beyond the docs). Because it carries text friends wrote, the rebuild defaults to **metadata only** ("2 new messages from Maya", validated handles/display names, no message bodies) and treats previews as an opt-in setting, enabled only after confirming the field never reaches the model. Used for "friends' notices since last turn" (friendd keeps a per-session cursor, last 50 notices in memory, a new session gets the last 5 minutes). Label and sanitize it anyway.
@@ -94,6 +95,7 @@ Rule: **whitelist fields at the reporter**, so raw payloads (prompts, replies, b
 Qwen Code 0.28.3, CodeBuddy 2.185.0, Qoder 1.1.95 and Factory Droid 1.17.1 take Claude Code's hook commands and payloads (`hook_event_name`, `session_id`, `cwd`, JSON on stdin) with `SessionStart`, `UserPromptSubmit`, `Stop`, `SessionEnd`. None asks you to approve user-level hooks (only project hooks).
 - **Where**: `~/.qwen/settings.json`, `~/.codebuddy/settings.json`, `~/.qoder/settings.json` under `hooks`; Factory reads `~/.factory/hooks.json` with the **events at the top level** (no `hooks` key), and an event there replaces the same event in `~/.factory/settings.json`, so write `hooks.json`. Droid reloads hooks when the file changes; the others need a restart.
 - **Seen firing without signing in** (a stand-in `margind` on PATH logging stdin): Qwen `SessionStart`; CodeBuddy `SessionStart`, `UserPromptSubmit`, `Stop`; Factory `SessionStart`, `SessionEnd`. Qoder asks for login before any hook runs.
+- **Tool calls and subagents (2026-11-30): not checked yet**, so Margin installs only the four events above for these. Qwen's, CodeBuddy's and Kimi Code's bundles mention `PreToolUse`, `PostToolUse`, `SubagentStart`, `SubagentStop` and `permission_prompt`, but nothing has been seen firing; check each with a signed-in account before adding them to its event list in `tools.ts`.
 - Qwen's `SessionStart` carries `model`; CodeBuddy's `SessionStart` has **no `cwd`** (its later events do). Qwen reads command-hook `timeout` in seconds, but a value of 1000 or more as milliseconds (older configs).
 
 ### Gemini CLI (0.70.0)
@@ -104,6 +106,7 @@ Qwen Code 0.28.3, CodeBuddy 2.185.0, Qoder 1.1.95 and Factory Droid 1.17.1 take 
 ### Cursor (cursor-agent 2026.11.19)
 - `~/.cursor/hooks.json`: `{"version": 1, "hooks": {"<event>": [{"command": "...", "timeout": 5}]}}` — commands listed directly, no groups. Applies to the IDE's agent and `cursor-agent`, not cloud agents.
 - Events: `sessionStart`, `beforeSubmitPrompt`, `stop`, `sessionEnd`. The session is `conversation_id` (`session_id` only on session events), the folder is `workspace_roots[0]`, and every payload carries `model` and **`user_email`** (drop it).
+- Its tool hooks (`beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`) expect an answer allowing or denying the call, so a silent hook there could block or prompt; not used until that's checked. `afterFileEdit` answers nothing and could give "editing".
 - `cursor-agent` asks for login before hooks run. Install with `brew install --cask cursor-cli`.
 
 ### Kimi Code (2.7.2)

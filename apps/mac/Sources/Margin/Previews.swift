@@ -1,0 +1,89 @@
+#if DEBUG
+  import SwiftUI
+
+  // Xcode previews: friends in every state, on the Friends tab and their profiles. Open
+  // apps/mac/Package.swift in Xcode, then this file, and the canvas shows them (⌥⌘↩). Don't
+  // press Run: that launches a second Margin. The model here never connects to margind.
+  @MainActor
+  enum PreviewData {
+    static func model() -> AppModel {
+      let model = AppModel()
+      model.friends = friends
+      model.daemonUp = true
+      return model
+    }
+
+    static func light() -> Theme { ThemeStyle.graphite.theme(dark: false, accent: Accent.blue.color) }
+    static func dark() -> Theme { ThemeStyle.graphite.theme(dark: true, accent: Accent.blue.color) }
+
+    private static let started = Date.now.timeIntervalSince1970 * 1000 - 47 * 60_000
+    private static let stats = Stats(
+      today: 1_200_000, week: 8_400_000, daily: [0, 2e6, 1e6, 3e6, 0, 5e5, 1.2e6, 9e5, 0, 4e6, 2e6, 1e6, 7e5, 1.2e6],
+      minutes: 840, days: 9, promptsToday: 42, promptsWeek: 310, prompts: 4_200, sessions: 21, longest: 190,
+      tool: "claude-code", model: "claude-opus-5-5")
+
+    private static func online(
+      _ handle: String, _ name: String, tokens: Double, status: String = "online", _ activity: Activity
+    ) -> Friend {
+      Friend(
+        handle: handle, name: name,
+        presence: Presence(status: status, activity: activity, tokens: tokens, stats: stats, at: 0),
+        lastSeenAt: 0, unread: 0)
+    }
+
+    private static func repo(_ name: String) -> Project { Project(visibility: "public", repo: name) }
+    private static let secret = Project(visibility: "private")
+
+    static let friends: [Friend] = [
+      online(
+        "maya-chen", "Maya Chen", tokens: 48_100_000,
+        Activity(
+          tool: "claude-code", model: "claude-opus-5-5", project: repo("maya-chen/tidepool-ui"), since: started,
+          state: "working", work: "edit", agents: 2)),
+      online(
+        "leo-park", "Leo Park", tokens: 21_700_000,
+        Activity(tool: "codex", model: "gpt-6.1-sol", project: secret, since: started, state: "approval", work: "run")),
+      online(
+        "kai-tanaka", "Kai Tanaka", tokens: 9_300_000,
+        Activity(tool: "claude-code", model: "claude-fable-5-1", project: repo("kai-tanaka/notes"), since: started, state: "waiting")),
+      online(
+        "ines-duarte", "Inês Duarte", tokens: 15_000_000,
+        Activity(
+          tool: "claude-code", model: "claude-sonnet-5-5", project: repo("ines/very-long-repository-name-that-wraps"),
+          since: started, state: "working", work: "browser")),
+      online(
+        "ravi-iyer", "Ravi Iyer", tokens: 4_000_000,
+        Activity(tool: "claude-code", project: secret, since: started, state: "working", work: "web", agents: 12)),
+      online(
+        "nina-kowalski", "Nina Kowalski", tokens: 33_600_000,
+        Activity(tool: "opencode", model: "anthropic/claude-sonnet-5-5", project: repo("nkowalski/quill"), since: started)),
+      online("omar-haddad", "Omar Haddad", tokens: 2_400_000, Activity(tool: "shell", project: secret, since: started)),
+      online(
+        "sam-rivera", "Sam Rivera", tokens: 12_900_000, status: "idle",
+        Activity(tool: "claude-code", project: repo("samr/glyphs"), since: started, state: "working", work: "read")),
+      Friend(
+        handle: "jules-martin", name: "Jules Martin",
+        presence: Presence(status: "offline", tokens: 6_800_000, at: 0),
+        lastSeenAt: Date.now.timeIntervalSince1970 * 1000 - 4 * 3_600_000, unread: 0),
+    ]
+  }
+
+  private struct Drawer<Content: View>: View {
+    var dark: Bool
+    @ViewBuilder var content: Content
+    var body: some View {
+      let theme = dark ? PreviewData.dark() : PreviewData.light()
+      content
+        .frame(width: 320, height: 760)
+        .background(theme.surface)
+        .environment(\.theme, theme)
+        .environment(PreviewData.model())
+        .preferredColorScheme(dark ? .dark : .light)
+    }
+  }
+
+  #Preview("Friends · dark") { Drawer(dark: true) { FriendsView() } }
+  #Preview("Friends · light") { Drawer(dark: false) { FriendsView() } }
+  #Preview("Profile · working") { Drawer(dark: true) { ProfileView(handle: "maya-chen") } }
+  #Preview("Profile · needs approval") { Drawer(dark: false) { ProfileView(handle: "leo-park") } }
+#endif
