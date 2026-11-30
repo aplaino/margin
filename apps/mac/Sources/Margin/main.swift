@@ -12,6 +12,7 @@ MainActor.assumeIsolated {
   terminate.setEventHandler { NSApp.terminate(nil) }
   terminate.resume()
   let model = AppModel()
+  model.start()
   // Quitting (or relaunching for an update) first tells margind it isn't a hang.
   NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: nil) {
     _ in
