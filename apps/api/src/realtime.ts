@@ -16,13 +16,29 @@ const QUEUE_PER_ACCOUNT = 5000;
 const SOCKETS_PER_ACCOUNT = 10;
 
 export function realtime(
-  { sql, online, limits, visibleTo, sendTo, accountByHandle, areFriends, friendIds }: Context,
+  {
+    sql,
+    online,
+    limits,
+    visibleTo,
+    sendTo,
+    accountByHandle,
+    areFriends,
+    blockedEitherWay,
+    inGroup,
+    shareGroup,
+    friendIds,
+  }: Context,
   options: {
     retentionMs?: number;
     authenticate: (req: Request) => Promise<SocketData | null>;
   },
 ) {
   const retentionMs = options.retentionMs ?? RETENTION_MS;
+
+  // Friends, or fellow members of a group who haven't blocked each other.
+  const mayReach = async (a: string, b: string) =>
+    (await areFriends(a, b)) || ((await shareGroup(a, b)) && !(await blockedEitherWay(a, b)));
 
   async function onFrame(ws: Socket, raw: string | Buffer) {
     const me = ws.data;
@@ -74,11 +90,32 @@ export function realtime(
     if (frame.t === 'send') {
       const reject = (error: string) =>
         ws.send(JSON.stringify({ t: 'rejected', id: frame.id, error } satisfies ServerFrame));
-      if (!limits.send(me.id) || !(frame.control ? limits.control(me.id) : limits.message(me.id))) {
-        return reject('rate limited');
-      }
+      const { group } = frame;
+      // Group copies are always controls, so they never show as 1:1 chat.
+      if (group && !frame.control) return reject('invalid frame');
+      const allowed = group
+        ? limits.group(me.id)
+        : limits.send(me.id) && (frame.control ? limits.control(me.id) : limits.message(me.id));
+      if (!allowed) return reject('rate limited');
       const peer = await accountByHandle(frame.to);
-      if (!peer || !(await areFriends(me.id, peer.id))) return reject('not a friend');
+      if (!group) {
+        if (!peer || !(await areFriends(me.id, peer.id))) return reject('not a friend');
+      } else {
+        if (
+          !peer ||
+          peer.id === me.id ||
+          !(await inGroup(group, me.id)) ||
+          !(await inGroup(group, peer.id))
+        ) {
+          return reject('not a member');
+        }
+        // Between members who've blocked each other nothing goes through, but the sender is
+        // told it did, so a block can't be detected.
+        if (await blockedEitherWay(me.id, peer.id)) {
+          ws.send(JSON.stringify({ t: 'accepted', id: frame.id } satisfies ServerFrame));
+          return;
+        }
+      }
       const [waiting] = await sql`
         SELECT COUNT(*) AS total, SUM(CASE WHEN from_id = ${me.id} THEN 1 ELSE 0 END) AS mine
         FROM queued_messages WHERE to_id = ${peer.id}`;
@@ -97,6 +134,7 @@ export function realtime(
           sent_at: sentAt,
           ciphertext: JSON.stringify(frame.ciphertext),
           control: frame.control ?? false,
+          group_id: group ?? null,
         })} ON CONFLICT DO NOTHING RETURNING id`;
       if (!inserted) {
         // A retry of our own message is fine; someone else's id is not.
@@ -109,6 +147,7 @@ export function realtime(
           from: me.handle,
           sentAt,
           ciphertext: frame.ciphertext,
+          ...(group ? { group } : {}),
         });
       }
       ws.send(JSON.stringify({ t: 'accepted', id: frame.id } satisfies ServerFrame));
@@ -122,7 +161,7 @@ export function realtime(
     if (frame.t === 'reset') {
       if (!limits.reset(me.id)) return;
       const peer = await accountByHandle(frame.to);
-      if (!peer || !(await areFriends(me.id, peer.id))) return;
+      if (!peer || peer.id === me.id || !(await mayReach(me.id, peer.id))) return;
       const reset: ServerFrame = { t: 'reset', from: me.handle, id: frame.id };
       if (online.has(peer.id)) return sendTo(peer.id, reset);
       await sql`INSERT INTO queued_resets ${sql({
@@ -152,7 +191,7 @@ export function realtime(
 
     await sql`DELETE FROM queued_messages WHERE sent_at < ${Date.now() - retentionMs}`;
     const queued = await sql`
-      SELECT q.id, q.sent_at, q.ciphertext, q.control, a.handle FROM queued_messages q
+      SELECT q.id, q.sent_at, q.ciphertext, q.control, q.group_id, a.handle FROM queued_messages q
       JOIN accounts a ON a.id = q.from_id WHERE q.to_id = ${me.id} ORDER BY q.sent_at`;
     for (const q of queued) {
       const frame: ServerFrame = {
@@ -161,6 +200,7 @@ export function realtime(
         from: q.handle,
         sentAt: Number(q.sent_at),
         ciphertext: JSON.parse(q.ciphertext),
+        ...(q.group_id ? { group: q.group_id } : {}),
       };
       ws.send(JSON.stringify(frame));
     }

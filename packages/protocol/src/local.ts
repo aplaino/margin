@@ -1,6 +1,9 @@
 import * as v from 'valibot';
 import {
   Count,
+  GROUP_MAX,
+  GroupId,
+  GroupName,
   Handle,
   LinkPreview,
   MessageId,
@@ -92,6 +95,36 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const ChatText = v.pipe(v.string(), v.minLength(1), v.maxLength(4000), NoControlText);
 
+// A chat: a friend's handle, or a group as "g:<id>" (a colon is never in a handle).
+export const GroupPeer = v.pipe(
+  v.string(),
+  v.regex(/^g:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i),
+);
+export const ChatPeer = v.union([Handle, GroupPeer]);
+export const groupPeer = (id: string) => `g:${id}`;
+
+// A line in a group's chat about the group itself: "Leo added Sam", "Maya renamed the group".
+export const GroupEvent = v.object({
+  t: v.picklist(['created', 'added', 'removed', 'left', 'renamed']),
+  // Missing when the server told you you'd been removed before any member's Mac did.
+  by: v.optional(Handle),
+  who: v.optional(v.pipe(v.array(Handle), v.maxLength(GROUP_MAX))),
+  name: v.optional(GroupName),
+});
+export type GroupEvent = v.InferOutput<typeof GroupEvent>;
+
+export const GroupInfo = v.object({
+  id: GroupId,
+  name: v.optional(GroupName),
+  // Everyone in it, you included. Empty once you've left or been removed.
+  members: v.pipe(v.array(Handle), v.maxLength(GROUP_MAX)),
+  active: v.boolean(),
+  unread: Count,
+});
+export type GroupInfo = v.InferOutput<typeof GroupInfo>;
+
+const GroupOp = <T extends string>(op: T) => v.object({ op: v.literal(op), group: GroupId });
+
 const HandleOp = <T extends string>(op: T) => v.object({ op: v.literal(op), handle: Handle });
 
 export const Request = v.variant('op', [
@@ -118,7 +151,7 @@ export const Request = v.variant('op', [
   v.object({ op: v.literal('reports.list') }),
   v.object({ op: v.literal('login') }),
   v.object({ op: v.literal('logout') }),
-  v.object({ op: v.literal('send'), to: Handle, text: ChatText }),
+  v.object({ op: v.literal('send'), to: ChatPeer, text: ChatText }),
   // A nudge: at most one to each friend every 45 seconds.
   v.object({ op: v.literal('nudge'), to: Handle }),
   // Delete a message from this Mac; Undo Send one of yours (within a day) for both of you;
@@ -128,10 +161,10 @@ export const Request = v.variant('op', [
   // Try Again on a message the server refused.
   v.object({ op: v.literal('retry'), id: MessageId }),
   // The preview the app fetched for a link in a message you just sent `to` someone.
-  v.object({ op: v.literal('preview'), to: Handle, preview: LinkPreview }),
+  v.object({ op: v.literal('preview'), to: ChatPeer, preview: LinkPreview }),
   v.object({
     op: v.literal('history'),
-    with: Handle,
+    with: ChatPeer,
     before: v.optional(Timestamp),
     limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(200))),
     // Opens the chat at this message (a search result) instead of the latest page.
@@ -142,8 +175,19 @@ export const Request = v.variant('op', [
     op: v.literal('search'),
     query: v.pipe(v.string(), v.minLength(1), v.maxLength(100), NoControlText),
   }),
-  HandleOp('read'),
-  HandleOp('chat.delete'),
+  v.object({ op: v.literal('read'), handle: ChatPeer }),
+  v.object({ op: v.literal('chat.delete'), handle: ChatPeer }),
+  // Group chats: start one with 2 to 15 friends; add one of your friends; remove anyone
+  // (yourself is leaving); rename.
+  v.object({
+    op: v.literal('group.create'),
+    members: v.pipe(v.array(Handle), v.minLength(2), v.maxLength(GROUP_MAX - 1)),
+    name: v.optional(GroupName),
+  }),
+  v.object({ op: v.literal('group.add'), group: GroupId, handle: Handle }),
+  v.object({ op: v.literal('group.remove'), group: GroupId, handle: Handle }),
+  GroupOp('group.leave'),
+  v.object({ op: v.literal('group.rename'), group: GroupId, name: GroupName }),
   HandleOp('friend.request'),
   HandleOp('friend.accept'),
   HandleOp('friend.decline'),
@@ -187,7 +231,9 @@ export type Friend = v.InferOutput<typeof Friend>;
 
 export const ChatMessage = v.object({
   id: MessageId,
-  peer: Handle,
+  peer: ChatPeer,
+  // Who sent it, in a group.
+  from: v.optional(Handle),
   direction: v.picklist(['in', 'out']),
   // Empty once unsent.
   text: v.union([ChatText, v.literal('')]),
@@ -198,8 +244,11 @@ export const ChatMessage = v.object({
   state: v.optional(v.picklist(['queued', 'sent', 'delivered', 'read', 'unsent', 'failed'])),
   readAt: v.optional(Timestamp),
   preview: v.optional(LinkPreview),
-  // A nudge (its text is empty).
-  kind: v.optional(v.literal('nudge')),
+  // A nudge, or a line about the group (`event`); either way the text is empty.
+  kind: v.optional(v.picklist(['nudge', 'event'])),
+  event: v.optional(GroupEvent),
+  // Your message in a group: who has read it so far.
+  readBy: v.optional(v.array(Handle)),
 });
 export type ChatMessage = v.InferOutput<typeof ChatMessage>;
 
@@ -245,7 +294,8 @@ export const Push = v.variant('type', [
   v.object({ type: v.literal('roster'), friends: v.array(Friend) }),
   v.object({ type: v.literal('requests'), requests: Requests }),
   v.object({ type: v.literal('message'), message: ChatMessage }),
-  v.object({ type: v.literal('history'), with: Handle, messages: v.array(ChatMessage) }),
+  v.object({ type: v.literal('history'), with: ChatPeer, messages: v.array(ChatMessage) }),
+  v.object({ type: v.literal('groups'), groups: v.array(GroupInfo) }),
   // The newest message in each chat, most recent first.
   v.object({ type: v.literal('chats'), chats: v.array(ChatMessage) }),
   v.object({

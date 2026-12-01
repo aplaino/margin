@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 
 // Bumped on any breaking change to the server or local protocol.
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 
 // Control and invisible formatting characters (Unicode Cc, Cf, Zl, Zp: escapes, bidi
 // overrides and isolates, zero-width and direction marks, soft hyphens, line separators)
@@ -130,6 +130,12 @@ export const Ciphertext = v.object({
 export type Ciphertext = v.InferOutput<typeof Ciphertext>;
 
 export const MessageId = v.pipe(v.string(), v.uuid());
+
+// A group chat, named by the Mac that made it.
+export const GroupId = v.pipe(v.string(), v.uuid());
+export const GroupName = v.pipe(v.string(), v.minLength(1), v.maxLength(64), NoControl);
+// You and up to 15 others.
+export const GROUP_MAX = 16;
 
 // A link's preview, fetched on the sender's Mac and sent encrypted after the message, so the
 // receiving Mac never contacts the site. Its address must appear in the message's text.

@@ -4,7 +4,7 @@ import { HttpError, json, notFound, param, parseBody } from './http';
 import type { Account, Context, SocketData } from './shared';
 
 // Public key bundles: publishing your own, topping up one-time prekeys, and fetching a
-// friend's bundle to start a session with them.
+// friend's or fellow group member's bundle to start a session with them.
 
 const PREKEY_CAP = 200;
 const PREKEY_LOW = 20;
@@ -13,7 +13,15 @@ const REPLACE_WINDOW_MS = 10 * 60_000;
 
 const PreKeysBody = v.object({ preKeys: v.pipe(v.array(PreKey), v.maxLength(PREKEY_CAP)) });
 
-export function keyRoutes({ sql, online, limits, sendTo, accountByHandle, areFriends }: Context) {
+export function keyRoutes({
+  sql,
+  online,
+  limits,
+  sendTo,
+  accountByHandle,
+  areFriends,
+  shareGroup,
+}: Context) {
   async function prekeyCount(accountId: string) {
     const [row] =
       await sql`SELECT COUNT(*) AS n FROM one_time_prekeys WHERE account_id = ${accountId}`;
@@ -98,8 +106,15 @@ export function keyRoutes({ sql, online, limits, sendTo, accountByHandle, areFri
     if (method === 'GET' && keysFor !== null) {
       if (!limits.keys(me.id)) throw new HttpError(429, 'rate limited');
       const peer = await accountByHandle(keysFor);
-      // Only friends get prekeys, so strangers can't drain them.
-      if (!peer || !(await areFriends(me.id, peer.id))) throw notFound();
+      // Only friends and fellow group members get prekeys, so strangers can't drain them. A
+      // member who blocked you still gives you keys, so the block can't be detected.
+      if (
+        !peer ||
+        peer.id === me.id ||
+        !((await areFriends(me.id, peer.id)) || (await shareGroup(me.id, peer.id)))
+      ) {
+        throw notFound();
+      }
       const [bundle] = await sql`SELECT * FROM key_bundles WHERE account_id = ${peer.id}`;
       if (!bundle) throw new HttpError(404, 'no keys published');
       const [preKey] = await sql`
