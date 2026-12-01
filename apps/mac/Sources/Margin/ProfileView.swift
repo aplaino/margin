@@ -64,14 +64,27 @@ struct ProfileView: View {
         }
         .padding(.top, 2)
         .modifier(RepoLinkAction(presence: presence?.status == "offline" ? nil : presence))
+        // Their other sessions, which the row sums up as "+2 more".
+        ForEach(Array(others.enumerated()), id: \.offset) { _, other in
+          Text(Format.whatText(other, more: false)).font(theme.small).foregroundStyle(theme.secondary)
+            .tint(theme.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, theme.rowDot + 4)
+            .modifier(RepoLinkAction(presence: other))
+        }
       }
     }
     .padding(.top, 2)
   }
 
+  private var others: [Presence] {
+    guard let presence, presence.status != "offline" else { return [] }
+    return (presence.others ?? []).map { Presence(status: presence.status, activity: $0, at: presence.at) }
+  }
+
   private var status: AttributedString {
     guard let presence else { return AttributedString(String(localized: "offline")) }
-    if presence.status != "offline" || isMe { return Format.whatText(presence) }
+    if presence.status != "offline" || isMe { return Format.whatText(presence, more: false) }
     let ago = Format.ago(friend?.lastSeenAt ?? 0)
     return AttributedString(
       ago.isEmpty ? String(localized: "offline") : String(localized: "offline · last seen \(ago)"))

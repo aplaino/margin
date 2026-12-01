@@ -36,6 +36,8 @@ struct Stats: Codable, Equatable {
 struct Presence: Codable, Equatable {
   var status: String
   var activity: Activity?
+  // Their other coding sessions open at the same time.
+  var others: [Activity]?
   var tokens: Double?
   var stats: Stats?
   var at: Double

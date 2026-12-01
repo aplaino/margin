@@ -1,6 +1,7 @@
 import {
   type Friend,
   PROTOCOL,
+  type PublicActivity,
   type PublicPresence,
   type PublicStats,
   type Push,
@@ -126,25 +127,27 @@ export function createPresence({
   async function recompute() {
     const mine = ++generation;
     const settings = store.settings();
-    const session = sessions.current();
     const status = (await idle()) > IDLE_AFTER_S ? 'idle' : 'online';
-    const remote = session?.cwd ? originRepo(session.cwd) : null;
-    const repo = session ? await classify(remote) : undefined;
-    const activity =
-      session && repo && !settings.invisible
-        ? shareable(session, repo, remote, settings)
-        : undefined;
+    // Every session as friends may see it, in order; one in a repo you've hidden is left out
+    // entirely, so the next one shows instead and it isn't counted among the others.
+    const visible: { session: LocalSession; activity: PublicActivity }[] = [];
+    for (const session of sessions.ordered()) {
+      const remote = session.cwd ? originRepo(session.cwd) : null;
+      const repo = await classify(remote);
+      if (hiddenRepo(repo, remote, settings)) continue;
+      const activity = shareable(session, repo, remote, settings);
+      if (activity) visible.push({ session, activity });
+    }
+    const [front, ...rest] = settings.invisible ? [] : visible;
+    const activity = front?.activity;
+    // Only other coding tools count as "more": a terminal or local model beside them is usual.
+    const others = rest
+      .filter(({ session }) => !['shell', 'ollama', 'lm-studio'].includes(session.tool))
+      .map((v) => v.activity);
     // Time while invisible or in a hidden repo isn't counted, so stats can't show it later.
-    working =
-      status === 'online' &&
-      session &&
-      repo &&
-      !settings.invisible &&
-      !hiddenRepo(repo, remote, settings)
-        ? session
-        : undefined;
+    working = status === 'online' && !settings.invisible ? visible[0]?.session : undefined;
     const recent = stats.view(tokens);
-    let next = buildView({ status, activity, tokens, stats: recent, settings });
+    let next = buildView({ status, activity, others, tokens, stats: recent, settings });
     const secrets = localSecrets(sessions.list());
     const full = withoutLocalDetails(next.full, secrets);
     const basic = withoutLocalDetails(next.basic, secrets);

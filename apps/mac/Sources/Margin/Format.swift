@@ -174,8 +174,9 @@ enum Format {
     String(whatText(presence).characters)
   }
 
-  // The same, with a public repo as a link to it on GitHub.
-  static func whatText(_ presence: Presence) -> AttributedString {
+  // The same, with a public repo as a link to it on GitHub, and "+2 more" for their other
+  // sessions unless they're listed separately (the profile).
+  static func whatText(_ presence: Presence, more: Bool = true) -> AttributedString {
     if presence.status == "offline" { return AttributedString(String(localized: "offline")) }
     let idle = presence.status == "idle"
     let state = idle ? String(localized: "idle") : String(localized: "online")
@@ -196,6 +197,9 @@ enum Format {
         parts.append(AttributedString(
           project.visibility == "public" ? String(localized: "public repo") : String(localized: "private project")))
       }
+    }
+    if more, let count = presence.others?.count, count > 0 {
+      parts.append(AttributedString(String(localized: "+\(count) more")))
     }
     guard var text = parts.first else { return AttributedString(state) }
     for part in parts.dropFirst() { text += AttributedString(" · ") + part }

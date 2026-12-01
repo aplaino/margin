@@ -433,6 +433,12 @@
     },
     "%lld agents" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "πράκτορες: %lld"
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -449,12 +455,6 @@
                 }
               }
             }
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "πράκτορες: %lld"
           }
         },
         "es" : {
@@ -712,6 +712,34 @@
     },
     "+%lld" : {
       "shouldTranslate" : false
+    },
+    "+%lld more" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld ακόμα"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld más"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "他 %lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 个"
+          }
+        }
+      }
     },
     "2 weeks ago" : {
       "localizations" : {

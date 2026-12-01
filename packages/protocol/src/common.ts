@@ -114,6 +114,8 @@ export type PublicStats = v.InferOutput<typeof PublicStats>;
 export const PublicPresence = v.object({
   status: Status,
   activity: v.optional(PublicActivity),
+  // Other coding sessions open at the same time, after the sharing settings ("+2 more").
+  others: v.optional(v.pipe(v.array(PublicActivity), v.maxLength(8))),
   // All-time input + output + cache-write tokens across connected tools.
   tokens: v.optional(Count),
   stats: v.optional(PublicStats),

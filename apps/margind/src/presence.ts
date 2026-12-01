@@ -98,6 +98,7 @@ export function shareable(
 export function buildView(input: {
   status: Status;
   activity?: PublicActivity;
+  others?: PublicActivity[];
   tokens: number;
   stats?: PublicStats;
   settings: Settings;
@@ -130,6 +131,7 @@ export function buildView(input: {
   const full: PublicPresence = {
     status: input.status,
     ...(input.activity ? { activity: input.activity } : {}),
+    ...(input.activity && input.others?.length ? { others: input.others.slice(0, 8) } : {}),
     ...tokens,
     ...(Object.keys(all).length ? { stats: all } : {}),
     at,
@@ -162,7 +164,8 @@ export function assertPublic(presence: PublicPresence, secrets: string[]) {
   if (!parsed.success || !Bun.deepEquals(parsed.output, presence, true)) {
     throw new LeakError('presence is not exactly the public shape');
   }
-  for (const model of [presence.activity?.model, presence.stats?.model]) {
+  const models = [presence.activity, ...(presence.others ?? [])].map((a) => a?.model);
+  for (const model of [...models, presence.stats?.model]) {
     const name = model?.toLowerCase() ?? '';
     const leaked = secrets.filter((s) => name.includes(s.toLowerCase()));
     if (leaked.length) throw new LeakError(`model name contains local details: ${leaked.length}`);
@@ -179,6 +182,14 @@ export function withoutLocalDetails(presence: PublicPresence, secrets: string[])
   if (out.activity && isLocal(out.activity.model, secrets)) {
     const { model: _dropped, ...activity } = out.activity;
     out = { ...out, activity };
+  }
+  if (out.others?.some((a) => isLocal(a.model, secrets))) {
+    const others = out.others.map((a) => {
+      if (!isLocal(a.model, secrets)) return a;
+      const { model: _dropped, ...rest } = a;
+      return rest;
+    });
+    out = { ...out, others };
   }
   if (out.stats && isLocal(out.stats.model, secrets)) {
     const { model: _dropped, ...stats } = out.stats;
