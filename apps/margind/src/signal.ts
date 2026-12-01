@@ -49,8 +49,9 @@ function fingerprint(key: Buffer, id: string) {
   ).join('');
 }
 
-// 1:1 end-to-end encryption. Identity keys are pinned per friend in the store; a
-// message from anyone presenting a different identity key is rejected.
+// 1:1 end-to-end encryption (a group message is a copy for each member). Identity keys are
+// pinned per friend, or per group member who isn't a friend, in the store; a message from
+// anyone presenting a different identity key is rejected.
 export class Signal {
   private identity: KeyPair;
   private registrationId: number;
@@ -147,7 +148,7 @@ export class Signal {
         store.storeSignalSession(id, JSON.stringify(record.serialize())),
       // Called with "handle" or "handle.<deviceId>" depending on the code path.
       isTrustedIdentity: (address: string, key: Buffer) => {
-        const pinned = store.friend(address.replace(/\.\d+$/, ''))?.identityKey;
+        const pinned = store.identityKey(address.replace(/\.\d+$/, ''));
         return pinned !== undefined && pinned === b64(key);
       },
       loadPreKey: async (id: number | string) => store.loadPreKey(Number(id)),

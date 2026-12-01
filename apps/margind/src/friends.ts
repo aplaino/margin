@@ -52,6 +52,8 @@ export function createFriends({ store, signal, api, push, problem, roster, forge
   async function fetchBundle(handle: string) {
     try {
       const bundle = await api().call(PeerBundle, 'GET', `/keys/${handle}`);
+      // A group member who isn't a friend: pinned the first time, as friends are.
+      if (!store.friend(handle)) return store.pinPeer(handle, bundle);
       store.pin(handle, bundle);
       // A new identity key is trusted in the background (as Signal does by default): the
       // old session can't reach them any more. The safety number shows the new key.
