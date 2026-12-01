@@ -211,6 +211,18 @@ describe('sessions', () => {
     expect(sessions.current()?.sessionId).toBe('bg');
   });
 
+  test('a session waiting for approval comes first, even in the background', () => {
+    const sessions = new Sessions(() => true);
+    sessions.onEvent({ tool: 'claude-code', event: 'prompt', sessionId: 'bg' }, 1000);
+    sessions.onEvent({ tool: 'codex', event: 'prompt', sessionId: 'front' }, 2000);
+    sessions.onEvent({ tool: 'shell', event: 'prompt', sessionId: 'sh' }, 3000);
+    expect(sessions.ordered().map((s) => s.sessionId)).toEqual(['front', 'bg', 'sh']);
+    sessions.onEvent({ tool: 'claude-code', event: 'approval', sessionId: 'bg' }, 4000);
+    expect(sessions.ordered().map((s) => s.sessionId)).toEqual(['bg', 'front', 'sh']);
+    sessions.onEvent({ tool: 'claude-code', event: 'tool-done', sessionId: 'bg' }, 5000);
+    expect(sessions.current()?.sessionId).toBe('front');
+  });
+
   test('keeps the model and start time across events, and an AI tool beats the shell', () => {
     const sessions = new Sessions(() => true);
     sessions.onEvent(

@@ -23,11 +23,12 @@
       tool: "claude-code", model: "claude-opus-5-5")
 
     private static func online(
-      _ handle: String, _ name: String, tokens: Double, status: String = "online", _ activity: Activity
+      _ handle: String, _ name: String, tokens: Double, status: String = "online", _ activity: Activity,
+      others: [Activity]? = nil
     ) -> Friend {
       Friend(
         handle: handle, name: name,
-        presence: Presence(status: status, activity: activity, tokens: tokens, stats: stats, at: 0),
+        presence: Presence(status: status, activity: activity, others: others, tokens: tokens, stats: stats, at: 0),
         lastSeenAt: 0, unread: 0)
     }
 
@@ -39,7 +40,11 @@
         "maya-chen", "Maya Chen", tokens: 48_100_000,
         Activity(
           tool: "claude-code", model: "claude-opus-5-5", project: repo("maya-chen/tidepool-ui"), since: started,
-          state: "working", work: "edit", agents: 2)),
+          state: "working", work: "edit", agents: 2),
+        others: [
+          Activity(tool: "codex", project: secret, since: started, state: "waiting"),
+          Activity(tool: "claude-code", project: repo("maya-chen/notes"), since: started, state: "working", work: "run"),
+        ]),
       online(
         "leo-park", "Leo Park", tokens: 21_700_000,
         Activity(tool: "codex", model: "gpt-6.1-sol", project: secret, since: started, state: "approval", work: "run")),

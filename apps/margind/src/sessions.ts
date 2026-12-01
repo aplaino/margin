@@ -137,9 +137,15 @@ export class Sessions {
     return changed;
   }
 
-  // Friends see one activity: the highest ranked, then the most recently active.
+  // In the order friends see them: a coding tool waiting for your approval first (that's
+  // when a friend's nudge helps most), then by rank, then the most recently prompted.
+  ordered(): LocalSession[] {
+    const rank = (s: LocalSession) =>
+      (RANK[s.tool] ?? 2) + (s.state === 'approval' && RANK[s.tool] === undefined ? 1 : 0);
+    return this.list().toSorted((a, b) => rank(b) - rank(a) || b.order - a.order);
+  }
+
   current(): LocalSession | undefined {
-    const rank = (s: LocalSession) => RANK[s.tool] ?? 2;
-    return this.list().toSorted((a, b) => rank(b) - rank(a) || b.order - a.order)[0];
+    return this.ordered()[0];
   }
 }

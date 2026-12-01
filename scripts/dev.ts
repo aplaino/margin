@@ -39,6 +39,8 @@ type Bot = {
   opening?: string[];
   // Where its turn is after each prompt: tool calls, subagents, an approval or a stop.
   turn?: { event: string; work?: string }[];
+  // A second session in another project, behind the first ("+1 more").
+  also?: { tool: 'claude-code' | 'codex'; repo: string; turn?: { event: string; work?: string }[] };
 };
 
 const BOTS: Bot[] = [
@@ -51,6 +53,7 @@ const BOTS: Bot[] = [
     repo: 'maya-chen/tidepool-ui',
     public: true,
     turn: [{ event: 'tool', work: 'edit' }, { event: 'agent-start' }, { event: 'agent-start' }],
+    also: { tool: 'codex', repo: 'maya-chen/billing', turn: [{ event: 'stop' }] },
   },
   {
     handle: 'leo-park',
@@ -294,31 +297,34 @@ await Bun.sleep(1500);
 
 for (const { bot, c } of bots) {
   if (bot.tool && bot.repo) {
-    const project = join(
-      DEV,
-      'bots',
-      bot.handle,
-      'home',
-      'code',
-      bot.repo.split('/')[1] ?? 'project',
-    );
-    mkdirSync(join(project, '.git'), { recursive: true });
-    writeFileSync(
-      join(project, '.git', 'config'),
-      `[remote "origin"]\n\turl = https://github.com/${bot.repo}.git\n`,
-    );
-    const event = {
-      tool: bot.tool,
-      sessionId: `${bot.handle}-1`,
-      cwd: project,
-      ...(bot.model ? { model: bot.model } : {}),
-    };
+    const sessions = [
+      ...(bot.also ? [{ ...bot.also, id: 2 }] : []),
+      { tool: bot.tool, repo: bot.repo, model: bot.model, turn: bot.turn, id: 1 },
+    ].map((s) => {
+      const project = join(DEV, 'bots', bot.handle, 'home', 'code', s.repo.split('/')[1] ?? 'p');
+      mkdirSync(join(project, '.git'), { recursive: true });
+      writeFileSync(
+        join(project, '.git', 'config'),
+        `[remote "origin"]\n\turl = https://github.com/${s.repo}.git\n`,
+      );
+      const event = {
+        tool: s.tool,
+        sessionId: `${bot.handle}-${s.id}`,
+        cwd: project,
+        ...('model' in s && s.model ? { model: s.model } : {}),
+      };
+      return { event, turn: s.turn };
+    });
+    // The first listed is prompted first, so the bot's main session stays in front.
     const prompt = () => {
-      c.notify({ op: 'event', event: { ...event, event: 'prompt' } });
-      for (const step of bot.turn ?? []) c.notify({ op: 'event', event: { ...event, ...step } });
+      for (const { event, turn } of sessions) {
+        c.notify({ op: 'event', event: { ...event, event: 'prompt' } });
+        for (const step of turn ?? []) c.notify({ op: 'event', event: { ...event, ...step } });
+      }
     };
-    c.notify({ op: 'event', event: { ...event, event: 'start' } });
-    if (bot.turn) prompt();
+    for (const { event } of sessions)
+      c.notify({ op: 'event', event: { ...event, event: 'start' } });
+    if (bot.turn || bot.also) prompt();
     setInterval(prompt, 60_000);
   }
   // Reply to whatever you send.

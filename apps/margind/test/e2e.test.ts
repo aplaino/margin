@@ -291,6 +291,50 @@ describe('two users, two daemons, one server', () => {
     expect(friendOf(roster, 'maya')?.presence.activity?.agents).toBeUndefined();
   });
 
+  test('several projects: the others are listed, a hidden repo is skipped, approval comes first', async () => {
+    await maya.app.request({
+      op: 'settings.set',
+      settings: { repos: { 'acme/stealth-launch': 'hidden' } },
+    });
+    const prompt = (tool: string, sessionId: string, cwd: string) =>
+      maya.app.notify({ op: 'event', event: { tool, event: 'prompt', sessionId, cwd } });
+    const tidepool = project('maya', 'tidepool-ui', 'maya/tidepool-ui');
+    prompt('codex', 'other', project('maya', 'quill', 'maya/quill'));
+    prompt('claude-code', 'abc', tidepool);
+    prompt('claude-code', 'stealth', project('maya', 'stealth', 'acme/stealth-launch'));
+    // The hidden one is newest, so it would be in front; friends see the next one instead.
+    let roster = await leo.app.next(
+      friendIn(
+        'maya',
+        (f) =>
+          f.presence.activity?.project?.visibility === 'public' &&
+          f.presence.activity.project.repo === 'maya/tidepool-ui' &&
+          !!f.presence.others?.some((o) => o.tool === 'codex'),
+      ),
+    );
+    const seen = JSON.stringify(friendOf(roster, 'maya')?.presence).toLowerCase();
+    expect(seen).not.toContain('stealth');
+
+    maya.app.notify({
+      op: 'event',
+      event: { tool: 'codex', event: 'approval', sessionId: 'other' },
+    });
+    roster = await leo.app.next(
+      friendIn(
+        'maya',
+        (f) => f.presence.activity?.state === 'approval' && f.presence.activity.tool === 'codex',
+      ),
+    );
+    expect(friendOf(roster, 'maya')?.presence.others?.[0]?.tool).toBe('claude-code');
+    maya.app.notify({ op: 'event', event: { tool: 'codex', event: 'end', sessionId: 'other' } });
+    maya.app.notify({
+      op: 'event',
+      event: { tool: 'claude-code', event: 'end', sessionId: 'stealth' },
+    });
+    await maya.app.request({ op: 'settings.set', settings: { repos: {} } });
+    prompt('claude-code', 'abc', tidepool);
+  });
+
   test('hiding tokens and going invisible take effect on the other machine', async () => {
     await maya.app.request({
       op: 'settings.set',

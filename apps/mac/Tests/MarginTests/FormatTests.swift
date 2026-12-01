@@ -109,6 +109,14 @@ import Testing
     #expect(Format.what(Presence(status: "online", activity: waiting, at: 0)) == "waiting for you · Codex")
   }
 
+  @Test func otherSessions() {
+    let front = Activity(tool: "claude-code", state: "working", work: "edit")
+    let presence = Presence(
+      status: "online", activity: front, others: [Activity(tool: "codex"), Activity(tool: "claude-code")], at: 0)
+    #expect(Format.what(presence) == "editing · Claude Code · +2 more")
+    #expect(String(Format.whatText(presence, more: false).characters) == "editing · Claude Code")
+  }
+
   @Test func publicRepoLinksToGitHub() {
     let open = Activity(tool: "claude-code", project: Project(visibility: "public", repo: "maya/tidepool-ui"))
     let text = Format.whatText(Presence(status: "online", activity: open, at: 0))
