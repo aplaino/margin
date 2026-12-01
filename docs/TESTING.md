@@ -92,6 +92,14 @@ Two people, **A** and **B**, each on their own Mac with Margin 0.1.82 or later (
 - [ ] A→B [ ] B→A — Read receipts: A sends B a message; under it A sees "Delivered", then "Read" and the time once B opens the chat. B turns off Settings → Privacy → **Send read receipts**: A's next message stays "Delivered" after B reads it, and B no longer sees "Read" under its own messages.
 - [ ] A→B [ ] B→A — Links: A sends a Spotify track link. Within a few seconds both chats show a card (cover, song, artist · album, Spotify) above the link; clicking the card or the link opens it. A turns off **Link previews**: the next link arrives as a plain clickable link.
 
+### 5b. Group chat (A and B, plus a simulated friend C from `bun run dev` on A who is A's friend but not B's)
+- [ ] Create — A: Chats → New Chat → **New Group**, picks B and C, names it, **Create**. B sees the group in Chats with "A made the group" and the name.
+- [ ] Not friends — C (through A's dev setup) and B exchange messages in the group; B and C stay out of each other's Friends.
+- [ ] Receipts — A's message shows "Delivered", then "Read by 1" when B opens the group, and "Read by everyone" once C has too (hover lists who).
+- [ ] Notifications — B's notification for a group message reads "A in <group name>"; Reply sends into the group.
+- [ ] Add, rename, remove, leave — B adds one of B's friends, renames the group, removes C, then leaves: each shows as a line on both Macs; B's field becomes "You're no longer in this group".
+- [ ] Older copy — a Margin from before groups is asked to update when it connects.
+
 ### 5a. Notifications (B receives; A sends. B looks at the notifications; nothing drives B's screen)
 - [ ] A→B [ ] B→A — Margin's own: B's Settings → Notifications is on **Margin**, Show **Preview**. A sends a message: the tab slides out beside B's strip with A's name and first words, the strip pulses, and **no macOS notification** appears. **Name only** shows the name alone; **Glow only** pulses without a tab.
 - [ ] A→B [ ] B→A — macOS, preview: B chooses **macOS** and allows notifications when asked; **Glow only** disappears from Show, and the lock-screen line shows under it with **Preview**. A sends a message: a banner with a sound, titled with A's name, with what A is doing as the subtitle (only what A shares with B; none while A isn't in a tool) and the message as the body. No tab beside the strip, no pulse; the unread count still goes up. **Name only**: the body reads "New message".

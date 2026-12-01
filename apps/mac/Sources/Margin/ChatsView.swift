@@ -72,9 +72,13 @@ struct ChatsView: View {
       }
       .padding(8)
     }
-    ForEach(model.chats) { friend in
-      if let last = model.latest[friend.handle] {
-        ChatRow(friend: friend, last: last, now: now).id(friend.handle)
+    ForEach(model.chats, id: \.self) { peer in
+      if let last = model.latest[peer] {
+        if let group = model.group(peer) {
+          GroupChatRow(group: group, last: last, now: now).id(peer)
+        } else if let friend = model.friend(peer) {
+          ChatRow(friend: friend, last: last, now: now).id(peer)
+        }
       }
     }
   }
@@ -126,10 +130,34 @@ struct NewChatView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Back to chats")
-        Text("New Chat").font(theme.bodyBold)
+        Text(model.newGroup ? "New Group" : "New Chat").font(theme.bodyBold)
         Spacer()
+        if model.newGroup {
+          Button("Create") { model.createGroup() }
+            .buttonStyle(.borderedProminent).controlSize(.small)
+            .disabled(model.groupPicks.count < 2)
+            .help("Pick at least two friends")
+        } else if model.friends.count >= 2 {
+          Button("New Group") { model.startNewGroup() }.buttonStyle(.link).font(theme.small)
+        }
       }
       .padding(.horizontal, 10).padding(.top, 8)
+      if model.newGroup {
+        TextField("Group name (optional)", text: $model.groupName)
+          .textFieldStyle(.plain)
+          .padding(.horizontal, 10).padding(.vertical, 6)
+          .background(RoundedRectangle(cornerRadius: theme.nested(16)).fill(theme.surface))
+          .overlay(RoundedRectangle(cornerRadius: theme.nested(16)).strokeBorder(theme.border, lineWidth: theme.borderWidth))
+          .padding(.horizontal, 8).padding(.top, 4)
+        Text(model.groupPicks.isEmpty ? "Pick two or more friends" : "\(model.groupPicks.count) picked, up to 15")
+          .font(theme.caption).foregroundStyle(theme.secondary)
+          .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.top, 4)
+        if let result = model.results["group.create"], !result.ok {
+          (result.message.map { Text(verbatim: $0) } ?? Text("Couldn’t make the group")).font(theme.caption)
+            .foregroundStyle(theme.danger)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.top, 2)
+        }
+      }
       ChatsField(placeholder: "Name or handle", text: $model.newChatFilter, focused: $focused)
         .padding(.horizontal, 8).padding(.top, 4)
       ScrollViewReader { proxy in
@@ -150,7 +178,7 @@ struct NewChatView: View {
               Text("Nobody matches.").font(theme.small).foregroundStyle(theme.tertiary).padding(8)
             }
             ForEach(friends) { friend in
-              FriendPickRow(friend: friend).id(friend.handle)
+              FriendPickRow(friend: friend, picking: model.newGroup).id(friend.handle)
             }
           }
           .padding(8)
@@ -253,20 +281,29 @@ struct ChatRow: View {
   }
 }
 
-// A friend in search results or New chat: opens the chat with them.
+// A friend in search results or New chat: opens the chat with them, or while making a
+// group, picks them for it.
 struct FriendPickRow: View {
   var friend: Friend
+  var picking = false
   @Environment(AppModel.self) private var model
   @Environment(\.theme) private var theme
   @State private var hovering = false
   private var selected: Bool { model.keyboardNav && model.selected == friend.handle }
+  private var picked: Bool { model.groupPicks.contains(friend.handle) }
 
   var body: some View {
     Button {
-      model.openChat(friend.handle)
+      if picking { model.togglePick(friend.handle) } else { model.openChat(friend.handle) }
     } label: {
       HStack(spacing: 9) {
-        PresenceDot(status: friend.presence.status, size: theme.rowDot)
+        if picking {
+          Image(systemName: picked ? "checkmark.circle.fill" : "circle").font(theme.font(14))
+            .foregroundStyle(picked ? theme.accent : theme.tertiary)
+            .contentTransition(.symbolEffect(.replace))
+        } else {
+          PresenceDot(status: friend.presence.status, size: theme.rowDot)
+        }
         VStack(alignment: .leading, spacing: 1) {
           Text(friend.displayName).font(theme.bodyBold).lineLimit(1)
           if friend.name != nil {
@@ -274,6 +311,57 @@ struct FriendPickRow: View {
           }
         }
         Spacer(minLength: 0)
+      }
+      .listRow(theme, highlighted: hovering || selected, outlined: selected)
+    }
+    .buttonStyle(.plain)
+    .onHover { hovering = $0 }
+    .accessibilityAddTraits(picking && picked ? .isSelected : [])
+  }
+}
+
+// A group in the Chats tab: its name (or who's in it), the last thing said and by whom.
+struct GroupChatRow: View {
+  var group: GroupInfo
+  var last: ChatMessage
+  var now: Date
+  @Environment(AppModel.self) private var model
+  @Environment(\.theme) private var theme
+  @State private var hovering = false
+  private var selected: Bool { model.keyboardNav && model.selected == group.peer }
+
+  var body: some View {
+    Button {
+      model.openChat(group.peer)
+    } label: {
+      HStack(alignment: .top, spacing: 9) {
+        Image(systemName: "person.2.fill").font(theme.font(9)).foregroundStyle(theme.secondary)
+          .frame(width: theme.rowDot + 4).padding(.top, 4)
+        VStack(alignment: .leading, spacing: 2) {
+          HStack(spacing: 6) {
+            Text(verbatim: model.title(group)).font(theme.bodyBold).lineLimit(1)
+            Spacer(minLength: 4)
+            Text(Format.ago(last.sentAt, now: now)).font(theme.caption).foregroundStyle(theme.tertiary)
+              .lineLimit(1).fixedSize()
+          }
+          HStack(spacing: 6) {
+            if last.failed {
+              Image(systemName: "exclamationmark.circle.fill").font(theme.small).foregroundStyle(theme.danger)
+                .accessibilityLabel("Not Delivered")
+            }
+            Text(verbatim: Format.groupPreview(last, me: model.me?.handle, name: model.name))
+              .font(theme.small).foregroundStyle(group.unread > 0 ? theme.text : theme.secondary).lineLimit(1)
+            Spacer(minLength: 4)
+            if group.unread > 0 {
+              Text("\(group.unread)").font(theme.font(10, bold: true))
+                .contentTransition(.numericText(value: Double(group.unread)))
+                .animation(.smooth, value: group.unread)
+                .foregroundStyle(theme.onUnread)
+                .padding(.horizontal, 5).frame(minWidth: 16, minHeight: 16)
+                .background(Capsule().fill(theme.unread))
+            }
+          }
+        }
       }
       .listRow(theme, highlighted: hovering || selected, outlined: selected)
     }
@@ -303,7 +391,7 @@ struct MessageResultRow: View {
         PresenceDot(status: friend?.presence.status ?? "offline", size: theme.rowDot).padding(.top, 5)
         VStack(alignment: .leading, spacing: 2) {
           HStack(spacing: 6) {
-            Text(friend?.displayName ?? message.peer).font(theme.bodyBold).lineLimit(1)
+            Text(verbatim: model.chatTitle(message.peer)).font(theme.bodyBold).lineLimit(1)
             Spacer(minLength: 4)
             Text(Format.ago(message.sentAt, now: now)).font(theme.caption).foregroundStyle(theme.tertiary)
               .lineLimit(1).fixedSize()

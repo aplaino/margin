@@ -9,6 +9,24 @@
     static func model() -> AppModel {
       let model = AppModel()
       model.friends = friends
+      let group = GroupInfo(
+        id: "6f1c2d3e-0000-4000-8000-000000000001", name: "Weekend hack",
+        members: ["me", "maya-chen", "leo-park", "sam-q"], active: true, unread: 2)
+      model.groups = [group]
+      let now = Date.now.timeIntervalSince1970 * 1000
+      let chat: [ChatMessage] = [
+        ChatMessage(
+          id: "e1", peer: group.peer, direction: "in", text: "", sentAt: now - 3_600_000, kind: "event",
+          event: GroupEvent(t: "created", by: "maya-chen")),
+        ChatMessage(id: "m1", peer: group.peer, direction: "in", text: "who’s around saturday?", sentAt: now - 600_000, from: "maya-chen"),
+        ChatMessage(id: "m2", peer: group.peer, direction: "in", text: "me, after lunch", sentAt: now - 540_000, from: "sam-q"),
+        ChatMessage(id: "m3", peer: group.peer, direction: "in", text: "same", sentAt: now - 530_000, from: "sam-q"),
+        ChatMessage(
+          id: "m4", peer: group.peer, direction: "out", text: "I’ll bring the board", sentAt: now - 60_000, state: "delivered",
+          readBy: ["maya-chen", "sam-q"]),
+      ]
+      model.conversations[group.peer] = chat
+      model.latest[group.peer] = chat.last
       model.daemonUp = true
       return model
     }
@@ -90,5 +108,7 @@
   #Preview("Friends · dark") { Drawer(dark: true) { FriendsView() } }
   #Preview("Friends · light") { Drawer(dark: false) { FriendsView() } }
   #Preview("Profile · working") { Drawer(dark: true) { ProfileView(handle: "maya-chen") } }
+  #Preview("Group chat") { Drawer(dark: true) { ChatView(handle: "g:6f1c2d3e-0000-4000-8000-000000000001") } }
+  #Preview("Chats with a group") { Drawer(dark: false) { ChatsView() } }
   #Preview("Profile · needs approval") { Drawer(dark: false) { ProfileView(handle: "leo-park") } }
 #endif

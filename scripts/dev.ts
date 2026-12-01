@@ -327,16 +327,22 @@ for (const { bot, c } of bots) {
     if (bot.turn || bot.also) prompt();
     setInterval(prompt, 60_000);
   }
-  // Reply to whatever you send.
+  // Reply to whatever you send; in a group you started with them, about half of them do.
   c.on((p) => {
-    if (p.type !== 'message' || p.message.direction !== 'in' || p.message.peer !== ME) return;
-    setTimeout(() => {
-      void c.request({
-        op: 'send',
-        to: ME,
-        text: REPLIES[Math.floor(Math.random() * REPLIES.length)],
-      });
-    }, 1500);
+    if (p.type !== 'message' || p.message.direction !== 'in') return;
+    const inGroup = p.message.peer.startsWith('g:') && p.message.from === ME;
+    if (p.message.peer !== ME && !inGroup) return;
+    if (inGroup && Math.random() < 0.5) return;
+    setTimeout(
+      () => {
+        void c.request({
+          op: 'send',
+          to: p.message.peer,
+          text: REPLIES[Math.floor(Math.random() * REPLIES.length)],
+        });
+      },
+      1500 + Math.random() * 2000,
+    );
   });
   for (const text of bot.opening ?? []) {
     for (let attempt = 0; attempt < 5; attempt++) {
