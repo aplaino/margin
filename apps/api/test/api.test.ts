@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { PROTOCOL, type ServerFrame } from '@margin/protocol';
 import { migrate, openDb } from '../src/db';
-import { type Api, bundle, ciphertext, startApi, uuid } from './harness';
+import { type Api, bundle, ciphertext, startApi, type User, uuid } from './harness';
 
 let api: Api;
 beforeEach(async () => {
@@ -134,8 +134,8 @@ describe('friends', () => {
       { from_id: 'b', to_id: 'a', created_at: now },
       { from_id: 'a', to_id: 'c', created_at: now },
     ])}`;
-    const [{ last }] = await sql`SELECT MAX(version) AS last FROM schema_migrations`;
-    await sql`DELETE FROM schema_migrations WHERE version = ${last}`;
+    // Runs the migration that fixed them (the seventh) again.
+    await sql`DELETE FROM schema_migrations WHERE version = 7`;
     await migrate(sql);
     const friendships: unknown = await sql`SELECT a_id, b_id FROM friendships ORDER BY a_id`;
     expect(friendships).toEqual([
@@ -602,6 +602,241 @@ describe('messages', () => {
     const l = await leo.connect();
     expect(await l.unexpected(messageFrom('maya'))).toEqual([]);
     await short.stop();
+  });
+});
+
+describe('groups', () => {
+  const create = async (owner: User, members: string[]) => {
+    const id = uuid();
+    const reply = await owner.call('/groups', { body: { id, members } });
+    if (reply.status !== 200) throw new Error(`create group: ${JSON.stringify(reply.body)}`);
+    return id;
+  };
+  const membersOf = async (user: User, id: string) =>
+    (await user.call('/groups')).body.groups
+      .find((g: { id: string }) => g.id === id)
+      ?.members.toSorted();
+  const controlFrom =
+    (handle: string) =>
+    (f: ServerFrame): f is Frame<'control'> =>
+      f.t === 'control' && f.from === handle;
+
+  // Maya is friends with Leo and Sam, who aren't friends with each other.
+  async function trio() {
+    const maya = await api.user('maya');
+    const leo = await api.user('leo');
+    const sam = await api.user('sam');
+    await api.befriend(maya, leo);
+    await api.befriend(maya, sam);
+    return { maya, leo, sam };
+  }
+
+  test('made with your friends, listed for every member, who are each told', async () => {
+    const { maya, leo, sam } = await trio();
+    const [l, s] = [await leo.connect(), await sam.connect()];
+    const id = await create(maya, ['leo', 'sam']);
+    await l.next((f) => f.t === 'groups-changed');
+    await s.next((f) => f.t === 'groups-changed');
+    for (const user of [maya, leo, sam]) {
+      expect(await membersOf(user, id)).toEqual(['leo', 'maya', 'sam']);
+    }
+
+    expect((await maya.call('/groups', { body: { id, members: ['leo', 'sam'] } })).status).toBe(
+      409,
+    );
+    const again = { id: uuid(), members: ['leo', 'leo'] };
+    expect((await maya.call('/groups', { body: again })).status).toBe(400);
+    const self = { id: uuid(), members: ['leo', 'maya'] };
+    expect((await maya.call('/groups', { body: self })).status).toBe(400);
+  });
+
+  test('only with friends', async () => {
+    const { leo } = await trio();
+    await api.user('stranger');
+    const id = uuid();
+    const reply = await leo.call('/groups', { body: { id, members: ['maya', 'stranger'] } });
+    expect(reply.status).toBe(404);
+    expect((await leo.call('/groups')).body.groups).toEqual([]);
+  });
+
+  test('any member adds their own friends', async () => {
+    const { maya, leo, sam } = await trio();
+    const kai = await api.user('kai');
+    const stranger = await api.user('stranger');
+    await api.befriend(leo, kai);
+    const id = await create(maya, ['leo', 'sam']);
+    const k = await kai.connect();
+
+    expect((await leo.call(`/groups/${id}/members`, { body: { handle: 'kai' } })).status).toBe(200);
+    await k.next((f) => f.t === 'groups-changed');
+    expect(await membersOf(kai, id)).toEqual(['kai', 'leo', 'maya', 'sam']);
+    expect((await leo.call(`/groups/${id}/members`, { body: { handle: 'kai' } })).status).toBe(409);
+
+    // Sam can only add his own friends, and nobody outside the group can add to it.
+    await api.befriend(stranger, kai);
+    expect((await sam.call(`/groups/${id}/members`, { body: { handle: 'stranger' } })).status).toBe(
+      404,
+    );
+    const outside = await stranger.call(`/groups/${id}/members`, { body: { handle: 'kai' } });
+    expect(outside.status).toBe(404);
+  });
+
+  test('holds at most 16', async () => {
+    const maya = await api.user('maya');
+    const handles = [];
+    for (let i = 0; i < 16; i++) {
+      const friend = await api.user(`friend-${i}`);
+      await api.befriend(maya, friend);
+      handles.push(friend.handle);
+    }
+    const tooMany = { id: uuid(), members: handles };
+    expect((await maya.call('/groups', { body: tooMany })).status).toBe(400);
+    const id = await create(maya, handles.slice(0, 15));
+    const add = await maya.call(`/groups/${id}/members`, { body: { handle: handles[15] } });
+    expect(add).toEqual({ status: 409, body: { error: 'group is full' } });
+  });
+
+  test('members who are not friends reach each other only through the group, while both are in it', async () => {
+    const { maya, leo, sam } = await trio();
+    await sam.call('/keys', { method: 'PUT', body: bundle(3) });
+    const id = await create(maya, ['leo', 'sam']);
+    const [l, s] = [await leo.connect(), await sam.connect()];
+
+    const direct = uuid();
+    l.send({ t: 'send', id: direct, to: 'sam', ciphertext, control: true });
+    expect(await l.next((f) => f.t === 'rejected' && f.id === direct)).toMatchObject({
+      error: 'not a friend',
+    });
+    const asChat = uuid();
+    l.send({ t: 'send', id: asChat, to: 'sam', ciphertext, group: id });
+    expect(await l.next((f) => f.t === 'rejected' && f.id === asChat)).toMatchObject({
+      error: 'invalid frame',
+    });
+
+    const live = uuid();
+    l.send({ t: 'send', id: live, to: 'sam', ciphertext, control: true, group: id });
+    await l.next((f) => f.t === 'accepted' && f.id === live);
+    expect(await s.next(controlFrom('leo'))).toMatchObject({ id: live, group: id, ciphertext });
+    expect((await leo.call('/keys/sam')).status).toBe(200);
+    s.send({ t: 'reset', to: 'leo', id: live });
+    expect(await l.next((f) => f.t === 'reset')).toEqual({ t: 'reset', from: 'sam', id: live });
+
+    // Queued for Sam while he's away, then he's removed: it never arrives.
+    s.ws.close();
+    await s.closed();
+    const queued = uuid();
+    l.send({ t: 'send', id: queued, to: 'sam', ciphertext, control: true, group: id });
+    await l.next((f) => f.t === 'accepted' && f.id === queued);
+    expect((await maya.call(`/groups/${id}/members/sam`, { method: 'DELETE' })).status).toBe(200);
+    const back = await sam.connect();
+    expect(await back.unexpected(controlFrom('leo'))).toEqual([]);
+
+    const after = uuid();
+    l.send({ t: 'send', id: after, to: 'sam', ciphertext, control: true, group: id });
+    expect(await l.next((f) => f.t === 'rejected' && f.id === after)).toMatchObject({
+      error: 'not a member',
+    });
+    expect((await leo.call('/keys/sam')).status).toBe(404);
+  });
+
+  test('queued group copies are delivered with their group', async () => {
+    const { maya, leo } = await trio();
+    const id = await create(maya, ['leo', 'sam']);
+    const m = await maya.connect();
+    const message = uuid();
+    m.send({ t: 'send', id: message, to: 'leo', ciphertext, control: true, group: id });
+    await m.next((f) => f.t === 'accepted');
+    const l = await leo.connect();
+    expect(await l.next(controlFrom('maya'))).toMatchObject({ id: message, group: id });
+  });
+
+  test('leaving, and the group goes when the last member does', async () => {
+    const { maya, leo, sam } = await trio();
+    const id = await create(maya, ['leo', 'sam']);
+    const m = await maya.connect();
+    expect((await sam.call(`/groups/${id}/members/sam`, { method: 'DELETE' })).status).toBe(200);
+    await m.next((f) => f.t === 'groups-changed');
+    expect((await sam.call('/groups')).body.groups).toEqual([]);
+    expect(await membersOf(maya, id)).toEqual(['leo', 'maya']);
+    expect((await sam.call(`/groups/${id}/members/leo`, { method: 'DELETE' })).status).toBe(404);
+
+    await leo.call(`/groups/${id}/members/leo`, { method: 'DELETE' });
+    await maya.call(`/groups/${id}/members/maya`, { method: 'DELETE' });
+    const [row] = await api.sql`SELECT COUNT(*) AS n FROM groups`;
+    expect(Number(row.n)).toBe(0);
+  });
+
+  test('a block between members drops what they send, without either being told', async () => {
+    const { maya, leo, sam } = await trio();
+    await leo.call('/keys', { method: 'PUT', body: bundle(3) });
+    const id = await create(maya, ['leo', 'sam']);
+    await leo.call('/blocks/sam', { method: 'POST' });
+    const [l, s] = [await leo.connect(), await sam.connect()];
+
+    const blocked = uuid();
+    s.send({ t: 'send', id: blocked, to: 'leo', ciphertext, control: true, group: id });
+    expect(await s.next((f) => f.t === 'accepted' && f.id === blocked)).toBeTruthy();
+    const back = uuid();
+    l.send({ t: 'send', id: back, to: 'sam', ciphertext, control: true, group: id });
+    expect(await l.next((f) => f.t === 'accepted' && f.id === back)).toBeTruthy();
+    expect(await l.unexpected(controlFrom('sam'))).toEqual([]);
+    expect(await s.unexpected(controlFrom('leo'))).toEqual([]);
+    expect((await sam.call('/keys/leo')).status).toBe(200);
+
+    // Both stay members, and nothing waits for Leo either.
+    expect(await membersOf(sam, id)).toEqual(['leo', 'maya', 'sam']);
+    const later = await leo.connect();
+    expect(await later.unexpected(controlFrom('sam'))).toEqual([]);
+  });
+
+  test('keys only for friends and fellow members', async () => {
+    const { maya, leo, sam } = await trio();
+    const stranger = await api.user('stranger');
+    await sam.call('/keys', { method: 'PUT', body: bundle(3) });
+    expect((await leo.call('/keys/sam')).status).toBe(404);
+    await create(maya, ['leo', 'sam']);
+    expect((await leo.call('/keys/sam')).status).toBe(200);
+    expect((await stranger.call('/keys/sam')).status).toBe(404);
+    expect((await sam.call('/keys/sam')).status).toBe(404);
+  });
+
+  test('a message to the group counts once: copies have their own budget', async () => {
+    const { maya, leo } = await trio();
+    const id = await create(maya, ['leo', 'sam']);
+    const l = await leo.connect();
+    // 60 messages to each of 16 members a minute.
+    let last = '';
+    for (let i = 0; i < 960; i++) {
+      last = uuid();
+      l.send({
+        t: 'send',
+        id: last,
+        to: i % 2 ? 'sam' : 'maya',
+        ciphertext,
+        control: true,
+        group: id,
+      });
+    }
+    await l.next((f) => f.t === 'accepted' && f.id === last, 10_000);
+    const over = uuid();
+    l.send({ t: 'send', id: over, to: 'maya', ciphertext, control: true, group: id });
+    expect(await l.next((f) => f.t === 'rejected' && f.id === over)).toMatchObject({
+      error: 'rate limited',
+    });
+    expect(await l.unexpected((f) => f.t === 'rejected' && f.id !== over)).toEqual([]);
+
+    const direct = uuid();
+    l.send({ t: 'send', id: direct, to: 'maya', ciphertext });
+    expect(await l.next((f) => f.t === 'accepted' && f.id === direct)).toBeTruthy();
+  });
+
+  test('deleting an account takes it out of its groups', async () => {
+    const { maya, leo } = await trio();
+    const id = await create(maya, ['leo', 'sam']);
+    const l = await leo.connect();
+    await maya.call('/me', { method: 'DELETE' });
+    await l.next((f) => f.t === 'groups-changed');
+    expect(await membersOf(leo, id)).toEqual(['leo', 'sam']);
   });
 });
 

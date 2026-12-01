@@ -63,15 +63,39 @@ struct ChatMessage: Codable, Equatable, Identifiable {
   var state: String?
   var readAt: Double?
   var preview: LinkPreview?
-  // "nudge" for a nudge, whose text is empty.
+  // "nudge" for a nudge, "event" for a line about a group (both with empty text).
   var kind: String?
+  // In a group: who sent it, a line's details, and who has read yours.
+  var from: String?
+  var event: GroupEvent?
+  var readBy: [String]?
   var incoming: Bool { direction == "in" }
+  var isEvent: Bool { kind == "event" }
+  var inGroup: Bool { peer.hasPrefix("g:") }
   var nudge: Bool { kind == "nudge" }
   var unsent: Bool { state == "unsent" }
   // The server refused it: Not Delivered, with Try Again.
   var failed: Bool { state == "failed" }
   // Your own, delivered to the server, not yet unsent, and sent within the last day.
   var canUndoSend: Bool { !incoming && !unsent && !failed && Date.now.timeIntervalSince1970 * 1000 - sentAt < 24 * 3600 * 1000 }
+}
+
+// A line in a group's chat about the group itself.
+struct GroupEvent: Codable, Equatable {
+  var t: String
+  var by: String?
+  var who: [String]?
+  var name: String?
+}
+
+struct GroupInfo: Codable, Equatable, Identifiable {
+  var id: String
+  var name: String?
+  // You included; empty once you've left or been removed.
+  var members: [String]
+  var active: Bool
+  var unread: Int
+  var peer: String { "g:\(id)" }
 }
 
 struct Share: Codable, Equatable {
@@ -139,6 +163,8 @@ struct SelfInfo: Codable, Equatable {
 struct ResultData: Decodable {
   var note: String?
   var id: String?
+  // A group just made.
+  var group: String?
   // Find friends, blocked handles, and a friend's safety number.
   var people: [Person]?
   var blocked: [String]?
@@ -182,6 +208,7 @@ enum Push {
   case history(with: String, messages: [ChatMessage])
   // The newest message in each chat, most recent first.
   case chats([ChatMessage])
+  case groups([GroupInfo])
   case result(op: String, ok: Bool, data: ResultData?, error: String?)
   // Your account export, pretty-printed for saving to a file.
   case export(Data)
@@ -206,6 +233,7 @@ enum Push {
   private struct RequestsPayload: Decodable { var requests: Requests }
   private struct MessagePayload: Decodable { var message: ChatMessage }
   private struct ChatsPayload: Decodable { var chats: [ChatMessage] }
+  private struct GroupsPayload: Decodable { var groups: [GroupInfo] }
   private struct HistoryPayload: Decodable {
     var with: String
     var messages: [ChatMessage]
@@ -240,6 +268,7 @@ enum Push {
     case "message": return payload(MessagePayload.self).map { .message($0.message) }
     case "history": return payload(HistoryPayload.self).map { .history(with: $0.with, messages: $0.messages) }
     case "chats": return payload(ChatsPayload.self).map { .chats($0.chats) }
+    case "groups": return payload(GroupsPayload.self).map { .groups($0.groups) }
     case "reports":
       return payload(ReportsPayload.self).map {
         .reports(count: $0.count, crash: $0.crash, since: $0.since.map { Date(timeIntervalSince1970: $0 / 1000) })

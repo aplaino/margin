@@ -49,12 +49,12 @@ enum Alerts {
   // show ("preview", "name" or "glow"). macOS notifications that aren't allowed fall back to
   // Margin's own alerts. `lastAlert` is the last loud one from this friend.
   static func decide(
-    _ message: ChatMessage, from friend: Friend?, mode: String, content: String, allowed: Bool,
+    _ message: ChatMessage, from friend: Friend?, title: String? = nil, mode: String, content: String, allowed: Bool,
     paused: Bool, reading: Bool, expanded: Bool, lastAlert: Date?, now: Date
   ) -> MessageAlert {
     if paused || reading { return .quiet }
     let inBurst = lastAlert.map { now.timeIntervalSince($0) < burst } ?? false
-    let name = friend?.displayName ?? message.peer
+    let name = title ?? friend?.displayName ?? message.peer
     let text = message.nudge ? String(localized: "sent you a nudge") : message.text
     // Every message gets one, so the friend's thread holds the whole conversation.
     if mode == "macos", allowed {

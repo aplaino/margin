@@ -810,3 +810,101 @@ describe('two users, two daemons, one server', () => {
     }
   });
 });
+
+describe('group chat across friends who aren’t all friends', () => {
+  type User = Awaited<ReturnType<typeof startUser>>;
+  let ana: User;
+  let ben: User;
+  let cy: User;
+  let group = '';
+  const peer = () => `g:${group}`;
+  const groupIn = (
+    u: User,
+    match: (g: { active: boolean; members: string[]; name?: string }) => boolean,
+  ) => u.app.until((p) => p.type === 'groups' && p.groups.some((g) => g.id === group && match(g)));
+  const messageIn = (
+    u: User,
+    match: (m: Extract<Push, { type: 'message' }>['message']) => boolean,
+  ) =>
+    u.app.until<Extract<Push, { type: 'message' }>>(
+      (p) => p.type === 'message' && p.message.peer === peer() && match(p.message),
+    );
+
+  test('three sign in; Ana is friends with Ben and Cy, who don’t know each other', async () => {
+    ana = await startUser('ana');
+    ben = await startUser('ben');
+    cy = await startUser('cy');
+    for (const u of [ana, ben, cy]) {
+      await u.app.request({ op: 'login' });
+      await u.app.until((p) => p.type === 'self' && p.connection === 'online');
+    }
+    for (const u of [ben, cy]) {
+      await ana.app.request({ op: 'friend.request', handle: u.handle });
+      await u.app.until((p) => p.type === 'requests' && p.requests.incoming.includes('ana'));
+      await u.app.request({ op: 'friend.accept', handle: 'ana' });
+      await ana.app.until(friendIn(u.handle, () => true));
+    }
+  });
+
+  test('Ana starts a group; everyone sees it and who made it', async () => {
+    const created = (await ana.app.request({
+      op: 'group.create',
+      members: ['ben', 'cy'],
+      name: 'Weekend hack',
+    })) as { group: string };
+    group = created.group;
+    for (const u of [ben, cy]) {
+      await groupIn(u, (g) => g.active && g.members.length === 3 && g.name === 'Weekend hack');
+      const line = await messageIn(u, (m) => m.kind === 'event');
+      expect(line.message.event).toMatchObject({ t: 'created', by: 'ana', name: 'Weekend hack' });
+    }
+  });
+
+  test('Cy and Ben reach each other without being friends; receipts come back', async () => {
+    const sent = (await cy.app.request({ op: 'send', to: peer(), text: 'hi both' })) as {
+      id: string;
+    };
+    for (const u of [ana, ben]) {
+      const got = await messageIn(u, (m) => m.id === sent.id);
+      expect(got.message).toMatchObject({ from: 'cy', direction: 'in', text: 'hi both' });
+    }
+    await messageIn(cy, (m) => m.id === sent.id && m.state === 'delivered');
+    await ben.app.request({ op: 'read', handle: peer() });
+    const read = await cy.app.until(
+      (p) =>
+        (p.type === 'history' &&
+          p.with === peer() &&
+          p.messages.some((m) => m.readBy?.includes('ben'))) ||
+        (p.type === 'message' && p.message.id === sent.id && !!p.message.readBy?.includes('ben')),
+    );
+    expect(read).toBeTruthy();
+    expect(ben.daemon.store.friend('cy')).toBeUndefined();
+  });
+
+  test('Ben removes Cy: everyone sees it, and Cy can no longer send', async () => {
+    await ben.app.request({ op: 'group.remove', group, handle: 'cy' });
+    const line = await messageIn(ana, (m) => m.event?.t === 'removed');
+    expect(line.message.event).toMatchObject({ by: 'ben', who: ['cy'] });
+    await groupIn(cy, (g) => !g.active);
+    const refused = await cy.app.request({ op: 'send', to: peer(), text: 'still here?' }).then(
+      () => 'sent',
+      (e: Error) => e.message,
+    );
+    expect(refused).toContain('not in this group');
+    await groupIn(ana, (g) => g.members.length === 2);
+  });
+
+  test('Ben leaves, and Ana sees it', async () => {
+    await ben.app.request({ op: 'group.leave', group });
+    const line = await messageIn(ana, (m) => m.event?.t === 'left');
+    expect(line.message.event).toMatchObject({ by: 'ben' });
+    await groupIn(ben, (g) => !g.active);
+  });
+
+  test('stop all three', async () => {
+    for (const u of [ana, ben, cy]) {
+      u.app.close();
+      await u.daemon.stop();
+    }
+  });
+});

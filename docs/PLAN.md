@@ -20,7 +20,7 @@ The rebuild runs in **phases**. Each phase ends with a review, and the next star
 - Sign in with GitHub; invite-only friends (requests, accept, decline, remove, block, report).
 - Live presence from Claude Code, Codex, OpenCode, Gemini CLI, Qwen Code, Factory, CodeBuddy, Qoder, Kimi Code, Cursor (its agent hooks, not an editor surface), Ollama and LM Studio (presence only) and the shell, with privacy controls (invisible, per-field, close friends, per-repo overrides).
 - What a friend's agent is doing in Claude Code (owner's call 2026-11-30): working, waiting for you or needing approval; the kind of work (reading, editing, running commands, the web, the browser through Claude in Chrome, agents); subagents running. Other tools follow once their hooks are checked (KNOWLEDGE.md §3).
-- Group chat (owner's call 2026-11-30): the next phase, designed in DESIGN.md (Group chat): any of your friends, up to 16, everyone equal, encrypted to each member over the 1:1 sessions.
+- Group chat (owner's call 2026-11-30, DESIGN.md Group chat): any of your friends, up to 16, everyone equal, encrypted to each member over the 1:1 sessions. Built 2026-11-30; the two-Mac check (TESTING.md) is still to do.
 - End-to-end encrypted 1:1 chat with offline delivery and safety-number verification.
 - Connecting tools from the drawer's settings (installs/removes hooks with consent and backups); account export and deletion; privacy policy.
 - Token totals (input + output + cache writes, all connected tools) in the header and on every friend; theme setting (System/Light/Dark + accent). No XP or levels.

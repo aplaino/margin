@@ -72,6 +72,16 @@ const MIGRATIONS: string[][] = [
       SELECT 1 FROM friend_requests s
       WHERE s.from_id = friend_requests.to_id AND s.to_id = friend_requests.from_id)`,
   ],
+  // Group chats: only which accounts share one, to allow relaying between members. Names and
+  // messages are encrypted among the members.
+  [
+    `CREATE TABLE groups (id TEXT PRIMARY KEY, created_at BIGINT NOT NULL)`,
+    `CREATE TABLE group_members (
+      group_id TEXT NOT NULL, account_id TEXT NOT NULL, added_at BIGINT NOT NULL,
+      PRIMARY KEY (group_id, account_id))`,
+    `CREATE INDEX group_members_account ON group_members (account_id)`,
+    `ALTER TABLE queued_messages ADD COLUMN group_id TEXT`,
+  ],
 ];
 
 export const TABLES = [
@@ -85,6 +95,8 @@ export const TABLES = [
   'reports',
   'queued_messages',
   'queued_resets',
+  'groups',
+  'group_members',
   'releases',
   'crash_reports',
   'schema_migrations',

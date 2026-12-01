@@ -99,6 +99,10 @@ export function accountRoutes(
     const [queued] = await sql`
       SELECT COUNT(*) AS n FROM queued_messages WHERE to_id = ${me.id} OR from_id = ${me.id}`;
     const [sessions] = await sql`SELECT COUNT(*) AS n FROM sessions WHERE account_id = ${me.id}`;
+    const groupRows: { group_id: string; handle: string }[] = await sql`
+      SELECT o.group_id, a.handle FROM group_members m
+      JOIN group_members o ON o.group_id = m.group_id JOIN accounts a ON a.id = o.account_id
+      WHERE m.account_id = ${me.id} ORDER BY o.group_id, a.handle`;
     return {
       account: {
         handle: account.handle,
@@ -109,6 +113,10 @@ export function accountRoutes(
       friends: await handles(sql`
         SELECT a.handle FROM friendships f JOIN accounts a ON a.id = f.b_id WHERE f.a_id = ${me.id}`),
       requests: await requestsOf(me),
+      // Who's in each of your groups; their names are encrypted among the members.
+      groups: Object.values(Object.groupBy(groupRows, (r) => r.group_id)).map(
+        (rows) => rows?.map((r) => r.handle) ?? [],
+      ),
       blocked: await handles(sql`
         SELECT a.handle FROM blocks b JOIN accounts a ON a.id = b.blocked_id WHERE b.blocker_id = ${me.id}`),
       reports: (
@@ -135,6 +143,8 @@ export function accountRoutes(
       await tx`DELETE FROM friend_requests WHERE from_id = ${id} OR to_id = ${id}`;
       await tx`DELETE FROM blocks WHERE blocker_id = ${id} OR blocked_id = ${id}`;
       await tx`DELETE FROM reports WHERE reporter_id = ${id}`;
+      await tx`DELETE FROM group_members WHERE account_id = ${id}`;
+      await tx`DELETE FROM groups WHERE NOT EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = groups.id)`;
       await tx`DELETE FROM queued_messages WHERE to_id = ${id} OR from_id = ${id}`;
       await tx`DELETE FROM queued_resets WHERE to_id = ${id} OR from_id = ${id}`;
       await tx`DELETE FROM one_time_prekeys WHERE account_id = ${id}`;
@@ -185,6 +195,9 @@ export function accountRoutes(
     if (method === 'GET' && path === '/me/export') return json(await exportAccount(me));
     if (method === 'DELETE' && path === '/me') {
       const friends = await friendIds(me.id);
+      const members = await sql`
+        SELECT DISTINCT o.account_id FROM group_members m JOIN group_members o ON o.group_id = m.group_id
+        WHERE m.account_id = ${me.id} AND o.account_id <> ${me.id}`;
       await deleteAccount(me.id);
       const entry = online.get(me.id);
       for (const socket of entry?.sockets ?? []) socket.close(4002, 'account deleted');
@@ -199,6 +212,7 @@ export function accountRoutes(
         }
         sendTo(id, { t: 'friends-changed' });
       }
+      for (const m of members) sendTo(m.account_id, { t: 'groups-changed' });
       return json({ ok: true });
     }
     if (method === 'GET' && path === '/me/findable') {

@@ -117,6 +117,24 @@ import Testing
     #expect(String(Format.whatText(presence, more: false).characters) == "editing · Claude Code")
   }
 
+  @Test func groupLines() {
+    let name: (String) -> String = { ["maya": "Maya", "sam": "Sam", "kai": "Kai"][$0] ?? $0 }
+    func line(_ e: GroupEvent) -> String { Format.event(e, me: "me", name: name) }
+    #expect(line(GroupEvent(t: "created", by: "maya")) == "Maya made the group")
+    #expect(line(GroupEvent(t: "created", by: "me")) == "You made the group")
+    #expect(line(GroupEvent(t: "added", by: "maya", who: ["sam", "kai"])) == "Maya added Sam and Kai")
+    #expect(line(GroupEvent(t: "added", by: "maya", who: ["me"])) == "Maya added you")
+    #expect(line(GroupEvent(t: "added", by: "me", who: ["sam"])) == "You added Sam")
+    #expect(line(GroupEvent(t: "removed", by: "maya", who: ["me"])) == "Maya removed you")
+    #expect(line(GroupEvent(t: "removed", who: ["me"])) == "You were removed")
+    #expect(line(GroupEvent(t: "left", by: "kai")) == "Kai left")
+    #expect(line(GroupEvent(t: "renamed", by: "maya", name: "Weekend hack")) == "Maya renamed the group Weekend hack")
+    let text = ChatMessage(id: "1", peer: "g:x", direction: "in", text: "hi\nthere", sentAt: 0, from: "maya")
+    #expect(Format.groupPreview(text, me: "me", name: name) == "Maya: hi there")
+    let mine = ChatMessage(id: "2", peer: "g:x", direction: "out", text: "ok", sentAt: 0)
+    #expect(Format.groupPreview(mine, me: "me", name: name) == "You: ok")
+  }
+
   @Test func publicRepoLinksToGitHub() {
     let open = Activity(tool: "claude-code", project: Project(visibility: "public", repo: "maya/tidepool-ui"))
     let text = Format.whatText(Presence(status: "online", activity: open, at: 0))

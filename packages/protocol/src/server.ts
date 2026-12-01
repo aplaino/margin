@@ -2,6 +2,9 @@ import * as v from 'valibot';
 import {
   Ciphertext,
   Count,
+  GROUP_MAX,
+  GroupId,
+  GroupName,
   Handle,
   LinkPreview,
   MessageId,
@@ -86,12 +89,15 @@ export const ClientFrame = v.variant('t', [
     to: v.optional(v.pipe(v.array(Handle), v.maxLength(1000))),
   }),
   // `control`: an encrypted instruction between the two margind (Control), not chat text.
+  // With `group`, a copy of a group message for one member: the server lets members who
+  // aren't friends reach each other, and counts it against the group budget.
   v.object({
     t: v.literal('send'),
     id: MessageId,
     to: Handle,
     ciphertext: Ciphertext,
     control: v.optional(v.literal(true)),
+    group: v.optional(GroupId),
   }),
   v.object({ t: v.literal('ack'), id: MessageId }),
   // "I couldn't read your message `id`": the sender starts a new session and sends it again.
@@ -109,13 +115,15 @@ export const ServerFrame = v.variant('t', [
     sentAt: Timestamp,
     ciphertext: Ciphertext,
   }),
-  // A Control from a friend. Its own frame, so a Margin too old to know it never shows it as chat.
+  // A Control from a friend or a fellow group member (then with the group it came through).
+  // Its own frame, so a Margin too old to know it never shows it as chat.
   v.object({
     t: v.literal('control'),
     id: MessageId,
     from: Handle,
     sentAt: Timestamp,
     ciphertext: Ciphertext,
+    group: v.optional(GroupId),
   }),
   // The server has stored a sent message (it is now safe to drop from the outbox), or refused it.
   v.object({ t: v.literal('accepted'), id: MessageId }),
@@ -127,13 +135,45 @@ export const ServerFrame = v.variant('t', [
   // A friend couldn't read message `id`: start a new session with them and send it again.
   v.object({ t: v.literal('reset'), from: Handle, id: MessageId }),
   v.object({ t: v.literal('friends-changed') }),
+  // Someone joined or left one of your groups, or you were added or removed: fetch /groups.
+  v.object({ t: v.literal('groups-changed') }),
   v.object({ t: v.literal('prekeys-low'), remaining: Count }),
   v.object({ t: v.literal('error'), error: v.pipe(v.string(), v.maxLength(200)) }),
 ]);
 export type ServerFrame = v.InferOutput<typeof ServerFrame>;
 
+// What happens in a group, sent to each member inside a Control. Only margind reads it.
+export const GroupMessage = v.variant('t', [
+  // Chat text; the same id on every member's copy.
+  v.object({ t: v.literal('text'), id: MessageId, text: v.pipe(v.string(), v.maxLength(4000)) }),
+  // The group as the sender now has it, after they made a change (created it, added,
+  // removed, renamed or left). A higher version wins; the change shown is the difference.
+  v.object({
+    t: v.literal('state'),
+    version: Count,
+    name: v.optional(GroupName),
+    members: v.pipe(v.array(Handle), v.minLength(1), v.maxLength(GROUP_MAX)),
+  }),
+  v.object({ t: v.literal('unsend'), id: MessageId }),
+  v.object({ t: v.literal('delivered'), id: MessageId }),
+  v.object({ t: v.literal('read'), id: MessageId }),
+  v.object({ t: v.literal('preview'), id: MessageId, preview: LinkPreview }),
+]);
+export type GroupMessage = v.InferOutput<typeof GroupMessage>;
+
+// The server's side of a group: who's in it, nothing else.
+export const GroupCreate = v.object({
+  id: GroupId,
+  members: v.pipe(v.array(Handle), v.minLength(2), v.maxLength(GROUP_MAX - 1)),
+});
+export const GroupList = v.object({
+  groups: v.array(v.object({ id: GroupId, members: v.array(Handle) })),
+});
+export type GroupList = v.InferOutput<typeof GroupList>;
+
 // What a control frame carries once decrypted. Only the two margind ever read it.
 export const Control = v.variant('t', [
+  v.object({ t: v.literal('group'), group: GroupId, message: GroupMessage }),
   // Undo Send: remove a message you sent, for both of you.
   v.object({ t: v.literal('unsend'), id: MessageId }),
   // Read receipts: your message `id` reached their Mac; or they've read up to and including it.

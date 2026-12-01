@@ -189,6 +189,7 @@ export async function startDaemon(options: DaemonOptions) {
   const chat = createChat({
     store,
     signal,
+    api,
     connection: () => connection,
     push,
     problem,
@@ -197,7 +198,7 @@ export async function startDaemon(options: DaemonOptions) {
     fetchBundle: friends.fetchBundle,
     retryMs: options.retryMs,
   });
-  const { chats, chatChanged } = chat;
+  const { chats, chatChanged, groups } = chat;
 
   const pushAll = () => {
     push(selfPush());
@@ -206,6 +207,7 @@ export async function startDaemon(options: DaemonOptions) {
     push({ type: 'roster', friends: roster() });
     push({ type: 'requests', requests: friends.requests() });
     push(chats());
+    groups.pushGroups();
   };
 
   function onFrame(frame: ServerFrame) {
@@ -225,6 +227,8 @@ export async function startDaemon(options: DaemonOptions) {
           return chat.onRejected(frame.id, frame.error);
         case 'friends-changed':
           return syncFriends();
+        case 'groups-changed':
+          return groups.sync();
         case 'prekeys-low':
           return topUpPreKeys(frame.remaining);
         case 'error':
@@ -270,6 +274,7 @@ export async function startDaemon(options: DaemonOptions) {
           presence.sendPresence(true);
           chat.flushOutbox();
           void syncFriends()
+            .then(() => groups.sync())
             .then(() => topUpPreKeys())
             .catch((e) => log('sync after connecting failed', e));
           syncFindable();
@@ -395,6 +400,7 @@ export async function startDaemon(options: DaemonOptions) {
         write(socket, { type: 'roster', friends: roster() });
         write(socket, { type: 'requests', requests: friends.requests() });
         write(socket, chats());
+        write(socket, { type: 'groups', groups: groups.infos() });
         if (reports.state().count) write(socket, { type: 'reports', ...reports.state() });
         return undefined;
       case 'ping':
@@ -444,7 +450,7 @@ export async function startDaemon(options: DaemonOptions) {
       case 'search':
         return {
           query: request.query,
-          messages: store.search(request.query).filter((m) => store.friend(m.peer)),
+          messages: store.search(request.query).filter((m) => chat.inChats(m.peer)),
         };
       case 'delete': {
         const message = store.message(request.id);
@@ -465,6 +471,7 @@ export async function startDaemon(options: DaemonOptions) {
         chatChanged(request.handle);
         return undefined;
       case 'read': {
+        if (request.handle.startsWith('g:')) return groups.markRead(request.handle.slice(2));
         const newest = store.markRead(request.handle);
         push({ type: 'roster', friends: roster() });
         if (newest && store.settings().readReceipts && store.friend(request.handle)) {
@@ -472,6 +479,16 @@ export async function startDaemon(options: DaemonOptions) {
         }
         return undefined;
       }
+      case 'group.create':
+        return groups.create(request.members, request.name);
+      case 'group.add':
+        return groups.add(request.group, request.handle);
+      case 'group.remove':
+        return groups.remove(request.group, request.handle);
+      case 'group.leave':
+        return groups.leave(request.group);
+      case 'group.rename':
+        return groups.rename(request.group, request.name);
       case 'friend.request':
         return api().call(null, 'POST', '/friends/requests', { handle: request.handle });
       case 'friend.accept':
@@ -494,7 +511,7 @@ export async function startDaemon(options: DaemonOptions) {
           `/directory?q=${encodeURIComponent(request.query ?? '')}`,
         );
       case 'safety': {
-        const key = store.friend(request.handle)?.identityKey;
+        const key = store.identityKey(request.handle);
         const me = account()?.handle;
         if (!key || !me) throw new DaemonError('Send a message first, so your keys are exchanged');
         return { handle: request.handle, safety: signal.safetyNumber(me, request.handle, key) };

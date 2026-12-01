@@ -206,6 +206,43 @@ enum Format {
     return text
   }
 
+  // A line about a group. Your own actions, and what happened to you, are sentences of their
+  // own, so each language can say them its own way.
+  static func event(_ e: GroupEvent, me: String?, name: (String) -> String) -> String {
+    let byMe = e.by != nil && e.by == me
+    let by = e.by.map(name) ?? ""
+    let who = e.who ?? []
+    let onlyMe = who.count == 1 && who.first == me
+    let whom = ListFormatter.localizedString(byJoining: who.map(name))
+    switch e.t {
+    case "created": return byMe ? String(localized: "You made the group") : String(localized: "\(by) made the group")
+    case "added":
+      if byMe { return String(localized: "You added \(whom)") }
+      if e.by == nil { return String(localized: "\(whom) joined") }
+      return onlyMe ? String(localized: "\(by) added you") : String(localized: "\(by) added \(whom)")
+    case "removed":
+      if byMe { return String(localized: "You removed \(whom)") }
+      if onlyMe { return e.by == nil ? String(localized: "You were removed") : String(localized: "\(by) removed you") }
+      return String(localized: "\(by) removed \(whom)")
+    case "left": return byMe ? String(localized: "You left") : String(localized: "\(by) left")
+    case "renamed":
+      let title = e.name ?? ""
+      return byMe ? String(localized: "You renamed the group \(title)") : String(localized: "\(by) renamed the group \(title)")
+    default: return ""
+    }
+  }
+
+  // A group's last message on one line in the Chats tab: "Maya: …", "You: …", or the line.
+  static func groupPreview(_ m: ChatMessage, me: String?, name: (String) -> String) -> String {
+    if let event = m.event { return Format.event(event, me: me, name: name) }
+    let sender = m.incoming ? name(m.from ?? "") : nil
+    if m.unsent {
+      return sender.map { String(localized: "\($0) unsent a message") } ?? String(localized: "You unsent a message")
+    }
+    let text = m.text.replacingOccurrences(of: "\n", with: " ")
+    return sender.map { "\($0): \(text)" } ?? String(localized: "You: \(text)")
+  }
+
   // Where their agent's turn is: "editing", "working", "needs approval", "waiting for you".
   static func turn(_ activity: Activity) -> String? {
     switch activity.state {

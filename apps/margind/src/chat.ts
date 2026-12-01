@@ -10,8 +10,10 @@ import {
   type ServerFrame,
 } from '@margin/protocol';
 import * as v from 'valibot';
+import type { Api } from './api';
 import type { Connection } from './connection';
 import { DaemonError, log } from './errors';
+import { createGroups } from './groups';
 import { changedKey, healable, type Signal } from './signal';
 import type { OutboxKind, Store } from './store';
 
@@ -35,6 +37,7 @@ const REFUSED: Record<OutboxKind | 'unknown', string> = {
   read: 'a read receipt',
   preview: 'a link preview',
   unsend: 'an Undo Send',
+  group: 'a copy of a group message',
   unknown: 'something no longer in the outbox',
 };
 
@@ -73,6 +76,7 @@ function cleanChat(text: string) {
 export type ChatDeps = {
   store: Store;
   signal: Signal;
+  api: () => Api;
   connection: () => Connection | undefined;
   push: (value: Push) => void;
   problem: (what: string, e?: unknown) => void;
@@ -86,6 +90,7 @@ export type ChatDeps = {
 export function createChat({
   store,
   signal,
+  api,
   connection,
   push,
   problem,
@@ -96,9 +101,25 @@ export function createChat({
 }: ChatDeps) {
   // The latest message in each chat with a current friend, for the Chats tab; the app keeps
   // it current from message pushes.
+  const inChats = (peer: string) =>
+    peer.startsWith('g:') ? !!store.group(peer.slice(2)) : !!store.friend(peer);
   const chats = (): Push => ({
     type: 'chats',
-    chats: store.latest().filter((m) => store.friend(m.peer)),
+    chats: store.latest().filter((m) => inChats(m.peer)),
+  });
+
+  const groups = createGroups({
+    store,
+    signal,
+    api,
+    connection,
+    push,
+    problem,
+    fetchBundle,
+    chatChanged,
+    cleanChat,
+    linkIn,
+    safePreview,
   });
 
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -163,6 +184,7 @@ export function createChat({
   // asked for within a day of sending (a little longer, for clocks and slow delivery);
   // receipts mark your messages to them delivered or read, at the server's time.
   async function onControl(frame: Extract<ServerFrame, { t: 'control' }>) {
+    if (frame.group) return groups.onFrame(frame);
     const ack = () => connection()?.send({ t: 'ack', id: frame.id });
     if (!store.friend(frame.from)) return ack();
     let control: Control;
@@ -172,6 +194,7 @@ export function createChat({
       problem('dropped a control that could not be read', e);
       return ack();
     }
+    if (control.t === 'group') return ack();
     if (control.t === 'delivered') {
       if (store.delivered(frame.from, control.id)) chatChanged(frame.from, control.id);
       return ack();
@@ -211,7 +234,16 @@ export function createChat({
   }
 
   function onAccepted(id: string) {
+    // One member's copy of a group message: it's sent once every copy is.
+    const copyOf = store.copyOf(id);
     store.dequeue(id);
+    if (copyOf) {
+      if (store.copiesWaiting(copyOf) > 0) return;
+      store.setMessageState(copyOf, 'sent');
+      const message = store.message(copyOf);
+      if (message) push({ type: 'message', message });
+      return;
+    }
     store.setMessageState(id, 'sent');
     const message = store.message(id);
     if (message) push({ type: 'message', message });
@@ -224,16 +256,17 @@ export function createChat({
       retryOutboxSoon();
       return;
     }
+    const copyOf = store.copyOf(id);
     const kind = store.dequeue(id);
-    const message = store.message(id);
+    const message = store.message(copyOf ?? id);
     const mine = message?.direction === 'out' && message.state === 'queued';
     // The server's reasons are a few fixed phrases; anything else stays out of the log.
     const reason = /^[a-z ]{1,40}$/.test(error) ? error : 'an unrecognised reason';
     log(`the server refused ${REFUSED[kind ?? (mine ? 'message' : 'unknown')]} (${reason})`);
     // A chat message shows as not delivered; receipts and other controls fail silently.
     if (mine) {
-      store.setMessageState(id, 'failed');
-      chatChanged(message.peer, id);
+      store.setMessageState(message.id, 'failed');
+      chatChanged(message.peer, message.id);
     }
   }
 
@@ -247,7 +280,7 @@ export function createChat({
   // The preview the app fetched for a link you just sent: kept on your newest message to them
   // with that link (from the last five minutes) and sent after it.
   async function attachPreview(to: string, preview: LinkPreview) {
-    if (!store.settings().linkPreviews || !store.friend(to)) return;
+    if (!store.settings().linkPreviews || !inChats(to)) return;
     const message = store
       .history(to)
       .reverse()
@@ -261,6 +294,7 @@ export function createChat({
       );
     if (!message) return;
     const safe = safePreview(preview);
+    if (to.startsWith('g:')) return groups.attachPreview(to.slice(2), message.id, safe);
     await sendControl(to, { t: 'preview', id: message.id, preview: safe }, () =>
       store.setPreview(message.id, safe),
     );
@@ -306,6 +340,7 @@ export function createChat({
       throw new DaemonError('Messages can only be unsent within 24 hours');
     }
     const to = message.peer;
+    if (to.startsWith('g:')) return groups.unsend(id);
     if (!store.friend(to)) throw new DaemonError(`${to} isn’t your friend`);
     store.dequeue(id);
     await sendControl(to, { t: 'unsend', id }, () => store.unsend(id));
@@ -326,7 +361,7 @@ export function createChat({
   // however many messages they ask about) and send that message again.
   const lastReset = new Map<string, number>();
   async function onReset(from: string, id: string) {
-    if (!store.friend(from)) return;
+    if (!store.identityKey(from)) return;
     const now = Date.now();
     if (now - (lastReset.get(from) ?? 0) > 60_000) {
       lastReset.set(from, now);
@@ -379,6 +414,7 @@ export function createChat({
   }
 
   async function send(to: string, text: string) {
+    if (to.startsWith('g:')) return groups.send(to.slice(2), text);
     const ciphertext = await encryptFor(to, text);
     const message: ChatMessage = {
       id: crypto.randomUUID(),
@@ -404,6 +440,7 @@ export function createChat({
     if (message?.direction !== 'out' || message.state !== 'failed') {
       throw new DaemonError('Only a message that wasn’t delivered can be sent again');
     }
+    if (message.peer.startsWith('g:')) return groups.retry(id);
     const ciphertext = await encryptFor(
       message.peer,
       message.kind === 'nudge' ? NUDGE : message.text,
@@ -418,6 +455,8 @@ export function createChat({
   }
 
   return {
+    groups,
+    inChats,
     chats,
     flushOutbox,
     onMessage,

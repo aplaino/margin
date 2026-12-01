@@ -1,4 +1,10 @@
-import { Handle, type PublicPresence, type Requests, type ServerFrame } from '@margin/protocol';
+import {
+  GROUP_MAX,
+  Handle,
+  type PublicPresence,
+  type Requests,
+  type ServerFrame,
+} from '@margin/protocol';
 import type { ServerWebSocket, SQL } from 'bun';
 import * as v from 'valibot';
 import { limiter } from './limits';
@@ -32,6 +38,11 @@ export function rateLimits() {
     presence: limiter(60, 60_000),
     request: limiter(20, 60 * 60_000),
     directory: limiter(300, 60 * 60_000),
+    // A group message is a copy for each member, and counts once: the message budget for a
+    // full group.
+    group: limiter(60 * GROUP_MAX, 60_000),
+    // Making groups and adding or removing members.
+    groups: limiter(60, 60 * 60_000),
   };
 }
 export type Limits = ReturnType<typeof rateLimits>;
@@ -65,6 +76,26 @@ export function shared(sql: SQL, online: Map<string, Online>) {
     return !!row;
   }
 
+  async function blockedEitherWay(a: string, b: string) {
+    const [row] = await sql`
+      SELECT 1 AS ok FROM blocks
+      WHERE (blocker_id = ${a} AND blocked_id = ${b}) OR (blocker_id = ${b} AND blocked_id = ${a})`;
+    return !!row;
+  }
+
+  async function inGroup(groupId: string, accountId: string) {
+    const [row] = await sql`
+      SELECT 1 AS ok FROM group_members WHERE group_id = ${groupId} AND account_id = ${accountId}`;
+    return !!row;
+  }
+
+  async function shareGroup(a: string, b: string) {
+    const [row] = await sql`
+      SELECT 1 AS ok FROM group_members m JOIN group_members n ON n.group_id = m.group_id
+      WHERE m.account_id = ${a} AND n.account_id = ${b} LIMIT 1`;
+    return !!row;
+  }
+
   async function friendIds(accountId: string): Promise<string[]> {
     const rows = await sql`SELECT b_id FROM friendships WHERE a_id = ${accountId}`;
     return rows.map((r: { b_id: string }) => r.b_id);
@@ -83,7 +114,17 @@ export function shared(sql: SQL, online: Map<string, Online>) {
     };
   }
 
-  return { visibleTo, sendTo, accountByHandle, areFriends, friendIds, requestsOf };
+  return {
+    visibleTo,
+    sendTo,
+    accountByHandle,
+    areFriends,
+    blockedEitherWay,
+    inGroup,
+    shareGroup,
+    friendIds,
+    requestsOf,
+  };
 }
 
 // One app's state and lookups, handed to each module: tests run several apps in one process,

@@ -39,10 +39,33 @@ const MIGRATIONS = [
   `ALTER TABLE outbox ADD COLUMN kind TEXT;
    UPDATE messages SET state = 'failed'
      WHERE direction = 'out' AND state = 'queued' AND id NOT IN (SELECT id FROM outbox);`,
+  // Group chats. A group's state (version, name, members) is sealed; members who aren't
+  // friends have their identity keys pinned in peers; who received and read your group
+  // messages; who sent each group message and lines about the group itself; and which
+  // message each copy in the outbox belongs to.
+  `CREATE TABLE groups (id TEXT PRIMARY KEY, state BLOB NOT NULL, active INTEGER NOT NULL, joined_at INTEGER NOT NULL);
+   CREATE TABLE peers (handle TEXT PRIMARY KEY, identity_key TEXT NOT NULL, bundle BLOB);
+   CREATE TABLE group_receipts (
+     message_id TEXT NOT NULL, handle TEXT NOT NULL, state TEXT NOT NULL, at INTEGER NOT NULL,
+     PRIMARY KEY (message_id, handle));
+   ALTER TABLE messages ADD COLUMN sender TEXT;
+   ALTER TABLE messages ADD COLUMN kind TEXT;
+   ALTER TABLE outbox ADD COLUMN message_id TEXT;`,
 ];
 
+// `by`: who made the latest change, to settle two changes made at once.
+export type GroupState = { version: number; name?: string; members: Handle[]; by?: Handle };
+export type Group = GroupState & { id: string; active: boolean; joinedAt: number };
+
 // A chat message, the same message sent again under a new session, or a control.
-export type OutboxKind = 'message' | 'resend' | 'delivered' | 'read' | 'preview' | 'unsend';
+export type OutboxKind =
+  | 'message'
+  | 'resend'
+  | 'delivered'
+  | 'read'
+  | 'preview'
+  | 'unsend'
+  | 'group';
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -231,16 +254,119 @@ export class Store {
       .run(bundle.identityKey, this.seal(JSON.stringify(bundle)), handle);
   }
 
+  // A group member who isn't a friend: their key is pinned the first time it's seen.
+  pinPeer(handle: Handle, bundle: PeerBundle) {
+    if (bundle.handle !== handle) throw new Error('keys returned for a different handle');
+    this.db
+      .query(
+        `INSERT INTO peers (handle, identity_key, bundle) VALUES (?, ?, ?)
+         ON CONFLICT (handle) DO UPDATE SET bundle = excluded.bundle`,
+      )
+      .run(handle, bundle.identityKey, this.seal(JSON.stringify(bundle)));
+  }
+
+  // A group member's new identity key, trusted as a friend's is.
+  repinPeer(handle: Handle, identityKey: string) {
+    this.db.query('UPDATE peers SET identity_key = ? WHERE handle = ?').run(identityKey, handle);
+  }
+
+  // The pinned identity key of a friend, or else of a group member.
+  identityKey(handle: string): string | undefined {
+    const friend = this.friend(handle)?.identityKey;
+    if (friend) return friend;
+    return (
+      this.db
+        .query<{ identity_key: string }, [string]>(
+          'SELECT identity_key FROM peers WHERE handle = ?',
+        )
+        .get(handle)?.identity_key ?? undefined
+    );
+  }
+
   // A friend's new identity key, replacing the pinned one.
   repin(handle: Handle, identityKey: string) {
     this.db.query('UPDATE friends SET identity_key = ? WHERE handle = ?').run(identityKey, handle);
   }
 
   bundle(handle: string): PeerBundle | undefined {
-    const row = this.db
-      .query<{ bundle: Uint8Array | null }, [string]>('SELECT bundle FROM friends WHERE handle = ?')
-      .get(handle);
+    const row =
+      this.db
+        .query<{ bundle: Uint8Array | null }, [string]>(
+          'SELECT bundle FROM friends WHERE handle = ?',
+        )
+        .get(handle) ??
+      this.db
+        .query<{ bundle: Uint8Array | null }, [string]>('SELECT bundle FROM peers WHERE handle = ?')
+        .get(handle);
     return row?.bundle ? JSON.parse(this.open(row.bundle).toString()) : undefined;
+  }
+
+  groups(): Group[] {
+    return this.db
+      .query<{ id: string; state: Uint8Array; active: number; joined_at: number }, []>(
+        'SELECT * FROM groups ORDER BY joined_at',
+      )
+      .all()
+      .map((r) => ({
+        ...(JSON.parse(this.open(r.state).toString()) as GroupState),
+        id: r.id,
+        active: !!r.active,
+        joinedAt: r.joined_at,
+      }));
+  }
+
+  group(id: string): Group | undefined {
+    return this.groups().find((g) => g.id === id);
+  }
+
+  saveGroup(id: string, state: GroupState, active: boolean) {
+    this.db
+      .query(
+        `INSERT INTO groups (id, state, active, joined_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET state = excluded.state, active = excluded.active`,
+      )
+      .run(id, this.seal(JSON.stringify(state)), active ? 1 : 0, Date.now());
+  }
+
+  // A member has your group message `id` ("delivered") or has read it ("read", which a
+  // delivery never undoes). True if that changed anything.
+  receipt(id: string, handle: string, state: 'delivered' | 'read', at: number) {
+    return (
+      this.db
+        .query(
+          `INSERT INTO group_receipts (message_id, handle, state, at) VALUES (?, ?, ?, ?)
+           ON CONFLICT (message_id, handle) DO UPDATE SET state = excluded.state, at = excluded.at
+           WHERE group_receipts.state = 'delivered' AND excluded.state = 'read'`,
+        )
+        .run(id, handle, state, at).changes > 0
+    );
+  }
+
+  // A member has read up to your message `id` in a group: it and what you sent there before.
+  groupReadUpTo(peer: string, handle: string, id: string, at: number) {
+    const row = this.db
+      .query<{ sent_at: number }, [string, string]>(
+        "SELECT sent_at FROM messages WHERE id = ? AND peer = ? AND direction = 'out'",
+      )
+      .get(id, peer);
+    if (!row) return [];
+    const ids = this.db
+      .query<{ id: string }, [string, number]>(
+        `SELECT id FROM messages WHERE peer = ? AND direction = 'out' AND sent_at <= ?
+           AND state IN ('sent', 'delivered', 'read') AND kind IS NULL`,
+      )
+      .all(peer, row.sent_at)
+      .map((r) => r.id);
+    return ids.filter((m) => this.receipt(m, handle, 'read', Math.min(at, Date.now())));
+  }
+
+  private readers(id: string): string[] {
+    return this.db
+      .query<{ handle: string }, [string]>(
+        "SELECT handle FROM group_receipts WHERE message_id = ? AND state = 'read' ORDER BY at",
+      )
+      .all(id)
+      .map((r) => r.handle);
   }
 
   // Forgets the friend and anything waiting to be sent to them, which then failed. Chat
@@ -250,7 +376,8 @@ export class Store {
   removeFriend(handle: string, { keepSession = false } = {}) {
     v.parse(Handle, handle);
     this.db.query('DELETE FROM friends WHERE handle = ?').run(handle);
-    this.db.query('DELETE FROM outbox WHERE peer = ?').run(handle);
+    // Copies of group messages still go: you may share a group without being friends.
+    this.db.query("DELETE FROM outbox WHERE peer = ? AND kind IS NOT 'group'").run(handle);
     this.db
       .query(
         "UPDATE messages SET state = 'failed' WHERE peer = ? AND direction = 'out' AND state = 'queued'",
@@ -272,17 +399,26 @@ export class Store {
   }
 
   saveMessage(message: ChatMessage) {
+    const body =
+      message.kind === 'nudge'
+        ? NUDGE
+        : message.kind === 'event'
+          ? JSON.stringify(message.event)
+          : message.text;
     this.db
       .query(
-        'INSERT OR IGNORE INTO messages (id, peer, direction, body, sent_at, state) VALUES (?, ?, ?, ?, ?, ?)',
+        `INSERT OR IGNORE INTO messages (id, peer, direction, body, sent_at, state, sender, kind)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         message.id,
         message.peer,
         message.direction,
-        this.seal(message.kind === 'nudge' ? NUDGE : message.text),
+        this.seal(body),
         message.sentAt,
         message.state ?? null,
+        message.from ?? null,
+        message.kind === 'event' ? 'event' : null,
       );
   }
 
@@ -420,11 +556,20 @@ export class Store {
 
   private toMessage(r: MessageRow): ChatMessage {
     const text = this.open(r.body).toString();
+    const group = r.peer.startsWith('g:');
     return {
       id: r.id,
       peer: r.peer,
+      ...(r.sender ? { from: r.sender } : {}),
       direction: r.direction,
-      ...(text === NUDGE ? { text: '', kind: 'nudge' as const } : { text }),
+      ...(r.kind === 'event'
+        ? { text: '', kind: 'event' as const, event: JSON.parse(text) }
+        : text === NUDGE
+          ? { text: '', kind: 'nudge' as const }
+          : { text }),
+      ...(group && r.direction === 'out' && r.kind !== 'event'
+        ? { readBy: this.readers(r.id) }
+        : {}),
       sentAt: r.sent_at,
       ...(r.state ? { state: r.state } : {}),
       ...(r.read_at ? { readAt: r.read_at } : {}),
@@ -436,11 +581,19 @@ export class Store {
     const row = this.db
       .query<{ n: number }, [string, string]>(
         `SELECT COUNT(*) AS n FROM messages WHERE peer = ? AND direction = 'in'
-           AND state IS NOT 'unsent'
+           AND state IS NOT 'unsent' AND kind IS NOT 'event'
            AND sent_at > COALESCE((SELECT at FROM reads WHERE peer = ?), 0)`,
       )
       .get(peer, peer);
     return row?.n ?? 0;
+  }
+
+  // When the chat was last read up to (a message's server time), or 0.
+  readAt(peer: string): number {
+    return (
+      this.db.query<{ at: number }, [string]>('SELECT at FROM reads WHERE peer = ?').get(peer)
+        ?.at ?? 0
+    );
   }
 
   // Everything received from this friend so far counts as read. Returns the newest message
@@ -449,7 +602,7 @@ export class Store {
     const row = this.db
       .query<{ id: string; sent_at: number; before: number | null }, [string, string]>(
         `SELECT id, sent_at, (SELECT at FROM reads WHERE peer = ?) AS before FROM messages
-         WHERE peer = ? AND direction = 'in' AND state IS NOT 'unsent'
+         WHERE peer = ? AND direction = 'in' AND state IS NOT 'unsent' AND kind IS NOT 'event'
          ORDER BY sent_at DESC LIMIT 1`,
       )
       .get(peer, peer);
@@ -458,12 +611,46 @@ export class Store {
     return row.id;
   }
 
-  enqueue(id: string, peer: string, frame: unknown, kind: OutboxKind) {
+  // `message`: the group message this is one member's copy of.
+  enqueue(id: string, peer: string, frame: unknown, kind: OutboxKind, message?: string) {
     this.db
       .query(
-        'INSERT OR REPLACE INTO outbox (id, peer, frame, created_at, kind) VALUES (?, ?, ?, ?, ?)',
+        `INSERT OR REPLACE INTO outbox (id, peer, frame, created_at, kind, message_id)
+         VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(id, peer, this.seal(JSON.stringify(frame)), Date.now(), kind);
+      .run(id, peer, this.seal(JSON.stringify(frame)), Date.now(), kind, message ?? null);
+  }
+
+  // The group message an outbox entry is a copy of, and how many of its copies still wait.
+  copyOf(id: string): string | undefined {
+    return (
+      this.db
+        .query<{ message_id: string | null }, [string]>(
+          'SELECT message_id FROM outbox WHERE id = ?',
+        )
+        .get(id)?.message_id ?? undefined
+    );
+  }
+
+  copiesWaiting(message: string): number {
+    return (
+      this.db
+        .query<{ n: number }, [string]>('SELECT COUNT(*) AS n FROM outbox WHERE message_id = ?')
+        .get(message)?.n ?? 0
+    );
+  }
+
+  // Members whose copy of a group message hasn't reached their Mac.
+  undelivered(message: string, members: string[]): string[] {
+    const got = new Set(
+      this.db
+        .query<{ handle: string }, [string]>(
+          'SELECT handle FROM group_receipts WHERE message_id = ?',
+        )
+        .all(message)
+        .map((r) => r.handle),
+    );
+    return members.filter((m) => !got.has(m));
   }
 
   outbox(): { id: string; peer: string; frame: unknown }[] {
@@ -528,4 +715,6 @@ type MessageRow = {
   state: 'queued' | 'sent' | 'delivered' | 'read' | 'unsent' | 'failed' | null;
   read_at: number | null;
   preview: Uint8Array | null;
+  sender: string | null;
+  kind: 'event' | null;
 };

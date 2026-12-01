@@ -26,6 +26,7 @@ final class AppModel {
   var settings: PrivacySettings?
   var tools: [ToolState] = []
   var friends: [Friend] = []
+  var groups: [GroupInfo] = []
   var requests = Requests(incoming: [], outgoing: [])
   var conversations: [String: [ChatMessage]] = [:]
   // The newest message with each friend, for the Chats tab.
@@ -94,6 +95,10 @@ final class AppModel {
   // New chat on the Chats tab: a friend picker, and what it's filtered by.
   var newChat = false
   var newChatFilter = ""
+  // New Group: the friends picked so far and an optional name.
+  var newGroup = false
+  var groupPicks: [String] = []
+  var groupName = ""
   // A message to scroll to and outline briefly once its chat has it (a search result).
   var jumpTo: String?
   // The profile open (a friend's, or yours); a chat opened from it comes back to it.
@@ -128,11 +133,37 @@ final class AppModel {
 
   var signedIn: Bool { daemonUp && me != nil && me?.connection != "signed-out" }
   var needsSetup: Bool { daemonUp && (!signedIn || !prefs.setupDone) }
-  var unreadTotal: Int { friends.reduce(0) { $0 + $1.unread } }
+  var unreadTotal: Int { friends.reduce(0) { $0 + $1.unread } + groups.reduce(0) { $0 + $1.unread } }
 
-  // Friends you've talked to, most recent conversation first.
-  var chats: [Friend] {
-    friends.filter { latest[$0.handle] != nil }.sorted { latest[$0.handle]!.sentAt > latest[$1.handle]!.sentAt }
+  // Friends and groups you've talked in, most recent conversation first.
+  var chats: [String] {
+    let peers = friends.map(\.handle) + groups.map(\.peer)
+    return peers.filter { latest[$0] != nil }.sorted { latest[$0]!.sentAt > latest[$1]!.sentAt }
+  }
+
+  func group(_ peer: String) -> GroupInfo? {
+    guard peer.hasPrefix("g:") else { return nil }
+    return groups.first { $0.peer == peer }
+  }
+
+  func unread(_ peer: String) -> Int { group(peer)?.unread ?? friend(peer)?.unread ?? 0 }
+
+  // A friend's name, or the handle of a group member who isn't a friend.
+  func name(_ handle: String) -> String {
+    handle == me?.handle ? String(localized: "You") : friend(handle)?.displayName ?? handle
+  }
+
+  // Its name, or who else is in it: "Maya, Leo and Kai".
+  func title(_ group: GroupInfo) -> String {
+    if let name = group.name { return name }
+    let others = group.members.filter { $0 != me?.handle }.map { friend($0)?.displayName ?? $0 }
+    return others.isEmpty ? String(localized: "Group") : ListFormatter.localizedString(byJoining: others)
+  }
+
+  // A chat's title: a friend's name or a group's.
+  func chatTitle(_ peer: String) -> String {
+    if peer.hasPrefix("g:") { return group(peer).map(title) ?? String(localized: "Group") }
+    return friend(peer)?.displayName ?? peer
   }
 
   // What's sent to margind, which takes up to 100 characters.
@@ -165,7 +196,7 @@ final class AppModel {
   var chatsList: [String] {
     if newChat { return newChatFriends.map(\.handle) }
     if searching { return searchFriends.map(\.handle) + searchResults.map { "m:\($0.id)" } }
-    return chats.map(\.handle)
+    return chats
   }
 
   // In a tool first, then online, then idle; offline listed apart.
@@ -273,7 +304,7 @@ final class AppModel {
         if message.unsent { notifier.remove([message.id]) }
       } else {
         list.append(message)
-        if message.incoming { received(message) }
+        if message.incoming && !message.isEvent { received(message) }
       }
       conversations[message.peer] = list.sorted { $0.sentAt < $1.sentAt }
       // Newer than what the Chats tab shows, or a state change to the same message.
@@ -286,12 +317,20 @@ final class AppModel {
       if let last = messages.last, last.sentAt >= latest[with]?.sentAt ?? 0 { latest[with] = last }
     case .chats(let list):
       latest = Dictionary(list.map { ($0.peer, $0) }, uniquingKeysWith: { first, _ in first })
+    case .groups(let list):
+      groups = list
+      readOpenChat()
     case .result(let op, let ok, let data, let error):
       results[op] = (ok, ok ? data?.note : error)
       if op == "nudge" { nudgeAnswered(ok: ok, error: error) }
       if op == "send", let to = replyingTo {
         replyingTo = nil
         if !ok { notifier.replyFailed(to: to, name: friend(to)?.displayName ?? to, error: error) }
+      }
+      if ok, op == "group.create", let id = data?.group {
+        newGroup = false
+        newChat = false
+        openChat("g:\(id)")
       }
       if ok, let people = data?.people { directory = people }
       if ok, let list = data?.blocked { blocked = list }
@@ -336,8 +375,10 @@ final class AppModel {
   // doesn't call for attention.
   private func alert(_ message: ChatMessage) {
     let now = Date.now
+    // In a group: "Maya in Weekend hack".
+    let title = group(message.peer).map { String(localized: "\(name(message.from ?? "")) in \(title($0))") }
     let alert = Alerts.decide(
-      message, from: friend(message.peer), mode: prefs.alerts, content: prefs.alert,
+      message, from: friend(message.from ?? message.peer), title: title, mode: prefs.alerts, content: prefs.alert,
       allowed: notificationAccess == .allowed, paused: prefs.alertsPaused,
       reading: expanded && chatWith == message.peer, expanded: expanded, lastAlert: lastAlert[message.peer], now: now)
     if alert.loud { lastAlert[message.peer] = now }
@@ -466,7 +507,7 @@ final class AppModel {
   // A chat on screen leaves nothing in it unread: when a message arrives in it, and when the
   // drawer opens back onto it after messages came while it was closed (it stays on that chat).
   private func readOpenChat() {
-    guard expanded, let chatWith, (friend(chatWith)?.unread ?? 0) > 0 else { return }
+    guard expanded, let chatWith, unread(chatWith) > 0 else { return }
     markRead(chatWith)
   }
 
@@ -530,11 +571,16 @@ final class AppModel {
   }
 
   func deleteConversation(_ handle: String) {
-    let name = friend(handle)?.displayName ?? handle
+    let name = chatTitle(handle)
     NSApp.activate()
     let alert = NSAlert()
-    alert.messageText = String(localized: "Delete the conversation with \(name)?")
-    alert.informativeText = String(localized: "All messages with \(name) are removed from this Mac. They keep their copy.")
+    if handle.hasPrefix("g:") {
+      alert.messageText = String(localized: "Delete the conversation in \(name)?")
+      alert.informativeText = String(localized: "All its messages are removed from this Mac. Everyone else keeps theirs.")
+    } else {
+      alert.messageText = String(localized: "Delete the conversation with \(name)?")
+      alert.informativeText = String(localized: "All messages with \(name) are removed from this Mac. They keep their copy.")
+    }
     alert.addButton(withTitle: String(localized: "Delete"))
     alert.addButton(withTitle: String(localized: "Cancel"))
     alert.buttons.first?.hasDestructiveAction = true
@@ -616,6 +662,8 @@ final class AppModel {
       guard let message = searchResults.first(where: { $0.id == id }) else { return }
       selected = item
       openChat(message.peer, at: id)
+    } else if newGroup {
+      togglePick(item)
     } else {
       openChat(item)
     }
@@ -625,7 +673,44 @@ final class AppModel {
     showTab(.chats)
     newChatFilter = ""
     newChat = true
+    newGroup = false
     selected = nil
+  }
+
+  func startNewGroup() {
+    newGroup = true
+    groupPicks = []
+    groupName = ""
+    selected = nil
+  }
+
+  func togglePick(_ handle: String) {
+    if let index = groupPicks.firstIndex(of: handle) { groupPicks.remove(at: index) } else { groupPicks.append(handle) }
+  }
+
+  func createGroup() {
+    let name = groupName.trimmingCharacters(in: .whitespacesAndNewlines)
+    var fields: [String: Any] = ["members": groupPicks]
+    if !name.isEmpty { fields["name"] = String(name.prefix(64)) }
+    request("group.create", fields)
+  }
+
+  func addToGroup(_ group: GroupInfo, _ handle: String) {
+    request("group.add", ["group": group.id, "handle": handle])
+  }
+
+  func removeFromGroup(_ group: GroupInfo, _ handle: String) {
+    request("group.remove", ["group": group.id, "handle": handle])
+  }
+
+  func leaveGroup(_ group: GroupInfo) {
+    request("group.leave", ["group": group.id])
+  }
+
+  func renameGroup(_ group: GroupInfo, _ name: String) {
+    let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !name.isEmpty else { return }
+    request("group.rename", ["group": group.id, "name": String(name.prefix(64))])
   }
 
   func searchChats() {
@@ -635,7 +720,9 @@ final class AppModel {
 
   // Esc on the Chats tab: out of New chat, then out of search; false when there's neither.
   func leaveChatsMode() -> Bool {
-    if newChat {
+    if newGroup {
+      newGroup = false
+    } else if newChat {
       newChat = false
     } else if !chatSearch.isEmpty {
       chatSearch = ""

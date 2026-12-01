@@ -20,15 +20,9 @@ export function friendRoutes({
   sendTo,
   accountByHandle,
   areFriends,
+  blockedEitherWay,
   requestsOf,
 }: Context) {
-  async function blockedEitherWay(a: string, b: string) {
-    const [row] = await sql`
-      SELECT 1 AS ok FROM blocks
-      WHERE (blocker_id = ${a} AND blocked_id = ${b}) OR (blocker_id = ${b} AND blocked_id = ${a})`;
-    return !!row;
-  }
-
   async function befriend(a: string, b: string) {
     const now = Date.now();
     await sql`INSERT INTO friendships ${sql({ a_id: a, b_id: b, created_at: now })} ON CONFLICT DO NOTHING`;

@@ -8,6 +8,9 @@ struct ChatView: View {
   @State private var draft = ""
   @FocusState private var focused: Bool
   @State private var showingSafety = false
+  // A group's members, and whose safety number is showing (a friend's chat: theirs).
+  @State private var showingMembers = false
+  @State private var safetyOf: String?
   // The search result this chat was opened at, outlined for a moment.
   @State private var found: String?
   private static let end = "end"
@@ -16,6 +19,8 @@ struct ChatView: View {
 
   var body: some View {
     let friend = model.friend(handle)
+    let group = model.group(handle)
+    let title = model.chatTitle(handle)
     let messages = model.conversations[handle] ?? []
     VStack(spacing: 0) {
       HStack(alignment: .center, spacing: 8) {
@@ -29,12 +34,16 @@ struct ChatView: View {
         .accessibilityLabel("Back to friends")
         VStack(alignment: .leading, spacing: 2) {
           Button {
-            model.openProfile(handle)
+            if group != nil { showingMembers.toggle() } else { model.openProfile(handle) }
           } label: {
-            Text(friend?.displayName ?? handle).font(theme.bodyBold)
+            Text(verbatim: title).font(theme.bodyBold)
           }
           .buttonStyle(.plain)
-          .accessibilityHint("Shows their profile")
+          .accessibilityHint(group != nil ? "Shows who’s in the group" : "Shows their profile")
+          if let group {
+            Text(group.active ? "\(group.members.count) people" : "You’re no longer in this group")
+              .font(theme.caption).foregroundStyle(theme.secondary)
+          }
           if let friend {
             Group {
               let ago = Format.ago(friend.lastSeenAt)
@@ -52,22 +61,33 @@ struct ChatView: View {
         }
         Spacer()
         Menu {
-          Button("Safety Number") { showSafety() }
-          Divider()
-          Button("Delete Conversation…") { model.deleteConversation(handle) }
-          Button("Remove Friend…") { confirm(.remove, friend?.displayName ?? handle) }
-          Button("Block…") { confirm(.block, friend?.displayName ?? handle) }
-          Button("Report…") { report(friend?.displayName ?? handle) }
+          if let group {
+            Button("Members") { showingMembers = true }
+            if group.active {
+              Button("Rename…") { rename(group) }
+              Button("Leave Group…") { leave(group) }
+            }
+            Divider()
+            Button("Delete Conversation…") { model.deleteConversation(handle) }
+          } else {
+            Button("Safety Number") { showSafety(handle) }
+            Divider()
+            Button("Delete Conversation…") { model.deleteConversation(handle) }
+            Button("Remove Friend…") { confirm(.remove, friend?.displayName ?? handle) }
+            Button("Block…") { confirm(.block, friend?.displayName ?? handle) }
+            Button("Report…") { report(friend?.displayName ?? handle) }
+          }
         } label: {
           Image(systemName: "ellipsis.circle").font(theme.font(14)).foregroundStyle(theme.secondary)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel("Actions for \(friend?.displayName ?? handle)")
+        .accessibilityLabel("Actions for \(title)")
       }
       .padding(.horizontal, 10).padding(.vertical, 12)
-      if showingSafety { safetyNumber(friend?.displayName ?? handle) }
+      if let group, showingMembers { members(group) }
+      if showingSafety, let safetyOf { safetyNumber(safetyOf, model.name(safetyOf)) }
       Divider().overlay(theme.divider)
 
       ScrollViewReader { proxy in
@@ -80,7 +100,11 @@ struct ChatView: View {
                   Text(Format.time(message.sentAt, in: model.timeZone)).font(theme.font(10.5)).foregroundStyle(theme.tertiary)
                     .padding(.top, index > 0 ? 8 : 0).padding(.bottom, 4)
                 }
-                bubble(message).id(message.id)
+                // In a group, who's talking, above the first of their messages in a row.
+                let previous = index > 0 ? messages[index - 1] : nil
+                let sender = message.inGroup && message.incoming && !message.isEvent && !message.unsent
+                  && (previous?.from != message.from || previous?.isEvent == true)
+                bubble(message, sender: sender).id(message.id)
               }
             }
             .padding(12)
@@ -114,27 +138,12 @@ struct ChatView: View {
       }
 
       Divider().overlay(theme.divider)
-      HStack(alignment: .bottom, spacing: 6) {
-        TextField("Message \(friend?.displayName ?? handle)", text: $draft, axis: .vertical)
-          .textFieldStyle(.plain)
-          .lineLimit(1...5)
-          .focused($focused)
-          .padding(.horizontal, 10).padding(.vertical, 8)
-          .background(RoundedRectangle(cornerRadius: theme.nested(10)).fill(theme.surface))
-          .overlay(RoundedRectangle(cornerRadius: theme.nested(10)).strokeBorder(theme.border, lineWidth: theme.borderWidth))
-          .onSubmit(send)
-          .onAppear { focused = model.drawerFocused }
-        Button {
-          model.nudge(handle)
-        } label: {
-          Image(systemName: "hand.wave").font(theme.font(14)).foregroundStyle(theme.secondary)
-            .frame(width: 24, height: 32).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help("Nudge \(friend?.displayName ?? handle) (or type /nudge)")
-        .accessibilityLabel("Nudge \(friend?.displayName ?? handle)")
+      if let group, !group.active {
+        Text("You’re no longer in this group").font(theme.small).foregroundStyle(theme.secondary)
+          .padding(.vertical, 12)
+      } else {
+        compose(title, nudge: group == nil)
       }
-      .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 6)
       if let error = model.results["unsend"], !error.ok {
         (error.message.map { Text(verbatim: $0) } ?? Text("Couldn’t unsend")).font(theme.caption).foregroundStyle(theme.danger)
           .padding(.bottom, 4)
@@ -155,22 +164,101 @@ struct ChatView: View {
     }
   }
 
-  private func showSafety() {
+  // The field and, in a friend's chat, the nudge button.
+  private func compose(_ title: String, nudge: Bool) -> some View {
+    HStack(alignment: .bottom, spacing: 6) {
+      TextField("Message \(title)", text: $draft, axis: .vertical)
+        .textFieldStyle(.plain)
+        .lineLimit(1...5)
+        .focused($focused)
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: theme.nested(10)).fill(theme.surface))
+        .overlay(RoundedRectangle(cornerRadius: theme.nested(10)).strokeBorder(theme.border, lineWidth: theme.borderWidth))
+        .onSubmit(send)
+        .onAppear { focused = model.drawerFocused }
+      if nudge {
+        Button {
+          model.nudge(handle)
+        } label: {
+          Image(systemName: "hand.wave").font(theme.font(14)).foregroundStyle(theme.secondary)
+            .frame(width: 24, height: 32).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Nudge \(title) (or type /nudge)")
+        .accessibilityLabel("Nudge \(title)")
+      }
+    }
+    .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 6)
+  }
+
+  // Who's in the group: anyone can add their friends, remove someone, or check a member's
+  // safety number.
+  private func members(_ group: GroupInfo) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack {
+        Text("Members").font(theme.bodyBold)
+        Spacer()
+        if group.active, group.members.count < 16 {
+          let addable = model.friends.filter { !group.members.contains($0.handle) }
+          if !addable.isEmpty {
+            Menu("Add") {
+              ForEach(addable) { friend in
+                Button(friend.displayName) { model.addToGroup(group, friend.handle) }
+              }
+            }
+            .menuStyle(.borderlessButton).fixedSize()
+          }
+        }
+        Button("Done") { showingMembers = false }.buttonStyle(.link)
+      }
+      ForEach(group.members, id: \.self) { member in
+        HStack(spacing: 6) {
+          Text(verbatim: model.name(member)).font(theme.small)
+          if model.friend(member)?.name != nil || member == model.me?.handle {
+            Text(verbatim: "@\(member)").font(theme.caption).foregroundStyle(theme.tertiary)
+          }
+          Spacer()
+          if member != model.me?.handle {
+            Menu {
+              Button("Safety Number") { showSafety(member) }
+              if group.active {
+                Button("Remove from Group…") { removeMember(group, member) }
+              }
+            } label: {
+              Image(systemName: "ellipsis").font(theme.font(12)).foregroundStyle(theme.secondary)
+            }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            .accessibilityLabel("Actions for \(model.name(member))")
+          }
+        }
+      }
+      if let error = ["group.add", "group.remove", "group.leave", "group.rename"]
+        .compactMap({ model.results[$0] }).first(where: { !$0.ok })
+      {
+        (error.message.map { Text(verbatim: $0) } ?? Text("Couldn’t change the group")).font(theme.caption)
+          .foregroundStyle(theme.danger)
+      }
+    }
+    .padding(.horizontal, 12).padding(.bottom, 10)
+  }
+
+  private func showSafety(_ member: String) {
+    safetyOf = member
     showingSafety = true
-    model.safety[handle] = nil
-    model.request("safety", ["handle": handle])
+    model.safety[member] = nil
+    model.request("safety", ["handle": member])
   }
 
   // The same digits show on both Macs when nobody is in between; compared out loud, they
   // prove the chat is with this person.
-  private func safetyNumber(_ name: String) -> some View {
+  private func safetyNumber(_ member: String, _ name: String) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack {
         Text("Safety number").font(theme.bodyBold)
         Spacer()
         Button("Done") { showingSafety = false }.buttonStyle(.link)
       }
-      if let number = model.safety[handle] {
+      if let number = model.safety[member] {
         Text(verbatim: Self.lines(number)).font(theme.font(15, bold: true).monospaced()).textSelection(.enabled)
           .fixedSize()
         Text("Compare it with \(name) in person or on a call. If both of you see the same digits, your messages are only readable by the two of you.")
@@ -182,6 +270,46 @@ struct ChatView: View {
       }
     }
     .padding(.horizontal, 12).padding(.bottom, 10)
+  }
+
+  private func rename(_ group: GroupInfo) {
+    NSApp.activate()
+    let alert = NSAlert()
+    alert.messageText = String(localized: "Rename the group")
+    alert.informativeText = String(localized: "Everyone in the group sees the new name.")
+    let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+    field.stringValue = group.name ?? ""
+    field.placeholderString = model.title(group)
+    alert.accessoryView = field
+    alert.addButton(withTitle: String(localized: "Rename"))
+    alert.addButton(withTitle: String(localized: "Cancel"))
+    alert.window.initialFirstResponder = field
+    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    model.renameGroup(group, field.stringValue)
+  }
+
+  private func leave(_ group: GroupInfo) {
+    NSApp.activate()
+    let alert = NSAlert()
+    alert.messageText = String(localized: "Leave \(model.title(group))?")
+    alert.informativeText = String(localized: "You’ll stop getting its messages. The chat stays on this Mac, and anyone in the group can add you again.")
+    alert.addButton(withTitle: String(localized: "Leave"))
+    alert.addButton(withTitle: String(localized: "Cancel"))
+    alert.buttons.first?.hasDestructiveAction = true
+    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    model.leaveGroup(group)
+  }
+
+  private func removeMember(_ group: GroupInfo, _ member: String) {
+    NSApp.activate()
+    let alert = NSAlert()
+    alert.messageText = String(localized: "Remove \(model.name(member)) from the group?")
+    alert.informativeText = String(localized: "They’ll stop getting its messages. Everyone in the group sees that you removed them.")
+    alert.addButton(withTitle: String(localized: "Remove"))
+    alert.addButton(withTitle: String(localized: "Cancel"))
+    alert.buttons.first?.hasDestructiveAction = true
+    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    model.removeFromGroup(group, member)
   }
 
   // Twelve groups of five, four to a line.
@@ -256,9 +384,15 @@ struct ChatView: View {
   }
 
   // An unsent message leaves a quiet line where it was, as in Messages; a nudge is one too.
-  @ViewBuilder private func bubble(_ message: ChatMessage) -> some View {
-    if message.unsent {
-      let name = model.friend(handle)?.displayName ?? handle
+  @ViewBuilder private func bubble(_ message: ChatMessage, sender: Bool) -> some View {
+    if let event = message.event {
+      Text(verbatim: Format.event(event, me: model.me?.handle, name: model.name))
+        .font(theme.font(10.5)).foregroundStyle(theme.tertiary)
+        .multilineTextAlignment(.center)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity)
+    } else if message.unsent {
+      let name = message.inGroup ? model.name(message.from ?? "") : model.friend(handle)?.displayName ?? handle
       Text(message.incoming ? "\(name) unsent a message" : "You unsent a message")
         .font(theme.font(10.5)).foregroundStyle(theme.tertiary)
         .padding(.vertical, 2)
@@ -289,7 +423,13 @@ struct ChatView: View {
           Button("Delete…") { model.delete(message) }
         }
     } else {
-      sentBubble(message)
+      VStack(alignment: .leading, spacing: 2) {
+        if sender {
+          Text(verbatim: model.name(message.from ?? "")).font(theme.font(10.5, bold: true))
+            .foregroundStyle(theme.secondary).padding(.leading, 4).padding(.top, 2)
+        }
+        sentBubble(message)
+      }
     }
   }
 
@@ -300,6 +440,14 @@ struct ChatView: View {
     if message.state == "queued" { return "Sending…" }
     if message.failed { return "Not Delivered" }
     guard !message.incoming, message.id == (model.conversations[handle] ?? []).last?.id else { return nil }
+    // In a group: who has read it so far, until everyone in it has.
+    if let group = model.group(handle), let readBy = message.readBy {
+      let others = group.members.filter { $0 != model.me?.handle }
+      if model.settings?.readReceipts ?? true, !readBy.isEmpty {
+        return Set(others).isSubset(of: readBy) ? "Read by everyone" : "Read by \(readBy.count)"
+      }
+      return message.state == "delivered" || message.state == "read" ? "Delivered" : nil
+    }
     switch message.state {
     case "read" where model.settings?.readReceipts ?? true:
       return "Read \(Format.readTime(message.readAt ?? message.sentAt, in: model.timeZone))"
@@ -369,6 +517,7 @@ struct ChatView: View {
         Text(status).font(theme.font(10)).foregroundStyle(message.failed ? theme.danger : theme.tertiary)
           .id(message.state)
           .transition(.blurReplace)
+          .help(message.readBy.map { ListFormatter.localizedString(byJoining: $0.map(model.name)) } ?? "")
       }
     }
     .animation(.smooth(duration: 0.2), value: message.state)
