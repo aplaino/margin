@@ -35,14 +35,10 @@ enum Alerts {
   // In a burst from one friend, Margin's own alerts show once in this long and macOS
   // notifications play one sound; every message still counts as unread.
   static let burst: TimeInterval = 30
-  // A friend's nudges shake Margin at most once in this long; the rest show only in the chat.
-  static let shakeEvery: TimeInterval = 3 * 60
-
-  // Whether a nudge shakes Margin: Settings → Notifications → Nudges on Shake, alerts not
-  // paused, and none from this friend shook it recently.
-  static func shakes(_ message: ChatMessage, setting: String, paused: Bool, lastShake: Date?, now: Date) -> Bool {
-    guard message.nudge, message.incoming, setting == "shake", !paused else { return false }
-    return lastShake.map { now.timeIntervalSince($0) >= shakeEvery } ?? true
+  // Whether a nudge shakes Margin: Settings → Notifications → Nudges on Shake and alerts not
+  // paused. margind already keeps at most one from each friend every 8 seconds.
+  static func shakes(_ message: ChatMessage, setting: String, paused: Bool) -> Bool {
+    message.nudge && message.incoming && setting == "shake" && !paused
   }
 
   // `mode` is Settings → Notifications' choice ("margin" or "macos"), `content` what alerts
@@ -53,9 +49,13 @@ enum Alerts {
     paused: Bool, reading: Bool, expanded: Bool, lastAlert: Date?, now: Date
   ) -> MessageAlert {
     if paused || reading { return .quiet }
-    let inBurst = lastAlert.map { now.timeIntervalSince($0) < burst } ?? false
+    // A very large nudge always gets through (margind keeps one every 2 minutes at most).
+    let inBurst = !message.bigNudge && (lastAlert.map { now.timeIntervalSince($0) < burst } ?? false)
     let name = title ?? friend?.displayName ?? message.peer
-    let text = message.nudge ? String(localized: "sent you a nudge") : message.text
+    let text =
+      message.bigNudge
+      ? String(localized: "sent you a very large nudge")
+      : message.nudge ? String(localized: "sent you a nudge") : message.text
     // Every message gets one, so the friend's thread holds the whole conversation.
     if mode == "macos", allowed {
       let words = text.trimmingCharacters(in: .whitespacesAndNewlines)

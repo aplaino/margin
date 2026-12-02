@@ -327,19 +327,25 @@ for (const { bot, c } of bots) {
     if (bot.turn || bot.also) prompt();
     setInterval(prompt, 60_000);
   }
-  // Reply to whatever you send; in a group you started with them, about half of them do.
+  // Reply to whatever you send, a nudge with the same nudge (to try shaking); in a group you
+  // started with them, about half of them do.
   c.on((p) => {
     if (p.type !== 'message' || p.message.direction !== 'in') return;
     const inGroup = p.message.peer.startsWith('g:') && p.message.from === ME;
     if (p.message.peer !== ME && !inGroup) return;
     if (inGroup && Math.random() < 0.5) return;
+    const { kind, big } = p.message;
     setTimeout(
       () => {
-        void c.request({
-          op: 'send',
-          to: p.message.peer,
-          text: REPLIES[Math.floor(Math.random() * REPLIES.length)],
-        });
+        void c.request(
+          kind === 'nudge'
+            ? { op: 'nudge', to: ME, big: big === true }
+            : {
+                op: 'send',
+                to: p.message.peer,
+                text: REPLIES[Math.floor(Math.random() * REPLIES.length)],
+              },
+        );
       },
       1500 + Math.random() * 2000,
     );

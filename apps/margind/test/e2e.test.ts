@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { connect, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type Friend, NUDGE, type Push, Request } from '@margin/protocol';
+import { BIG_NUDGE, type Friend, NUDGE, type Push, Request } from '@margin/protocol';
 import { SQL } from 'bun';
 import * as v from 'valibot';
 import { createApp } from '../../api/src/app';
@@ -697,7 +697,7 @@ describe('two users, two daemons, one server', () => {
     expect(JSON.stringify(maya.daemon.store.history('leo'))).not.toContain('Not this');
   });
 
-  test('a nudge arrives as a nudge, at most one every 45 seconds', async () => {
+  test('a nudge arrives as a nudge, at most one every 10 seconds', async () => {
     const sent = (await maya.app.request({ op: 'nudge', to: 'leo' })) as {
       id: string;
       kind?: string;
@@ -707,11 +707,34 @@ describe('two users, two daemons, one server', () => {
       (p) => p.type === 'message' && p.message.id === sent.id,
     );
     expect(got.message).toMatchObject({ kind: 'nudge', text: '', direction: 'in' });
+    expect(got.message.big).toBeUndefined();
     expect(leo.daemon.store.message(sent.id)?.kind).toBe('nudge');
     expect(await failure(maya.app.request({ op: 'nudge', to: 'leo' }))).toContain('that often');
+    expect(await failure(maya.app.request({ op: 'nudge', to: 'leo', big: true }))).toContain(
+      'that often',
+    );
     // Nudges aren't text to search, and typed text can't pass for one.
     expect(leo.daemon.store.search('👋').some((m) => m.id === sent.id)).toBe(false);
-    expect(v.safeParse(Request, { op: 'send', to: 'leo', text: NUDGE }).success).toBe(false);
+    for (const text of [NUDGE, BIG_NUDGE]) {
+      expect(v.safeParse(Request, { op: 'send', to: 'leo', text }).success).toBe(false);
+    }
+  });
+
+  test('a very large nudge arrives as one, and stays one on both Macs', async () => {
+    const sent = (await leo.app.request({ op: 'nudge', to: 'maya', big: true })) as {
+      id: string;
+      big?: boolean;
+    };
+    expect(sent.big).toBe(true);
+    const got = await maya.app.until<Extract<Push, { type: 'message' }>>(
+      (p) => p.type === 'message' && p.message.id === sent.id,
+    );
+    expect(got.message).toMatchObject({ kind: 'nudge', big: true, text: '', direction: 'in' });
+    expect(maya.daemon.store.message(sent.id)?.big).toBe(true);
+    expect(leo.daemon.store.message(sent.id)?.big).toBe(true);
+    expect(await failure(leo.app.request({ op: 'nudge', to: 'maya', big: true }))).toContain(
+      'that often',
+    );
   });
 
   test('a message the server refuses ends Not Delivered, and Try Again sends it', async () => {

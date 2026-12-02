@@ -273,6 +273,9 @@ struct ChatRow: View {
     if last.unsent {
       return last.incoming ? Text("\(friend.displayName) unsent a message") : Text("You unsent a message")
     }
+    if last.bigNudge {
+      return last.incoming ? Text("\(friend.displayName) sent you a very large nudge") : Text("You sent a very large nudge")
+    }
     if last.nudge {
       return last.incoming ? Text("\(friend.displayName) sent you a nudge") : Text("You sent a nudge")
     }

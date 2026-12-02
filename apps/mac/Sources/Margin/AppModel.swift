@@ -43,9 +43,9 @@ final class AppModel {
   @ObservationIgnored private var nudgeRefusedTimer: Task<Void, Never>?
   // Bumped on each new incoming message; the strip pulses once.
   var pulse = 0
-  // Bumped when a friend's nudge should shake Margin.
+  // Bumped when a friend's nudge should shake Margin; `bigShake` for a very large one.
   var shake = 0
-  @ObservationIgnored private var lastShake: [String: Date] = [:]
+  @ObservationIgnored var bigShake = false
   // The message tab beside the strip, while it's out.
   var peek: Peek?
   @ObservationIgnored private var lastAlert: [String: Date] = [:]
@@ -383,8 +383,8 @@ final class AppModel {
       reading: expanded && chatWith == message.peer, expanded: expanded, lastAlert: lastAlert[message.peer], now: now)
     if alert.loud { lastAlert[message.peer] = now }
     // A nudge shakes Margin, even with their chat open.
-    if Alerts.shakes(message, setting: prefs.nudges, paused: prefs.alertsPaused, lastShake: lastShake[message.peer], now: now) {
-      lastShake[message.peer] = now
+    if Alerts.shakes(message, setting: prefs.nudges, paused: prefs.alertsPaused) {
+      bigShake = message.bigNudge
       shake += 1
     }
     switch alert {
@@ -399,10 +399,11 @@ final class AppModel {
 
   // The chat field's send: the link preview is fetched here, on the sender's Mac, and follows
   // the message.
-  // At most one to each friend every 45 seconds; margind says why when it won't send one.
-  func nudge(_ handle: String) {
+  // At most one to each friend every 10 seconds, a very large one every 2 minutes; margind
+  // says why when it won't send one.
+  func nudge(_ handle: String, big: Bool = false) {
     nudging.append(handle)
-    request("nudge", ["to": handle])
+    request("nudge", big ? ["to": handle, "big": true] : ["to": handle])
   }
 
   // The reason shows in that friend's chat only, and goes after a few seconds rather than
