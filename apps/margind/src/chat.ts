@@ -1,11 +1,14 @@
 import {
+  BIG_NUDGE,
   type ChatMessage,
   type ClientFrame,
   CONTROL,
   Control,
   type Friend,
   type LinkPreview,
+  messageBody,
   NUDGE,
+  nudgeText,
   type Push,
   type ServerFrame,
 } from '@margin/protocol';
@@ -25,9 +28,13 @@ import type { OutboxKind, Store } from './store';
 const UNSEND_MS = 24 * 60 * 60_000;
 // A preview follows its message within seconds; one arriving much later is refused.
 const PREVIEW_MS = 10 * 60_000;
-// Nudges: how often you can send one to a friend, and keep one from them.
-const NUDGE_OUT_MS = 45_000;
-const NUDGE_IN_MS = 30_000;
+// Nudges: how often you can send one to a friend, and keep one from them. Each Mac keeps
+// a little less than the sender's limit, so a delay on the way doesn't drop a real one.
+const NUDGE_OUT_MS = 10_000;
+const NUDGE_IN_MS = 8_000;
+// Very large nudges: sent at most this often; one that comes sooner shows as a nudge.
+const BIG_OUT_MS = 2 * 60_000;
+const BIG_IN_MS = 110_000;
 
 // What a refusal is logged as: never its text, handle or id.
 const REFUSED: Record<OutboxKind | 'unknown', string> = {
@@ -145,7 +152,7 @@ export function createChat({
     let text: string | null;
     try {
       const plain = await signal.decrypt(frame.from, frame.ciphertext);
-      text = plain === NUDGE ? NUDGE : cleanChat(plain);
+      text = plain === NUDGE || plain === BIG_NUDGE ? plain : cleanChat(plain);
     } catch (e) {
       // From a new identity key: trusted if it's the key the server has for them now, then
       // the message is asked for again on a session with that key.
@@ -162,15 +169,20 @@ export function createChat({
     }
     if (!text) return ack();
     // However often a modified Margin sends them.
-    if (text === NUDGE) {
-      if (Date.now() - (nudgedBy.get(frame.from) ?? 0) < NUDGE_IN_MS) return ack();
-      nudgedBy.set(frame.from, Date.now());
+    if (text === NUDGE || text === BIG_NUDGE) {
+      const now = Date.now();
+      if (now - (nudgedBy.get(frame.from) ?? 0) < NUDGE_IN_MS) return ack();
+      nudgedBy.set(frame.from, now);
+      if (text === BIG_NUDGE) {
+        if (now - (bigNudgedBy.get(frame.from) ?? 0) < BIG_IN_MS) text = NUDGE;
+        else bigNudgedBy.set(frame.from, now);
+      }
     }
     const message: ChatMessage = {
       id: frame.id,
       peer: frame.from,
       direction: 'in',
-      ...(text === NUDGE ? { text: '', kind: 'nudge' as const } : { text }),
+      ...messageBody(text),
       sentAt: frame.sentAt,
     };
     store.saveMessage(message);
@@ -399,17 +411,25 @@ export function createChat({
     return signal.encrypt(to, text, store.bundle(to));
   }
 
-  // A nudge is sent as a message whose text is NUDGE, at most one to each friend every 45
-  // seconds; the friend's Mac keeps at most one from you every 30.
+  // A nudge is sent as a message whose text is NUDGE (BIG_NUDGE for a very large one), at
+  // most one to each friend every 10 seconds and a very large one every 2 minutes; the
+  // friend's Mac enforces the same, whoever sends.
   const nudgedAt = new Map<string, number>();
   const nudgedBy = new Map<string, number>();
+  const bigNudgedAt = new Map<string, number>();
+  const bigNudgedBy = new Map<string, number>();
 
-  async function nudge(to: string) {
-    if (Date.now() - (nudgedAt.get(to) ?? 0) < NUDGE_OUT_MS) {
+  async function nudge(to: string, big = false) {
+    const now = Date.now();
+    if (now - (nudgedAt.get(to) ?? 0) < NUDGE_OUT_MS) {
       throw new DaemonError('You can’t send a nudge that often');
     }
-    const message = await send(to, NUDGE);
-    nudgedAt.set(to, Date.now());
+    if (big && now - (bigNudgedAt.get(to) ?? 0) < BIG_OUT_MS) {
+      throw new DaemonError('You can send a very large nudge once every 2 minutes');
+    }
+    const message = await send(to, big ? BIG_NUDGE : NUDGE);
+    nudgedAt.set(to, now);
+    if (big) bigNudgedAt.set(to, now);
     return message;
   }
 
@@ -420,7 +440,7 @@ export function createChat({
       id: crypto.randomUUID(),
       peer: to,
       direction: 'out',
-      ...(text === NUDGE ? { text: '', kind: 'nudge' as const } : { text }),
+      ...messageBody(text),
       sentAt: Date.now(),
       state: 'queued',
     };
@@ -443,7 +463,7 @@ export function createChat({
     if (message.peer.startsWith('g:')) return groups.retry(id);
     const ciphertext = await encryptFor(
       message.peer,
-      message.kind === 'nudge' ? NUDGE : message.text,
+      message.kind === 'nudge' ? nudgeText(message) : message.text,
     );
     const frame: ClientFrame = { t: 'send', id, to: message.peer, ciphertext };
     store.transaction(() => {

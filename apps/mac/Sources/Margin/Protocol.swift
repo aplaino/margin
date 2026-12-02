@@ -65,6 +65,8 @@ struct ChatMessage: Codable, Equatable, Identifiable {
   var preview: LinkPreview?
   // "nudge" for a nudge, "event" for a line about a group (both with empty text).
   var kind: String?
+  // A very large nudge (the wave held down).
+  var big: Bool?
   // In a group: who sent it, a line's details, and who has read yours.
   var from: String?
   var event: GroupEvent?
@@ -73,6 +75,7 @@ struct ChatMessage: Codable, Equatable, Identifiable {
   var isEvent: Bool { kind == "event" }
   var inGroup: Bool { peer.hasPrefix("g:") }
   var nudge: Bool { kind == "nudge" }
+  var bigNudge: Bool { nudge && big == true }
   var unsent: Bool { state == "unsent" }
   // The server refused it: Not Delivered, with Try Again.
   var failed: Bool { state == "failed" }

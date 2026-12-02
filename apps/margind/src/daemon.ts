@@ -438,7 +438,7 @@ export async function startDaemon(options: DaemonOptions) {
       case 'send':
         return chat.send(request.to, request.text);
       case 'nudge':
-        return chat.nudge(request.to);
+        return chat.nudge(request.to, request.big);
       case 'history': {
         const messages = request.around
           ? store.historyAround(request.with, request.around)

@@ -177,15 +177,7 @@ struct ChatView: View {
         .onSubmit(send)
         .onAppear { focused = model.drawerFocused }
       if nudge {
-        Button {
-          model.nudge(handle)
-        } label: {
-          Image(systemName: "hand.wave").font(theme.font(14)).foregroundStyle(theme.secondary)
-            .frame(width: 24, height: 32).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help("Nudge \(title) (or type /nudge)")
-        .accessibilityLabel("Nudge \(title)")
+        NudgeButton(title: title) { big in model.nudge(handle, big: big) }
       }
     }
     .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 6)
@@ -378,7 +370,11 @@ struct ChatView: View {
   private func send() {
     let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.isEmpty else { return }
-    if text.lowercased() == "/nudge" { model.nudge(handle) } else { model.send(text, to: handle) }
+    switch text.lowercased() {
+    case "/nudge": model.nudge(handle)
+    case "/nudge!": model.nudge(handle, big: true)
+    default: model.send(text, to: handle)
+    }
     draft = ""
     focused = true
   }
@@ -408,8 +404,13 @@ struct ChatView: View {
       // A nudge is a line in the chat, as in MSN; one the server refused says so.
       let name = model.friend(handle)?.displayName ?? handle
       HStack(spacing: 4) {
-        Image(systemName: "hand.wave").font(theme.font(10))
-        Text(message.incoming ? "\(name) sent you a nudge" : "You sent a nudge")
+        if message.bigNudge {
+          Image(systemName: "hand.wave.fill").font(theme.font(10))
+          Text(message.incoming ? "\(name) sent you a very large nudge" : "You sent a very large nudge")
+        } else {
+          Image(systemName: "hand.wave").font(theme.font(10))
+          Text(message.incoming ? "\(name) sent you a nudge" : "You sent a nudge")
+        }
         if message.failed { Text("Not Delivered").foregroundStyle(theme.danger) }
       }
         .font(theme.font(10.5)).foregroundStyle(theme.tertiary)
@@ -556,5 +557,56 @@ struct ChatView: View {
         Divider()
         Button("Delete…") { model.delete(message) }
       }
+  }
+}
+
+// The wave beside a friend's message field. A click sends a nudge; held down, it grows, turns
+// the accent colour once held long enough, and sends a very large nudge when let go. Let go
+// outside it to send nothing. VoiceOver offers both as actions.
+struct NudgeButton: View {
+  let title: String
+  let send: (_ big: Bool) -> Void
+  @Environment(\.theme) private var theme
+  @State private var pressedAt: Date?
+  @State private var big = false
+  static let holdFor: TimeInterval = 0.6
+  private static let size = CGSize(width: 24, height: 32)
+
+  var body: some View {
+    Image(systemName: big ? "hand.wave.fill" : "hand.wave").font(theme.font(14))
+      .foregroundStyle(big ? theme.accent : theme.secondary)
+      .scaleEffect(pressedAt == nil ? 1 : 1.5)
+      .frame(width: Self.size.width, height: Self.size.height).contentShape(Rectangle())
+      .gesture(
+        DragGesture(minimumDistance: 0)
+          .onChanged { _ in press() }
+          .onEnded { value in release(inside: CGRect(origin: .zero, size: Self.size).contains(value.location)) }
+      )
+      .help("Nudge \(title), or hold for a very large nudge (or type /nudge)")
+      .accessibilityElement()
+      .accessibilityLabel("Nudge \(title)")
+      .accessibilityAddTraits(.isButton)
+      .accessibilityAction { send(false) }
+      .accessibilityAction(named: "Send a very large nudge") { send(true) }
+  }
+
+  private func press() {
+    guard pressedAt == nil else { return }
+    let at = Date.now
+    withAnimation(.easeIn(duration: Self.holdFor)) { pressedAt = at }
+    Task {
+      try? await Task.sleep(for: .seconds(Self.holdFor))
+      guard pressedAt == at else { return }
+      withAnimation(.snappy(duration: 0.15)) { big = true }
+    }
+  }
+
+  private func release(inside: Bool) {
+    let wasBig = big
+    withAnimation(.snappy(duration: 0.2)) {
+      pressedAt = nil
+      big = false
+    }
+    if inside { send(wasBig) }
   }
 }

@@ -350,7 +350,7 @@ final class DrawerController {
     } onChange: { [weak self] in
       DispatchQueue.main.async {
         MainActor.assumeIsolated {
-          self?.shakeForNudge()
+          self?.shakeForNudge(big: self?.model.bigShake ?? false)
           self?.observeShake()
         }
       }
@@ -359,28 +359,30 @@ final class DrawerController {
 
   // The open drawer shakes side to side, the strip along its edge; in the menu bar, with Reduce
   // Motion, or with the strip hidden over a full-screen app, it glows instead (or nothing).
-  func shakeForNudge() {
+  // A very large nudge shakes about three times as far for twice as long.
+  func shakeForNudge(big: Bool) {
     if model.expanded, !reduceMotion {
-      shake(panel, vertical: false)
+      shake(panel, vertical: false, big: big)
     } else if strip.isVisible, !reduceMotion {
-      shake(strip, vertical: true)
+      shake(strip, vertical: true, big: big)
     } else if !hiddenForFullScreen {
       model.pulse += 1
     }
   }
 
-  func shake(_ window: NSWindow, vertical: Bool) {
+  func shake(_ window: NSWindow, vertical: Bool, big: Bool) {
     let origin = window.frame.origin
     let path = CGMutablePath()
     path.move(to: origin)
-    for (i, distance) in [7.0, 6, 5, 4, 2].enumerated() {
+    let distances: [CGFloat] = big ? [22, 21, 19, 17, 15, 12, 10, 7, 5, 2] : [7, 6, 5, 4, 2]
+    for (i, distance) in distances.enumerated() {
       let offset = i.isMultiple(of: 2) ? distance : -distance
       path.addLine(to: vertical ? CGPoint(x: origin.x, y: origin.y + offset) : CGPoint(x: origin.x + offset, y: origin.y))
     }
     path.addLine(to: origin)
     let animation = CAKeyframeAnimation()
     animation.path = path
-    animation.duration = 0.45
+    animation.duration = big ? 0.9 : 0.45
     window.animations = ["frameOrigin": animation]
     window.animator().setFrameOrigin(origin)
   }

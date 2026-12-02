@@ -486,7 +486,7 @@ struct SettingsView: View {
         .padding(.vertical, 8)
         .control("Nudges", choice: $prefs.nudges, from: ["shake", "quiet"])
       }
-      note("A friend’s nudge shakes Margin at most once every few minutes; Quiet shows it only in the chat.")
+      note("A friend’s nudge shakes Margin, and a very large one shakes it harder; Quiet shows them only in the chat.")
       SettingsGroup("Friends coming online") {
         Choices("Friends coming online", selection: $prefs.friendsOnline) {
           Text("Off").tag("off")

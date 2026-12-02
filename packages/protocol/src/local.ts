@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import {
+  BIG_NUDGE,
   Count,
   GROUP_MAX,
   GroupId,
@@ -10,6 +11,7 @@ import {
   Name,
   NoControl,
   NoControlText,
+  NUDGE,
   PublicPresence,
   Repo,
   Timestamp,
@@ -152,8 +154,9 @@ export const Request = v.variant('op', [
   v.object({ op: v.literal('login') }),
   v.object({ op: v.literal('logout') }),
   v.object({ op: v.literal('send'), to: ChatPeer, text: ChatText }),
-  // A nudge: at most one to each friend every 45 seconds.
-  v.object({ op: v.literal('nudge'), to: Handle }),
+  // A nudge: at most one to each friend every 10 seconds; a very large one (`big`) at most
+  // every 2 minutes.
+  v.object({ op: v.literal('nudge'), to: Handle, big: v.optional(v.boolean()) }),
   // Delete a message from this Mac; Undo Send one of yours (within a day) for both of you;
   // delete a whole conversation from this Mac.
   v.object({ op: v.literal('delete'), id: MessageId }),
@@ -246,11 +249,23 @@ export const ChatMessage = v.object({
   preview: v.optional(LinkPreview),
   // A nudge, or a line about the group (`event`); either way the text is empty.
   kind: v.optional(v.picklist(['nudge', 'event'])),
+  // A very large nudge.
+  big: v.optional(v.literal(true)),
   event: v.optional(GroupEvent),
   // Your message in a group: who has read it so far.
   readBy: v.optional(v.array(Handle)),
 });
 export type ChatMessage = v.InferOutput<typeof ChatMessage>;
+
+// What a message's decrypted or stored text is: a nudge, a very large one, or text.
+export function messageBody(text: string): Pick<ChatMessage, 'text' | 'kind' | 'big'> {
+  if (text === BIG_NUDGE) return { text: '', kind: 'nudge', big: true };
+  if (text === NUDGE) return { text: '', kind: 'nudge' };
+  return { text };
+}
+
+// The text a nudge travels and is stored as.
+export const nudgeText = (message: Pick<ChatMessage, 'big'>) => (message.big ? BIG_NUDGE : NUDGE);
 
 export const Push = v.variant('type', [
   v.object({

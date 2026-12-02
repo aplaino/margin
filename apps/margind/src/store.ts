@@ -6,7 +6,8 @@ import {
   DEFAULT_SETTINGS,
   Handle,
   type LinkPreview,
-  NUDGE,
+  messageBody,
+  nudgeText,
   type PeerBundle,
   Settings,
 } from '@margin/protocol';
@@ -401,7 +402,7 @@ export class Store {
   saveMessage(message: ChatMessage) {
     const body =
       message.kind === 'nudge'
-        ? NUDGE
+        ? nudgeText(message)
         : message.kind === 'event'
           ? JSON.stringify(message.event)
           : message.text;
@@ -532,7 +533,7 @@ export class Store {
       )
       .iterate()) {
       const text = this.open(row.body).toString();
-      if (text === NUDGE || !text.toLocaleLowerCase().includes(needle)) continue;
+      if (messageBody(text).kind || !text.toLocaleLowerCase().includes(needle)) continue;
       found.push(this.toMessage(row));
       if (found.length === limit) break;
     }
@@ -564,9 +565,7 @@ export class Store {
       direction: r.direction,
       ...(r.kind === 'event'
         ? { text: '', kind: 'event' as const, event: JSON.parse(text) }
-        : text === NUDGE
-          ? { text: '', kind: 'nudge' as const }
-          : { text }),
+        : messageBody(text)),
       ...(group && r.direction === 'out' && r.kind !== 'event'
         ? { readBy: this.readers(r.id) }
         : {}),

@@ -71,6 +71,12 @@
     },
     "%@ added %@" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %1$@ πρόσθεσε: %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -83,38 +89,32 @@
             "value" : "%1$@ añadió a %2$@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 添加了 %2$@"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ が %2$@ を追加しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %1$@ πρόσθεσε: %2$@"
+            "value" : "%1$@ 添加了 %2$@"
           }
         }
       }
     },
     "%@ added you" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ σε πρόσθεσε"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ te añadió"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 添加了你"
           }
         },
         "ja" : {
@@ -123,10 +123,10 @@
             "value" : "%@ があなたを追加しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ σε πρόσθεσε"
+            "value" : "%@ 添加了你"
           }
         }
       }
@@ -223,6 +223,12 @@
     },
     "%@ in %@" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ στο %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -235,22 +241,16 @@
             "value" : "%1$@ en %2$@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@（%2$@）"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ の %1$@"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ στο %2$@"
+            "value" : "%1$@（%2$@）"
           }
         }
       }
@@ -285,16 +285,16 @@
     },
     "%@ joined" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ μπήκε"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ se unió"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 加入了"
           }
         },
         "ja" : {
@@ -303,26 +303,26 @@
             "value" : "%@ が参加しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ μπήκε"
+            "value" : "%@ 加入了"
           }
         }
       }
     },
     "%@ left" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ αποχώρησε"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ salió"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 已退出"
           }
         },
         "ja" : {
@@ -331,26 +331,26 @@
             "value" : "%@ が退出しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ αποχώρησε"
+            "value" : "%@ 已退出"
           }
         }
       }
     },
     "%@ made the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ δημιούργησε την ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ creó el grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 创建了群组"
           }
         },
         "ja" : {
@@ -359,16 +359,22 @@
             "value" : "%@ がグループを作成しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ δημιούργησε την ομάδα"
+            "value" : "%@ 创建了群组"
           }
         }
       }
     },
     "%@ removed %@" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %1$@ αφαίρεσε: %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -381,38 +387,32 @@
             "value" : "%1$@ quitó a %2$@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 移除了 %2$@"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ が %2$@ を削除しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %1$@ αφαίρεσε: %2$@"
+            "value" : "%1$@ 移除了 %2$@"
           }
         }
       }
     },
     "%@ removed you" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ σε αφαίρεσε"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ te quitó"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 将你移除了"
           }
         },
         "ja" : {
@@ -421,16 +421,22 @@
             "value" : "%@ があなたを削除しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ σε αφαίρεσε"
+            "value" : "%@ 将你移除了"
           }
         }
       }
     },
     "%@ renamed the group %@" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %1$@ μετονόμασε την ομάδα σε %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -443,22 +449,16 @@
             "value" : "%1$@ cambió el nombre del grupo a %2$@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 将群组重命名为 %2$@"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ がグループ名を %2$@ に変更しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %1$@ μετονόμασε την ομάδα σε %2$@"
+            "value" : "%1$@ 将群组重命名为 %2$@"
           }
         }
       }
@@ -487,6 +487,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 拍了拍你"
+          }
+        }
+      }
+    },
+    "%@ sent you a very large nudge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te ha dado un toque muy fuerte"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 使劲拍了拍你"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が思いっきりつつきました"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ σου έστειλε ένα πολύ μεγάλο σκούντημα"
           }
         }
       }
@@ -755,16 +783,16 @@
     },
     "%lld people" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld άτομα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld personas"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 人"
           }
         },
         "ja" : {
@@ -773,26 +801,26 @@
             "value" : "%lld 人"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld άτομα"
+            "value" : "%lld 人"
           }
         }
       }
     },
     "%lld picked, up to 15" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιλέχθηκαν %lld, έως 15"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld elegidos, hasta 15"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已选 %lld 人，最多 15 人"
           }
         },
         "ja" : {
@@ -801,10 +829,10 @@
             "value" : "%lld 人を選択（最大 15 人）"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Επιλέχθηκαν %lld, έως 15"
+            "value" : "已选 %lld 人，最多 15 人"
           }
         }
       }
@@ -1220,6 +1248,7 @@
       }
     },
     "A friend’s nudge shakes Margin at most once every few minutes; Quiet shows it only in the chat." : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
@@ -1243,6 +1272,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好友的拍一拍最多每隔几分钟让 Margin 晃动一次；选择“安静”则只在聊天中显示。"
+          }
+        }
+      }
+    },
+    "A friend’s nudge shakes Margin, and a very large one shakes it harder; Quiet shows them only in the chat." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El toque de un amigo sacude Margin, y uno muy fuerte lo sacude más; con Silencioso solo aparecen en el chat."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好友的拍一拍会让 Margin 晃动，使劲拍晃得更厉害；选择“安静”则只在聊天中显示。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "友達のつつきで Margin が揺れ、思いっきりつつかれるともっと大きく揺れます。「静か」ではチャットに表示されるだけです。"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το σκούντημα ενός φίλου κουνάει το Margin και ένα πολύ μεγάλο το κουνάει πιο δυνατά· με το Αθόρυβα εμφανίζονται μόνο στη συνομιλία."
           }
         }
       }
@@ -1697,16 +1754,16 @@
     },
     "All its messages are removed from this Mac. Everyone else keeps theirs." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλα τα μηνύματά της αφαιρούνται από αυτό το Mac. Οι υπόλοιποι κρατούν τα δικά τους."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos sus mensajes se eliminan de este Mac. Los demás conservan los suyos."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其所有消息将从这台 Mac 上移除。其他人仍保留各自的副本。"
           }
         },
         "ja" : {
@@ -1715,10 +1772,10 @@
             "value" : "すべてのメッセージがこの Mac から削除されます。ほかのメンバーのものは残ります。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όλα τα μηνύματά της αφαιρούνται από αυτό το Mac. Οι υπόλοιποι κρατούν τα δικά τους."
+            "value" : "其所有消息将从这台 Mac 上移除。其他人仍保留各自的副本。"
           }
         }
       }
@@ -3013,16 +3070,16 @@
     },
     "Couldn’t change the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η αλλαγή της ομάδας"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo cambiar el grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法更改群组"
           }
         },
         "ja" : {
@@ -3031,10 +3088,10 @@
             "value" : "グループを変更できませんでした"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν ήταν δυνατή η αλλαγή της ομάδας"
+            "value" : "无法更改群组"
           }
         }
       }
@@ -3069,16 +3126,16 @@
     },
     "Couldn’t make the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η δημιουργία της ομάδας"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo crear el grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法创建群组"
           }
         },
         "ja" : {
@@ -3087,10 +3144,10 @@
             "value" : "グループを作成できませんでした"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν ήταν δυνατή η δημιουργία της ομάδας"
+            "value" : "无法创建群组"
           }
         }
       }
@@ -3209,16 +3266,16 @@
     },
     "Create" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δημιουργία"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "创建"
           }
         },
         "ja" : {
@@ -3227,10 +3284,10 @@
             "value" : "作成"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δημιουργία"
+            "value" : "创建"
           }
         }
       }
@@ -3489,16 +3546,16 @@
     },
     "Delete the conversation in %@?" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διαγραφή της συνομιλίας στο %@;"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar la conversación de %@?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除“%@”中的对话？"
           }
         },
         "ja" : {
@@ -3507,10 +3564,10 @@
             "value" : "%@ の会話を削除しますか？"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διαγραφή της συνομιλίας στο %@;"
+            "value" : "删除“%@”中的对话？"
           }
         }
       }
@@ -4217,16 +4274,16 @@
     },
     "Everyone in the group sees the new name." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλοι στην ομάδα βλέπουν το νέο όνομα."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos en el grupo verán el nuevo nombre."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "群组中的所有人都会看到新名称。"
           }
         },
         "ja" : {
@@ -4235,10 +4292,10 @@
             "value" : "グループの全員に新しい名前が表示されます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όλοι στην ομάδα βλέπουν το νέο όνομα."
+            "value" : "群组中的所有人都会看到新名称。"
           }
         }
       }
@@ -4889,16 +4946,16 @@
     },
     "Group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "群组"
           }
         },
         "ja" : {
@@ -4907,26 +4964,26 @@
             "value" : "グループ"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ομάδα"
+            "value" : "群组"
           }
         }
       }
     },
     "Group name (optional)" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όνομα ομάδας (προαιρετικό)"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre del grupo (opcional)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "群组名称（可选）"
           }
         },
         "ja" : {
@@ -4935,10 +4992,10 @@
             "value" : "グループ名（任意）"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όνομα ομάδας (προαιρετικό)"
+            "value" : "群组名称（可选）"
           }
         }
       }
@@ -5561,16 +5618,16 @@
     },
     "Leave" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποχώρηση"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salir"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "退出"
           }
         },
         "ja" : {
@@ -5579,26 +5636,26 @@
             "value" : "退出"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αποχώρηση"
+            "value" : "退出"
           }
         }
       }
     },
     "Leave %@?" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποχώρηση από το %@;"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Salir de %@?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "退出“%@”？"
           }
         },
         "ja" : {
@@ -5607,26 +5664,26 @@
             "value" : "%@ から退出しますか？"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αποχώρηση από το %@;"
+            "value" : "退出“%@”？"
           }
         }
       }
     },
     "Leave Group…" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποχώρηση από την ομάδα…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salir del grupo…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "退出群组…"
           }
         },
         "ja" : {
@@ -5635,10 +5692,10 @@
             "value" : "グループから退出…"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αποχώρηση από την ομάδα…"
+            "value" : "退出群组…"
           }
         }
       }
@@ -6191,16 +6248,16 @@
     },
     "Members" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μέλη"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Miembros"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成员"
           }
         },
         "ja" : {
@@ -6209,10 +6266,10 @@
             "value" : "メンバー"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μέλη"
+            "value" : "成员"
           }
         }
       }
@@ -6723,16 +6780,16 @@
     },
     "New Group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέα ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuevo grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建群组"
           }
         },
         "ja" : {
@@ -6741,10 +6798,10 @@
             "value" : "新規グループ"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Νέα ομάδα"
+            "value" : "新建群组"
           }
         }
       }
@@ -7170,6 +7227,7 @@
       }
     },
     "Nudge %@ (or type /nudge)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
@@ -7193,6 +7251,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拍一拍 %@（或输入 /nudge）"
+          }
+        }
+      }
+    },
+    "Nudge %@, or hold for a very large nudge (or type /nudge)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dar un toque a %@; mantén pulsado para uno muy fuerte (o escribe /nudge)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拍一拍 %@，按住可使劲拍（或输入 /nudge）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ をつつく。長押しで思いっきりつつく（/nudge と入力しても可）"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκούντημα στον/στην %@ ή κράτα πατημένο για πολύ μεγάλο σκούντημα (ή γράψε /nudge)"
           }
         }
       }
@@ -7703,10 +7789,22 @@
     },
     "Pick at least two friends" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διάλεξε τουλάχιστον δύο φίλους"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige al menos dos amigos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "友達を2人以上選んでください"
           }
         },
         "zh-Hans" : {
@@ -7714,45 +7812,33 @@
             "state" : "translated",
             "value" : "请至少选择两位好友"
           }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "友達を2人以上選んでください"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Διάλεξε τουλάχιστον δύο φίλους"
-          }
         }
       }
     },
     "Pick two or more friends" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διάλεξε δύο ή περισσότερους φίλους"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige dos o más amigos"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择两位或更多好友"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "友達を2人以上選んでください"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διάλεξε δύο ή περισσότερους φίλους"
+            "value" : "选择两位或更多好友"
           }
         }
       }
@@ -8154,16 +8240,16 @@
     },
     "Read by %lld" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διαβάστηκε από %lld"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leído por %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 人已读"
           }
         },
         "ja" : {
@@ -8172,26 +8258,26 @@
             "value" : "%lld 人が既読"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διαβάστηκε από %lld"
+            "value" : "%lld 人已读"
           }
         }
       }
     },
     "Read by everyone" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διαβάστηκε από όλους"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leído por todos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有人已读"
           }
         },
         "ja" : {
@@ -8200,10 +8286,10 @@
             "value" : "全員が既読"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διαβάστηκε από όλους"
+            "value" : "所有人已读"
           }
         }
       }
@@ -8350,16 +8436,16 @@
     },
     "Remove %@ from the group?" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαίρεση του/της %@ από την ομάδα;"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Quitar a %@ del grupo?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将 %@ 移出群组？"
           }
         },
         "ja" : {
@@ -8368,10 +8454,10 @@
             "value" : "%@ をグループから削除しますか？"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αφαίρεση του/της %@ από την ομάδα;"
+            "value" : "将 %@ 移出群组？"
           }
         }
       }
@@ -8406,16 +8492,16 @@
     },
     "Remove from Group…" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαίρεση από την ομάδα…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar del grupo…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移出群组…"
           }
         },
         "ja" : {
@@ -8424,10 +8510,10 @@
             "value" : "グループから削除…"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αφαίρεση από την ομάδα…"
+            "value" : "移出群组…"
           }
         }
       }
@@ -8462,16 +8548,16 @@
     },
     "Rename" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετονομασία"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar nombre"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重命名"
           }
         },
         "ja" : {
@@ -8480,26 +8566,26 @@
             "value" : "名前を変更"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μετονομασία"
+            "value" : "重命名"
           }
         }
       }
     },
     "Rename the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετονομασία της ομάδας"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar el nombre del grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重命名群组"
           }
         },
         "ja" : {
@@ -8508,26 +8594,26 @@
             "value" : "グループ名を変更"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μετονομασία της ομάδας"
+            "value" : "重命名群组"
           }
         }
       }
     },
     "Rename…" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετονομασία…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar nombre…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重命名…"
           }
         },
         "ja" : {
@@ -8536,10 +8622,10 @@
             "value" : "名前を変更…"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μετονομασία…"
+            "value" : "重命名…"
           }
         }
       }
@@ -9328,6 +9414,34 @@
         }
       }
     },
+    "Send a very large nudge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dar un toque muy fuerte"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使劲拍一拍"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "思いっきりつつく"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στείλε ένα πολύ μεγάλο σκούντημα"
+          }
+        }
+      }
+    },
     "Send read receipts" : {
       "localizations" : {
         "el" : {
@@ -9806,16 +9920,16 @@
     },
     "Shows who’s in the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δείχνει ποιοι είναι στην ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra quién está en el grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示群组成员"
           }
         },
         "ja" : {
@@ -9824,10 +9938,10 @@
             "value" : "グループのメンバーを表示します"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δείχνει ποιοι είναι στην ομάδα"
+            "value" : "显示群组成员"
           }
         }
       }
@@ -10478,16 +10592,16 @@
     },
     "They’ll stop getting its messages. Everyone in the group sees that you removed them." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα σταματήσει να λαμβάνει τα μηνύματά της. Όλοι στην ομάδα βλέπουν ότι τον/την αφαίρεσες."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dejará de recibir sus mensajes. Todos en el grupo verán que lo quitaste."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对方将不再收到群消息。群组中的所有人都会看到是你移除了对方。"
           }
         },
         "ja" : {
@@ -10496,10 +10610,10 @@
             "value" : "このグループのメッセージが届かなくなります。あなたが削除したことはグループの全員に表示されます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Θα σταματήσει να λαμβάνει τα μηνύματά της. Όλοι στην ομάδα βλέπουν ότι τον/την αφαίρεσες."
+            "value" : "对方将不再收到群消息。群组中的所有人都会看到是你移除了对方。"
           }
         }
       }
@@ -11542,16 +11656,16 @@
     },
     "You" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εσύ"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tú"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你"
           }
         },
         "ja" : {
@@ -11560,26 +11674,26 @@
             "value" : "あなた"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εσύ"
+            "value" : "你"
           }
         }
       }
     },
     "You added %@" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πρόσθεσες: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadiste a %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你添加了 %@"
           }
         },
         "ja" : {
@@ -11588,10 +11702,10 @@
             "value" : "あなたが %@ を追加しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πρόσθεσες: %@"
+            "value" : "你添加了 %@"
           }
         }
       }
@@ -11626,16 +11740,16 @@
     },
     "You left" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποχώρησες"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saliste"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你已退出"
           }
         },
         "ja" : {
@@ -11644,26 +11758,26 @@
             "value" : "あなたは退出しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αποχώρησες"
+            "value" : "你已退出"
           }
         }
       }
     },
     "You made the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δημιούργησες την ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Creaste el grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你创建了群组"
           }
         },
         "ja" : {
@@ -11672,26 +11786,26 @@
             "value" : "あなたがグループを作成しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δημιούργησες την ομάδα"
+            "value" : "你创建了群组"
           }
         }
       }
     },
     "You removed %@" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαίρεσες: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitaste a %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你移除了 %@"
           }
         },
         "ja" : {
@@ -11700,26 +11814,26 @@
             "value" : "あなたが %@ を削除しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αφαίρεσες: %@"
+            "value" : "你移除了 %@"
           }
         }
       }
     },
     "You renamed the group %@" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετονόμασες την ομάδα σε %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiaste el nombre del grupo a %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你将群组重命名为 %@"
           }
         },
         "ja" : {
@@ -11728,10 +11842,10 @@
             "value" : "あなたがグループ名を %@ に変更しました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μετονόμασες την ομάδα σε %@"
+            "value" : "你将群组重命名为 %@"
           }
         }
       }
@@ -11760,6 +11874,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你拍了拍对方"
+          }
+        }
+      }
+    },
+    "You sent a very large nudge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has dado un toque muy fuerte"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你使劲拍了拍对方"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "思いっきりつつきました"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έστειλες ένα πολύ μεγάλο σκούντημα"
           }
         }
       }
@@ -11822,16 +11964,16 @@
     },
     "You were removed" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαιρέθηκες από την ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te quitaron del grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你已被移出群组"
           }
         },
         "ja" : {
@@ -11840,10 +11982,10 @@
             "value" : "あなたはグループから削除されました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αφαιρέθηκες από την ομάδα"
+            "value" : "你已被移出群组"
           }
         }
       }
@@ -12074,16 +12216,16 @@
     },
     "You’ll stop getting its messages. The chat stays on this Mac, and anyone in the group can add you again." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα σταματήσεις να λαμβάνεις τα μηνύματά της. Η συνομιλία μένει σε αυτό το Mac και οποιοσδήποτε στην ομάδα μπορεί να σε προσθέσει ξανά."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dejarás de recibir sus mensajes. El chat se queda en este Mac y cualquiera del grupo puede volver a añadirte."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你将不再收到群消息。聊天记录会保留在这台 Mac 上，群组中的任何人都可以再次添加你。"
           }
         },
         "ja" : {
@@ -12092,10 +12234,10 @@
             "value" : "このグループのメッセージが届かなくなります。チャットはこの Mac に残り、グループの誰でもあなたを再び追加できます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Θα σταματήσεις να λαμβάνεις τα μηνύματά της. Η συνομιλία μένει σε αυτό το Mac και οποιοσδήποτε στην ομάδα μπορεί να σε προσθέσει ξανά."
+            "value" : "你将不再收到群消息。聊天记录会保留在这台 Mac 上，群组中的任何人都可以再次添加你。"
           }
         }
       }
@@ -12130,16 +12272,16 @@
     },
     "You’re no longer in this group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είσαι πια σε αυτή την ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya no estás en este grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你已不在此群组中"
           }
         },
         "ja" : {
@@ -12148,10 +12290,10 @@
             "value" : "このグループのメンバーではなくなりました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν είσαι πια σε αυτή την ομάδα"
+            "value" : "你已不在此群组中"
           }
         }
       }
@@ -12911,6 +13053,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拍了拍你"
+          }
+        }
+      }
+    },
+    "sent you a very large nudge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "te ha dado un toque muy fuerte"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使劲拍了拍你"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "が思いっきりつつきました"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "σου έστειλε ένα πολύ μεγάλο σκούντημα"
           }
         }
       }

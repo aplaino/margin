@@ -11,6 +11,8 @@ export const CONTROL = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 // (format characters, which no typed message may contain) and a wave. A Margin that doesn't
 // know nudges strips the separators and shows the wave.
 export const NUDGE = '⁣⁣👋';
+// A very large nudge (the wave held down): one more separator.
+export const BIG_NUDGE = '⁣⁣⁣👋';
 export const NoControl = v.regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*$/u);
 // Chat also keeps newlines, tabs, and the zero-width (non-)joiners that emoji sequences
 // and scripts like Persian and Hindi need.
