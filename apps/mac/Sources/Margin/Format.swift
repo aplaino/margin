@@ -233,8 +233,23 @@ enum Format {
   }
 
   // A group's last message on one line in the Chats tab: "Maya: …", "You: …", or the line.
+  // A nudge's line in the chat: "Maya sent you a nudge", "You nudged the group".
+  static func nudge(_ m: ChatMessage, name: String) -> String {
+    switch (m.incoming, m.inGroup, m.bigNudge) {
+    case (true, false, false): String(localized: "\(name) sent you a nudge")
+    case (true, false, true): String(localized: "\(name) sent you a very large nudge")
+    case (false, false, false): String(localized: "You sent a nudge")
+    case (false, false, true): String(localized: "You sent a very large nudge")
+    case (true, true, false): String(localized: "\(name) nudged the group")
+    case (true, true, true): String(localized: "\(name) sent the group a very large nudge")
+    case (false, true, false): String(localized: "You nudged the group")
+    case (false, true, true): String(localized: "You sent the group a very large nudge")
+    }
+  }
+
   static func groupPreview(_ m: ChatMessage, me: String?, name: (String) -> String) -> String {
     if let event = m.event { return Format.event(event, me: me, name: name) }
+    if m.nudge, !m.unsent { return nudge(m, name: name(m.from ?? "")) }
     let sender = m.incoming ? name(m.from ?? "") : nil
     if m.unsent {
       return sender.map { String(localized: "\($0) unsent a message") } ?? String(localized: "You unsent a message")

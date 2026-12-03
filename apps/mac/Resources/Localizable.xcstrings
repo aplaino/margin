@@ -367,6 +367,34 @@
         }
       }
     },
+    "%@ nudged the group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha dado un toque al grupo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 拍了拍群组"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ がグループをつつきました"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ σκούντηξε την ομάδα"
+          }
+        }
+      }
+    },
     "%@ removed %@" : {
       "localizations" : {
         "el" : {
@@ -463,6 +491,34 @@
         }
       }
     },
+    "%@ sent the group a very large nudge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha dado un toque muy fuerte al grupo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 使劲拍了拍群组"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ がグループを思いっきりつつきました"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ έστειλε στην ομάδα ένα πολύ μεγάλο σκούντημα"
+          }
+        }
+      }
+    },
     "%@ sent you a nudge" : {
       "localizations" : {
         "el" : {
@@ -493,16 +549,16 @@
     },
     "%@ sent you a very large nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ σου έστειλε ένα πολύ μεγάλο σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ te ha dado un toque muy fuerte"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 使劲拍了拍你"
           }
         },
         "ja" : {
@@ -511,10 +567,10 @@
             "value" : "%@ が思いっきりつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ σου έστειλε ένα πολύ μεγάλο σκούντημα"
+            "value" : "%@ 使劲拍了拍你"
           }
         }
       }
@@ -1278,16 +1334,16 @@
     },
     "A friend’s nudge shakes Margin, and a very large one shakes it harder; Quiet shows them only in the chat." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το σκούντημα ενός φίλου κουνάει το Margin και ένα πολύ μεγάλο το κουνάει πιο δυνατά· με το Αθόρυβα εμφανίζονται μόνο στη συνομιλία."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "El toque de un amigo sacude Margin, y uno muy fuerte lo sacude más; con Silencioso solo aparecen en el chat."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好友的拍一拍会让 Margin 晃动，使劲拍晃得更厉害；选择“安静”则只在聊天中显示。"
           }
         },
         "ja" : {
@@ -1296,10 +1352,10 @@
             "value" : "友達のつつきで Margin が揺れ、思いっきりつつかれるともっと大きく揺れます。「静か」ではチャットに表示されるだけです。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το σκούντημα ενός φίλου κουνάει το Margin και ένα πολύ μεγάλο το κουνάει πιο δυνατά· με το Αθόρυβα εμφανίζονται μόνο στη συνομιλία."
+            "value" : "好友的拍一拍会让 Margin 晃动，使劲拍晃得更厉害；选择“安静”则只在聊天中显示。"
           }
         }
       }
@@ -7257,16 +7313,16 @@
     },
     "Nudge %@, or hold for a very large nudge (or type /nudge)" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκούντημα στον/στην %@ ή κράτα πατημένο για πολύ μεγάλο σκούντημα (ή γράψε /nudge)"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dar un toque a %@; mantén pulsado para uno muy fuerte (o escribe /nudge)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拍一拍 %@，按住可使劲拍（或输入 /nudge）"
           }
         },
         "ja" : {
@@ -7275,10 +7331,10 @@
             "value" : "%@ をつつく。長押しで思いっきりつつく（/nudge と入力しても可）"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σκούντημα στον/στην %@ ή κράτα πατημένο για πολύ μεγάλο σκούντημα (ή γράψε /nudge)"
+            "value" : "拍一拍 %@，按住可使劲拍（或输入 /nudge）"
           }
         }
       }
@@ -9416,16 +9472,16 @@
     },
     "Send a very large nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στείλε ένα πολύ μεγάλο σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dar un toque muy fuerte"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使劲拍一拍"
           }
         },
         "ja" : {
@@ -9434,10 +9490,10 @@
             "value" : "思いっきりつつく"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Στείλε ένα πολύ μεγάλο σκούντημα"
+            "value" : "使劲拍一拍"
           }
         }
       }
@@ -11794,6 +11850,34 @@
         }
       }
     },
+    "You nudged the group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has dado un toque al grupo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拍了拍群组"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グループをつつきました"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκούντηξες την ομάδα"
+          }
+        }
+      }
+    },
     "You removed %@" : {
       "localizations" : {
         "el" : {
@@ -11880,16 +11964,16 @@
     },
     "You sent a very large nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έστειλες ένα πολύ μεγάλο σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has dado un toque muy fuerte"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你使劲拍了拍对方"
           }
         },
         "ja" : {
@@ -11898,10 +11982,38 @@
             "value" : "思いっきりつつきました"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你使劲拍了拍对方"
+          }
+        }
+      }
+    },
+    "You sent the group a very large nudge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has dado un toque muy fuerte al grupo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你使劲拍了拍群组"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グループを思いっきりつつきました"
+          }
+        },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Έστειλες ένα πολύ μεγάλο σκούντημα"
+            "value" : "Έστειλες στην ομάδα ένα πολύ μεγάλο σκούντημα"
           }
         }
       }
@@ -12690,6 +12802,34 @@
         }
       }
     },
+    "nudged the group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha dado un toque al grupo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拍了拍群组"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "がグループをつつきました"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "σκούντηξε την ομάδα"
+          }
+        }
+      }
+    },
     "offline" : {
       "localizations" : {
         "el" : {
@@ -13029,6 +13169,34 @@
         }
       }
     },
+    "sent the group a very large nudge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ha dado un toque muy fuerte al grupo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使劲拍了拍群组"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "がグループを思いっきりつつきました"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "έστειλε στην ομάδα ένα πολύ μεγάλο σκούντημα"
+          }
+        }
+      }
+    },
     "sent you a nudge" : {
       "localizations" : {
         "el" : {
@@ -13059,16 +13227,16 @@
     },
     "sent you a very large nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "σου έστειλε ένα πολύ μεγάλο σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "te ha dado un toque muy fuerte"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使劲拍了拍你"
           }
         },
         "ja" : {
@@ -13077,10 +13245,10 @@
             "value" : "が思いっきりつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "σου έστειλε ένα πολύ μεγάλο σκούντημα"
+            "value" : "使劲拍了拍你"
           }
         }
       }

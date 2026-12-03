@@ -46,6 +46,8 @@ final class AppModel {
   // Bumped when a friend's nudge should shake Margin; `bigShake` for a very large one.
   var shake = 0
   @ObservationIgnored var bigShake = false
+  // When each group's nudges last shook Margin.
+  @ObservationIgnored private var lastShake: [String: Date] = [:]
   // The message tab beside the strip, while it's out.
   var peek: Peek?
   @ObservationIgnored private var lastAlert: [String: Date] = [:]
@@ -383,7 +385,8 @@ final class AppModel {
       reading: expanded && chatWith == message.peer, expanded: expanded, lastAlert: lastAlert[message.peer], now: now)
     if alert.loud { lastAlert[message.peer] = now }
     // A nudge shakes Margin, even with their chat open.
-    if Alerts.shakes(message, setting: prefs.nudges, paused: prefs.alertsPaused) {
+    if Alerts.shakes(message, setting: prefs.nudges, paused: prefs.alertsPaused, lastShake: lastShake[message.peer], now: now) {
+      if message.inGroup { lastShake[message.peer] = now }
       bigShake = message.bigNudge
       shake += 1
     }

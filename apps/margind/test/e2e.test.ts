@@ -904,6 +904,25 @@ describe('group chat across friends who aren’t all friends', () => {
     expect(ben.daemon.store.friend('cy')).toBeUndefined();
   });
 
+  test('a nudge reaches the whole group, a member who isn’t a friend included', async () => {
+    const sent = (await cy.app.request({ op: 'nudge', to: peer(), big: true })) as {
+      id: string;
+      kind?: string;
+      big?: boolean;
+    };
+    expect(sent).toMatchObject({ kind: 'nudge', big: true });
+    for (const u of [ana, ben]) {
+      const got = await messageIn(u, (m) => m.id === sent.id);
+      expect(got.message).toMatchObject({ from: 'cy', kind: 'nudge', big: true, text: '' });
+    }
+    expect(await failure(cy.app.request({ op: 'nudge', to: peer() }))).toContain('that often');
+    // A group's limit is its own: Ben can still nudge the group right away.
+    const ben1 = (await ben.app.request({ op: 'nudge', to: peer() })) as { id: string };
+    const got = await messageIn(ana, (m) => m.id === ben1.id);
+    expect(got.message).toMatchObject({ from: 'ben', kind: 'nudge' });
+    expect(got.message.big).toBeUndefined();
+  });
+
   test('Ben removes Cy: everyone sees it, and Cy can no longer send', async () => {
     await ben.app.request({ op: 'group.remove', group, handle: 'cy' });
     const line = await messageIn(ana, (m) => m.event?.t === 'removed');

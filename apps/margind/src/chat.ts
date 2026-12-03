@@ -115,6 +115,27 @@ export function createChat({
     chats: store.latest().filter((m) => inChats(m.peer)),
   });
 
+  // A nudge is sent as a message whose text is NUDGE (BIG_NUDGE for a very large one), at
+  // most one to each friend or group every 10 seconds and a very large one every 2 minutes;
+  // the other Macs enforce the same, whoever sends.
+  const nudgedAt = new Map<string, number>();
+  const nudgedBy = new Map<string, number>();
+  const bigNudgedAt = new Map<string, number>();
+  const bigNudgedBy = new Map<string, number>();
+
+  // Whether a nudge from `from` (a friend, or a member in one group) is kept, and as what:
+  // null when one came too recently, NUDGE for a very large one that came too soon after the
+  // last. However often a modified Margin sends them.
+  function keptNudge(from: string, text: string): string | null {
+    const now = Date.now();
+    if (now - (nudgedBy.get(from) ?? 0) < NUDGE_IN_MS) return null;
+    nudgedBy.set(from, now);
+    if (text !== BIG_NUDGE) return text;
+    if (now - (bigNudgedBy.get(from) ?? 0) < BIG_IN_MS) return NUDGE;
+    bigNudgedBy.set(from, now);
+    return text;
+  }
+
   const groups = createGroups({
     store,
     signal,
@@ -125,6 +146,7 @@ export function createChat({
     fetchBundle,
     chatChanged,
     cleanChat,
+    keptNudge,
     linkIn,
     safePreview,
   });
@@ -168,15 +190,9 @@ export function createChat({
       return ack();
     }
     if (!text) return ack();
-    // However often a modified Margin sends them.
     if (text === NUDGE || text === BIG_NUDGE) {
-      const now = Date.now();
-      if (now - (nudgedBy.get(frame.from) ?? 0) < NUDGE_IN_MS) return ack();
-      nudgedBy.set(frame.from, now);
-      if (text === BIG_NUDGE) {
-        if (now - (bigNudgedBy.get(frame.from) ?? 0) < BIG_IN_MS) text = NUDGE;
-        else bigNudgedBy.set(frame.from, now);
-      }
+      text = keptNudge(frame.from, text);
+      if (!text) return ack();
     }
     const message: ChatMessage = {
       id: frame.id,
@@ -410,14 +426,6 @@ export function createChat({
     }
     return signal.encrypt(to, text, store.bundle(to));
   }
-
-  // A nudge is sent as a message whose text is NUDGE (BIG_NUDGE for a very large one), at
-  // most one to each friend every 10 seconds and a very large one every 2 minutes; the
-  // friend's Mac enforces the same, whoever sends.
-  const nudgedAt = new Map<string, number>();
-  const nudgedBy = new Map<string, number>();
-  const bigNudgedAt = new Map<string, number>();
-  const bigNudgedBy = new Map<string, number>();
 
   async function nudge(to: string, big = false) {
     const now = Date.now();

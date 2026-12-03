@@ -142,7 +142,7 @@ struct ChatView: View {
         Text("You’re no longer in this group").font(theme.small).foregroundStyle(theme.secondary)
           .padding(.vertical, 12)
       } else {
-        compose(title, nudge: group == nil)
+        compose(title)
       }
       if let error = model.results["unsend"], !error.ok {
         (error.message.map { Text(verbatim: $0) } ?? Text("Couldn’t unsend")).font(theme.caption).foregroundStyle(theme.danger)
@@ -164,8 +164,8 @@ struct ChatView: View {
     }
   }
 
-  // The field and, in a friend's chat, the nudge button.
-  private func compose(_ title: String, nudge: Bool) -> some View {
+  // The field and the nudge button.
+  private func compose(_ title: String) -> some View {
     HStack(alignment: .bottom, spacing: 6) {
       TextField("Message \(title)", text: $draft, axis: .vertical)
         .textFieldStyle(.plain)
@@ -176,9 +176,7 @@ struct ChatView: View {
         .overlay(RoundedRectangle(cornerRadius: theme.nested(10)).strokeBorder(theme.border, lineWidth: theme.borderWidth))
         .onSubmit(send)
         .onAppear { focused = model.drawerFocused }
-      if nudge {
-        NudgeButton(title: title) { big in model.nudge(handle, big: big) }
-      }
+      NudgeButton(title: title) { big in model.nudge(handle, big: big) }
     }
     .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 6)
   }
@@ -402,15 +400,9 @@ struct ChatView: View {
         }
     } else if message.nudge {
       // A nudge is a line in the chat, as in MSN; one the server refused says so.
-      let name = model.friend(handle)?.displayName ?? handle
       HStack(spacing: 4) {
-        if message.bigNudge {
-          Image(systemName: "hand.wave.fill").font(theme.font(10))
-          Text(message.incoming ? "\(name) sent you a very large nudge" : "You sent a very large nudge")
-        } else {
-          Image(systemName: "hand.wave").font(theme.font(10))
-          Text(message.incoming ? "\(name) sent you a nudge" : "You sent a nudge")
-        }
+        Image(systemName: message.bigNudge ? "hand.wave.fill" : "hand.wave").font(theme.font(10))
+        Text(verbatim: Format.nudge(message, name: message.inGroup ? model.name(message.from ?? "") : model.friend(handle)?.displayName ?? handle))
         if message.failed { Text("Not Delivered").foregroundStyle(theme.danger) }
       }
         .font(theme.font(10.5)).foregroundStyle(theme.tertiary)

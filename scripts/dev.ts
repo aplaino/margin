@@ -339,7 +339,7 @@ for (const { bot, c } of bots) {
       () => {
         void c.request(
           kind === 'nudge'
-            ? { op: 'nudge', to: ME, big: big === true }
+            ? { op: 'nudge', to: p.message.peer, big: big === true }
             : {
                 op: 'send',
                 to: p.message.peer,
