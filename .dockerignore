@@ -1,5 +1,6 @@
 .git
 .dev
+.claude
 **/node_modules
 apps/mac
 docs
