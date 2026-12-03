@@ -278,6 +278,19 @@ enum Format {
   }
 
   // Only an owner/name that a GitHub repo could have; anything else gets no link.
+  // "♪ Midnight City — M83"; a Spotify track links to it.
+  static func listening(_ song: Listening) -> AttributedString {
+    var text = AttributedString("♪ " + (song.artist.map { "\(song.title) — \($0)" } ?? song.title))
+    text.link = spotifyURL(song.spotify)
+    return text
+  }
+
+  // Built only from a track id of Spotify's own 22 letters and digits.
+  static func spotifyURL(_ id: String?) -> URL? {
+    guard let id, id.wholeMatch(of: #/[0-9A-Za-z]{22}/#) != nil else { return nil }
+    return URL(string: "https://open.spotify.com/track/\(id)")
+  }
+
   static func githubURL(_ repo: String) -> URL? {
     guard repo.wholeMatch(of: #/[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}/#) != nil else { return nil }
     return URL(string: "https://github.com/\(repo)")

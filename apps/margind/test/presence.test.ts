@@ -384,6 +384,26 @@ describe('what friends see', () => {
     expect(view.basic).toEqual({ status: 'online', tokens: 42, at: 5 });
   });
 
+  test('what you’re listening to goes where activity does, and follows its switch', () => {
+    const listening = { title: 'Midnight City', artist: 'M83', app: 'spotify' as const };
+    const on = (overrides: Partial<Settings> = {}) =>
+      buildView({ status: 'idle', listening, tokens: 42, settings: settings(overrides), now: 5 });
+    // Even with nothing else going on, and while idle.
+    expect(on().full).toEqual({ status: 'idle', listening, tokens: 42, at: 5 });
+    expect(on().basic.listening).toEqual(listening);
+    const close = on({ audience: 'close', closeFriends: ['leo'] });
+    expect(close.full.listening).toEqual(listening);
+    expect(close.basic.listening).toBeUndefined();
+    expect(
+      on({ share: { ...DEFAULT_SETTINGS.share, listening: false } }).full.listening,
+    ).toBeUndefined();
+    expect(on({ invisible: true }).full).toEqual({ status: 'offline', at: 5 });
+    // A song can't carry anything but its title, artist, player and Spotify id.
+    expect(() =>
+      assertPublic({ ...on().full, listening: { ...listening, path: '/Users/me' } } as never, []),
+    ).toThrow(LeakError);
+  });
+
   test('invisible is indistinguishable from offline, and tokens can be hidden', () => {
     const invisible = buildView({
       status: 'online',

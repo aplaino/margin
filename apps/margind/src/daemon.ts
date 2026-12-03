@@ -523,6 +523,9 @@ export async function startDaemon(options: DaemonOptions) {
         });
       case 'settings.set':
         return updateSettings(request.settings);
+      case 'listening':
+        presence.setListening(request.listening);
+        return undefined;
       case 'tools.connect': {
         const note = connectTool(options.tools, request.tool);
         push({ type: 'tools', tools: toolStatus(options.tools) });

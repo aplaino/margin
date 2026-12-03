@@ -1,5 +1,6 @@
 import {
   type Friend,
+  type Listening,
   PROTOCOL,
   type PublicActivity,
   type PublicPresence,
@@ -60,6 +61,9 @@ export function createPresence({
   let lastSeenSavedAt = 0;
   let view: PresenceView | undefined;
   let tokens = store.tokenTotal();
+  // What Spotify or Music is playing, as the Mac app last said; gone when margind restarts,
+  // and the app says it again when it reconnects.
+  let listening: Listening | undefined;
   const stats = new Stats(store);
   // The session you're working in (not idle), as of the last recompute; the heartbeat
   // counts it as time.
@@ -147,7 +151,7 @@ export function createPresence({
     // Time while invisible or in a hidden repo isn't counted, so stats can't show it later.
     working = status === 'online' && !settings.invisible ? visible[0]?.session : undefined;
     const recent = stats.view(tokens);
-    let next = buildView({ status, activity, others, tokens, stats: recent, settings });
+    let next = buildView({ status, activity, others, listening, tokens, stats: recent, settings });
     const secrets = localSecrets(sessions.list());
     const full = withoutLocalDetails(next.full, secrets);
     const basic = withoutLocalDetails(next.basic, secrets);
@@ -258,6 +262,12 @@ export function createPresence({
     store.delete('friendLastSeen');
   }
 
+  function setListening(next: Listening | undefined) {
+    if (Bun.deepEquals(next, listening)) return;
+    listening = next;
+    void recompute();
+  }
+
   function heartbeat() {
     stats.tick(working, localSecrets(sessions.list()));
     sessions.expire();
@@ -276,5 +286,6 @@ export function createPresence({
     forget,
     forgetAll,
     heartbeat,
+    setListening,
   };
 }

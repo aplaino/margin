@@ -72,6 +72,13 @@ struct ProfileView: View {
             .padding(.leading, theme.rowDot + 4)
             .modifier(RepoLinkAction(presence: other))
         }
+        if let presence, presence.status != "offline", let song = presence.listening {
+          Text(Format.listening(song)).font(theme.small).foregroundStyle(theme.secondary)
+            .tint(theme.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, theme.rowDot + 4)
+            .modifier(SongLinkAction(presence: presence))
+        }
       }
     }
     .padding(.top, 2)

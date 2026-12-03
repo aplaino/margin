@@ -1,5 +1,6 @@
 import {
   type Handle,
+  type Listening,
   Model,
   type PublicActivity,
   PublicPresence,
@@ -99,6 +100,7 @@ export function buildView(input: {
   status: Status;
   activity?: PublicActivity;
   others?: PublicActivity[];
+  listening?: Listening;
   tokens: number;
   stats?: PublicStats;
   settings: Settings;
@@ -132,6 +134,8 @@ export function buildView(input: {
     status: input.status,
     ...(input.activity ? { activity: input.activity } : {}),
     ...(input.activity && input.others?.length ? { others: input.others.slice(0, 8) } : {}),
+    // What you're listening to goes where activity does: to close friends only, with that on.
+    ...(input.listening && settings.share.listening ? { listening: input.listening } : {}),
     ...tokens,
     ...(Object.keys(all).length ? { stats: all } : {}),
     at,

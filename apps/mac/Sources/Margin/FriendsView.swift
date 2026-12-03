@@ -75,6 +75,11 @@ struct FriendRow: View {
           Text(Format.whatText(friend.presence)).font(theme.small).foregroundStyle(theme.secondary)
             .tint(theme.secondary)
             .fixedSize(horizontal: false, vertical: true)
+          if let song = friend.presence.listening, friend.presence.status != "offline" {
+            Text(Format.listening(song)).font(theme.small).foregroundStyle(theme.secondary)
+              .tint(theme.secondary)
+              .lineLimit(1)
+          }
           let detail = Format.detail(friend.presence, now: now)
           if !detail.isEmpty {
             Text(detail).font(theme.mono).foregroundStyle(theme.tertiary)
@@ -97,6 +102,7 @@ struct FriendRow: View {
     .onHover { hovering = $0 }
     .accessibilityLabel("\(friend.displayName), \(Format.what(friend.presence))")
     .modifier(RepoLinkAction(presence: friend.presence))
+    .modifier(SongLinkAction(presence: friend.presence))
   }
 
   private var dot: some View {
@@ -137,6 +143,20 @@ struct OfflineRow: View {
 }
 
 // A public repo in someone's activity opens on GitHub, for VoiceOver too.
+// VoiceOver's way to the Spotify link in "♪ Song — Artist".
+struct SongLinkAction: ViewModifier {
+  var presence: Presence?
+  @Environment(\.openURL) private var openURL
+
+  func body(content: Content) -> some View {
+    if presence?.status != "offline", let song = presence?.listening, let url = Format.spotifyURL(song.spotify) {
+      content.accessibilityAction(named: Text("Open \(song.title) in Spotify")) { openURL(url) }
+    } else {
+      content
+    }
+  }
+}
+
 struct RepoLinkAction: ViewModifier {
   var presence: Presence?
   @Environment(\.openURL) private var openURL

@@ -88,6 +88,19 @@ export const PublicActivity = v.object({
 });
 export type PublicActivity = v.InferOutput<typeof PublicActivity>;
 
+// The song playing in Spotify or Music on the sender's Mac, as the app announced it. Only a
+// Spotify track has a link, built on the receiving Mac from its id alone.
+export const Player = v.picklist(['spotify', 'music']);
+export const SongText = v.pipe(v.string(), v.minLength(1), v.maxLength(100), NoControl);
+export const Listening = v.object({
+  title: SongText,
+  artist: v.optional(SongText),
+  // A player added in a later version is dropped, like a newer tool.
+  app: v.optional(v.fallback(v.optional(Player), undefined)),
+  spotify: v.optional(v.pipe(v.string(), v.regex(/^[0-9A-Za-z]{22}$/))),
+});
+export type Listening = v.InferOutput<typeof Listening>;
+
 // Recent totals, worked out on the sender's Mac by its local day. Each group follows its
 // sharing switch: tokens (today, week, daily), prompts, time (minutes, days, sessions,
 // longest), tool and model.
@@ -118,6 +131,7 @@ export const PublicPresence = v.object({
   activity: v.optional(PublicActivity),
   // Other coding sessions open at the same time, after the sharing settings ("+2 more").
   others: v.optional(v.pipe(v.array(PublicActivity), v.maxLength(8))),
+  listening: v.optional(Listening),
   // All-time input + output + cache-write tokens across connected tools.
   tokens: v.optional(Count),
   stats: v.optional(PublicStats),

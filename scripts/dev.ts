@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { connect, type Socket } from 'node:net';
 import { join, resolve } from 'node:path';
-import type { Push } from '@margin/protocol';
+import type { Listening, Push } from '@margin/protocol';
 import { SQL } from 'bun';
 import { createApp } from '../apps/api/src/app';
 import { migrate } from '../apps/api/src/db';
@@ -41,6 +41,8 @@ type Bot = {
   turn?: { event: string; work?: string }[];
   // A second session in another project, behind the first ("+1 more").
   also?: { tool: 'claude-code' | 'codex'; repo: string; turn?: { event: string; work?: string }[] };
+  // What it's playing, as if from Spotify or Music.
+  listening?: Listening;
 };
 
 const BOTS: Bot[] = [
@@ -54,6 +56,12 @@ const BOTS: Bot[] = [
     public: true,
     turn: [{ event: 'tool', work: 'edit' }, { event: 'agent-start' }, { event: 'agent-start' }],
     also: { tool: 'codex', repo: 'maya-chen/billing', turn: [{ event: 'stop' }] },
+    listening: {
+      title: 'Midnight City',
+      artist: 'M83',
+      app: 'spotify',
+      spotify: '6GyFP1nfCDB8lbD2bG0Hq9',
+    },
   },
   {
     handle: 'leo-park',
@@ -73,6 +81,7 @@ const BOTS: Bot[] = [
     model: 'claude-fable-5-1',
     repo: 'kai-tanaka/notes',
     turn: [{ event: 'stop' }],
+    listening: { title: 'Teardrop', artist: 'Massive Attack', app: 'music' },
   },
   {
     handle: 'nina-kowalski',
@@ -296,6 +305,7 @@ you.close();
 await Bun.sleep(1500);
 
 for (const { bot, c } of bots) {
+  if (bot.listening) await c.request({ op: 'listening', listening: bot.listening });
   if (bot.tool && bot.repo) {
     const sessions = [
       ...(bot.also ? [{ ...bot.also, id: 2 }] : []),

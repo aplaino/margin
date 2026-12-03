@@ -42,11 +42,12 @@
 
     private static func online(
       _ handle: String, _ name: String, tokens: Double, status: String = "online", _ activity: Activity,
-      others: [Activity]? = nil
+      others: [Activity]? = nil, listening: Listening? = nil
     ) -> Friend {
       Friend(
         handle: handle, name: name,
-        presence: Presence(status: status, activity: activity, others: others, tokens: tokens, stats: stats, at: 0),
+        presence: Presence(
+          status: status, activity: activity, others: others, listening: listening, tokens: tokens, stats: stats, at: 0),
         lastSeenAt: 0, unread: 0)
     }
 
@@ -62,13 +63,15 @@
         others: [
           Activity(tool: "codex", project: secret, since: started, state: "waiting"),
           Activity(tool: "claude-code", project: repo("maya-chen/notes"), since: started, state: "working", work: "run"),
-        ]),
+        ],
+        listening: Listening(title: "Midnight City", artist: "M83", app: "spotify", spotify: "6GyFP1nfCDB8lbD2bG0Hq9")),
       online(
         "leo-park", "Leo Park", tokens: 21_700_000,
         Activity(tool: "codex", model: "gpt-6.1-sol", project: secret, since: started, state: "approval", work: "run")),
       online(
         "kai-tanaka", "Kai Tanaka", tokens: 9_300_000,
-        Activity(tool: "claude-code", model: "claude-fable-5-1", project: repo("kai-tanaka/notes"), since: started, state: "waiting")),
+        Activity(tool: "claude-code", model: "claude-fable-5-1", project: repo("kai-tanaka/notes"), since: started, state: "waiting"),
+        listening: Listening(title: "A Very Long Song Title That Keeps Going (Extended Remix)", artist: "Some Artist", app: "music")),
       online(
         "ines-duarte", "Inês Duarte", tokens: 15_000_000,
         Activity(
