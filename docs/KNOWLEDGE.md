@@ -120,6 +120,12 @@ Qwen Code 0.28.3, CodeBuddy 2.185.0, Qoder 1.1.95 and Factory Droid 1.17.1 take 
 - **LM Studio** logs to `~/.lmstudio/server-logs/YYYY-MM/YYYY-MM-DD.N.log` as `[time][DEBUG] Received request: GET to /api/v1/models`. Only `POST` to a chat, completions, responses or messages endpoint counts; other apps poll `/v1/models` constantly. Chats inside the app change `~/.lmstudio/conversations`. The loaded model comes from `GET 127.0.0.1:1234/api/v0/models` (`state: "loaded"`) when the server is on.
 - No tokens: neither keeps usage records. No project either: they have no folder.
 
+### Spotify and Music (what you're listening to, checked 2026-12-02)
+- Both post a distributed notification on every track change, play, pause and stop; any app can observe it with no permission (no Automation prompt, no AppleScript, nothing launched). Spotify: `com.spotify.client.PlaybackStateChanged`; Music: `com.apple.Music.playerInfo` (also `com.apple.iTunes.playerInfo` in its binary).
+- userInfo keys used: `Player State` (`Playing`, `Paused`, `Stopped`), `Name`, `Artist`; Spotify also `Track ID` as `spotify:track:<22 base62>` (`spotify:ad:`, `spotify:episode:`, `spotify:local:` otherwise). Music gives no web link.
+- Nothing is known until the next change after Margin starts; asking the apps instead would need the Automation permission (and AppleScript `tell application` launches an app that isn't running). Quitting may not post `Stopped`, so the app also watches `NSWorkspace.didTerminateApplicationNotification`.
+- Titles can contain zero-width joiners and other format characters, which presence refuses; the Mac app strips them and clips to 100 UTF-16 units (valibot counts UTF-16, Swift's `count` counts characters).
+
 ### Shell
 - zsh: `zsocket` (zsh/net/socket) writes to the daemon directly from `precmd`; throttle to directory changes or once per 60 s. `zsocket` fails on socket paths over 104 characters.
 - bash 3.2 (macOS default) lacks `printf '%(%s)T'`; use `${EPOCHSECONDS:-$(date +%s)}` and background a tiny reporter.

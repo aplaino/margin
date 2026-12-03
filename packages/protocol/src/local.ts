@@ -7,6 +7,7 @@ import {
   GroupName,
   Handle,
   LinkPreview,
+  Listening,
   MessageId,
   Name,
   NoControl,
@@ -60,6 +61,7 @@ export const Settings = v.object({
     state: v.boolean(),
     work: v.boolean(),
     agents: v.boolean(),
+    listening: v.boolean(),
   }),
   repos: v.record(Repo, v.picklist(['hidden', 'private'])),
   // "close": only closeFriends see activity; everyone else sees online/idle.
@@ -86,6 +88,7 @@ export const DEFAULT_SETTINGS: Settings = {
     state: true,
     work: true,
     agents: true,
+    listening: true,
   },
   repos: {},
   audience: 'everyone',
@@ -154,6 +157,8 @@ export const Request = v.variant('op', [
   v.object({ op: v.literal('login') }),
   v.object({ op: v.literal('logout') }),
   v.object({ op: v.literal('send'), to: ChatPeer, text: ChatText }),
+  // What Spotify or Music is playing on this Mac, from the app; none when nothing is.
+  v.object({ op: v.literal('listening'), listening: v.optional(Listening) }),
   // A nudge to a friend or a group: at most one to each every 10 seconds; a very large one
   // (`big`) at most every 2 minutes.
   v.object({ op: v.literal('nudge'), to: ChatPeer, big: v.optional(v.boolean()) }),

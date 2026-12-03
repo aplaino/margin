@@ -33,11 +33,21 @@ struct Stats: Codable, Equatable {
   var model: String?
 }
 
+// The song playing in Spotify or Music on their Mac. `app` is "spotify" or "music"; only a
+// Spotify track has an id, which makes it a link.
+struct Listening: Codable, Equatable {
+  var title: String
+  var artist: String?
+  var app: String?
+  var spotify: String?
+}
+
 struct Presence: Codable, Equatable {
   var status: String
   var activity: Activity?
   // Their other coding sessions open at the same time.
   var others: [Activity]?
+  var listening: Listening?
   var tokens: Double?
   var stats: Stats?
   var at: Double
@@ -112,6 +122,7 @@ struct Share: Codable, Equatable {
   var state: Bool?
   var work: Bool?
   var agents: Bool?
+  var listening: Bool?
 }
 
 struct PrivacySettings: Codable, Equatable {

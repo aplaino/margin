@@ -585,6 +585,7 @@ struct SettingsView: View {
       switchRow("Working or waiting", bindNew(\.share.state))
       switchRow("Kind of work", bindNew(\.share.work))
       switchRow("Subagents", bindNew(\.share.agents))
+      switchRow("What you’re listening to", bindNew(\.share.listening))
       switchRow("Time", bind(\.share.time))
       switchRow("Tokens", bind(\.share.tokens))
       switchRow("Prompts", bindNew(\.share.prompts), last: true)

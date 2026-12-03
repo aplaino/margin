@@ -369,16 +369,16 @@
     },
     "%@ nudged the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ σκούντηξε την ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ha dado un toque al grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 拍了拍群组"
           }
         },
         "ja" : {
@@ -387,10 +387,10 @@
             "value" : "%@ がグループをつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ σκούντηξε την ομάδα"
+            "value" : "%@ 拍了拍群组"
           }
         }
       }
@@ -493,16 +493,16 @@
     },
     "%@ sent the group a very large nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο/Η %@ έστειλε στην ομάδα ένα πολύ μεγάλο σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ha dado un toque muy fuerte al grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 使劲拍了拍群组"
           }
         },
         "ja" : {
@@ -511,10 +511,10 @@
             "value" : "%@ がグループを思いっきりつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο/Η %@ έστειλε στην ομάδα ένα πολύ μεγάλο σκούντημα"
+            "value" : "%@ 使劲拍了拍群组"
           }
         }
       }
@@ -7479,6 +7479,34 @@
         }
       }
     },
+    "Open %@ in Spotify" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %@ en Spotify"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Spotify 中打开 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を Spotify で開く"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα του %@ στο Spotify"
+          }
+        }
+      }
+    },
     "Open %@ on GitHub" : {
       "localizations" : {
         "el" : {
@@ -11542,6 +11570,34 @@
         }
       }
     },
+    "What you’re listening to" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escuchas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你正在听的"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聴いている曲"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τι ακούς"
+          }
+        }
+      }
+    },
     "Where should it live?" : {
       "localizations" : {
         "el" : {
@@ -11852,16 +11908,16 @@
     },
     "You nudged the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκούντηξες την ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has dado un toque al grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你拍了拍群组"
           }
         },
         "ja" : {
@@ -11870,10 +11926,10 @@
             "value" : "グループをつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σκούντηξες την ομάδα"
+            "value" : "你拍了拍群组"
           }
         }
       }
@@ -11992,16 +12048,16 @@
     },
     "You sent the group a very large nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έστειλες στην ομάδα ένα πολύ μεγάλο σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has dado un toque muy fuerte al grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你使劲拍了拍群组"
           }
         },
         "ja" : {
@@ -12010,10 +12066,10 @@
             "value" : "グループを思いっきりつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Έστειλες στην ομάδα ένα πολύ μεγάλο σκούντημα"
+            "value" : "你使劲拍了拍群组"
           }
         }
       }
@@ -12804,16 +12860,16 @@
     },
     "nudged the group" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "σκούντηξε την ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ha dado un toque al grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拍了拍群组"
           }
         },
         "ja" : {
@@ -12822,10 +12878,10 @@
             "value" : "がグループをつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "σκούντηξε την ομάδα"
+            "value" : "拍了拍群组"
           }
         }
       }
@@ -13171,16 +13227,16 @@
     },
     "sent the group a very large nudge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "έστειλε στην ομάδα ένα πολύ μεγάλο σκούντημα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ha dado un toque muy fuerte al grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使劲拍了拍群组"
           }
         },
         "ja" : {
@@ -13189,10 +13245,10 @@
             "value" : "がグループを思いっきりつつきました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "έστειλε στην ομάδα ένα πολύ μεγάλο σκούντημα"
+            "value" : "使劲拍了拍群组"
           }
         }
       }

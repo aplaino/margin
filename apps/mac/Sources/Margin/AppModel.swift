@@ -223,6 +223,7 @@ final class AppModel {
       guard let self else { return }
       daemonUp = up
       if up {
+        sendListening(nowPlaying.current)
         let waiting = pendingReplies
         pendingReplies = []
         for reply in waiting { self.reply(reply.text, to: reply.handle) }
@@ -251,6 +252,20 @@ final class AppModel {
   func start() {
     client.start()
     notifier.start(self)
+    nowPlaying.onChange = { [weak self] in self?.sendListening($0) }
+    nowPlaying.start()
+  }
+
+  @ObservationIgnored private let nowPlaying = NowPlaying()
+
+  // margind keeps only what it was last told, so it's told again whenever it (re)connects.
+  private func sendListening(_ listening: Listening?) {
+    guard let listening else { return request("listening") }
+    var song: [String: Any] = ["title": listening.title]
+    song["artist"] = listening.artist
+    song["app"] = listening.app
+    song["spotify"] = listening.spotify
+    request("listening", ["listening": song])
   }
 
   func request(_ op: String, _ fields: [String: Any] = [:]) {

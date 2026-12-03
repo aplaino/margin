@@ -3,7 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { connect, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BIG_NUDGE, type Friend, NUDGE, type Push, Request } from '@margin/protocol';
+import {
+  BIG_NUDGE,
+  DEFAULT_SETTINGS,
+  type Friend,
+  NUDGE,
+  type Push,
+  Request,
+} from '@margin/protocol';
 import { SQL } from 'bun';
 import * as v from 'valibot';
 import { createApp } from '../../api/src/app';
@@ -333,6 +340,30 @@ describe('two users, two daemons, one server', () => {
     });
     await maya.app.request({ op: 'settings.set', settings: { repos: {} } });
     prompt('claude-code', 'abc', tidepool);
+  });
+
+  test('a friend sees the song you’re playing, until it stops or you switch it off', async () => {
+    const song = {
+      title: 'Midnight City',
+      artist: 'M83',
+      app: 'spotify' as const,
+      spotify: '6GyFP1nfCDB8lbD2bG0Hq9',
+    };
+    // Each wait starts before the change, since Leo can hear of it before the request returns.
+    const change = async (request: Record<string, unknown>, playing: boolean) => {
+      const seen = leo.app.next(friendIn('maya', (f) => !!f.presence.listening === playing));
+      await maya.app.request(request);
+      return friendOf(await seen, 'maya')?.presence;
+    };
+    expect((await change({ op: 'listening', listening: song }, true))?.listening).toEqual(song);
+    // A title with control characters is refused before it reaches margind.
+    expect(
+      v.safeParse(Request, { op: 'listening', listening: { title: 'a\u202Eb' } }).success,
+    ).toBe(false);
+    const off = { share: { ...DEFAULT_SETTINGS.share, listening: false } };
+    await change({ op: 'settings.set', settings: off }, false);
+    await change({ op: 'settings.set', settings: { share: DEFAULT_SETTINGS.share } }, true);
+    expect((await change({ op: 'listening' }, false))?.status).toBe('online');
   });
 
   test('hiding tokens and going invisible take effect on the other machine', async () => {
