@@ -154,9 +154,9 @@ export const Request = v.variant('op', [
   v.object({ op: v.literal('login') }),
   v.object({ op: v.literal('logout') }),
   v.object({ op: v.literal('send'), to: ChatPeer, text: ChatText }),
-  // A nudge: at most one to each friend every 10 seconds; a very large one (`big`) at most
-  // every 2 minutes.
-  v.object({ op: v.literal('nudge'), to: Handle, big: v.optional(v.boolean()) }),
+  // A nudge to a friend or a group: at most one to each every 10 seconds; a very large one
+  // (`big`) at most every 2 minutes.
+  v.object({ op: v.literal('nudge'), to: ChatPeer, big: v.optional(v.boolean()) }),
   // Delete a message from this Mac; Undo Send one of yours (within a day) for both of you;
   // delete a whole conversation from this Mac.
   v.object({ op: v.literal('delete'), id: MessageId }),

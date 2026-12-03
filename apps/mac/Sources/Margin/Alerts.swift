@@ -35,10 +35,16 @@ enum Alerts {
   // In a burst from one friend, Margin's own alerts show once in this long and macOS
   // notifications play one sound; every message still counts as unread.
   static let burst: TimeInterval = 30
+  // A group shakes Margin at most once in this long, however many of its members nudge.
+  static let groupShakeEvery: TimeInterval = 8
+
   // Whether a nudge shakes Margin: Settings → Notifications → Nudges on Shake and alerts not
-  // paused. margind already keeps at most one from each friend every 8 seconds.
-  static func shakes(_ message: ChatMessage, setting: String, paused: Bool) -> Bool {
-    message.nudge && message.incoming && setting == "shake" && !paused
+  // paused. margind already keeps at most one from each friend (or member, in each group)
+  // every 8 seconds; `lastShake` is when this group last shook it.
+  static func shakes(_ message: ChatMessage, setting: String, paused: Bool, lastShake: Date? = nil, now: Date = .now) -> Bool {
+    guard message.nudge, message.incoming, setting == "shake", !paused else { return false }
+    guard message.inGroup, let lastShake else { return true }
+    return now.timeIntervalSince(lastShake) >= groupShakeEvery
   }
 
   // `mode` is Settings → Notifications' choice ("margin" or "macos"), `content` what alerts
@@ -52,10 +58,7 @@ enum Alerts {
     // A very large nudge always gets through (margind keeps one every 2 minutes at most).
     let inBurst = !message.bigNudge && (lastAlert.map { now.timeIntervalSince($0) < burst } ?? false)
     let name = title ?? friend?.displayName ?? message.peer
-    let text =
-      message.bigNudge
-      ? String(localized: "sent you a very large nudge")
-      : message.nudge ? String(localized: "sent you a nudge") : message.text
+    let text = message.nudge ? nudgeText(message) : message.text
     // Every message gets one, so the friend's thread holds the whole conversation.
     if mode == "macos", allowed {
       let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -78,6 +81,17 @@ enum Alerts {
     guard presence.status != "offline", let activity = presence.activity, activity.tool != nil || activity.project != nil
     else { return "" }
     return Format.what(presence)
+  }
+
+  // A nudge after the sender's name in the tab or notification: "sent you a nudge", or in a
+  // group (titled "Maya in Weekend hack") "nudged the group".
+  private static func nudgeText(_ m: ChatMessage) -> String {
+    switch (m.inGroup, m.bigNudge) {
+    case (false, false): String(localized: "sent you a nudge")
+    case (false, true): String(localized: "sent you a very large nudge")
+    case (true, false): String(localized: "nudged the group")
+    case (true, true): String(localized: "sent the group a very large nudge")
+    }
   }
 
   private static func clip(_ text: String, _ length: Int) -> String {

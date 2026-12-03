@@ -1,4 +1,5 @@
 import {
+  BIG_NUDGE,
   type ChatMessage,
   type ClientFrame,
   Control,
@@ -9,6 +10,9 @@ import {
   type GroupMessage,
   groupPeer,
   type LinkPreview,
+  messageBody,
+  NUDGE,
+  nudgeText,
   type Push,
   type ServerFrame,
 } from '@margin/protocol';
@@ -43,6 +47,7 @@ export type GroupsDeps = {
   fetchBundle: (handle: string) => Promise<void>;
   chatChanged: (peer: string, id?: string) => void;
   cleanChat: (text: string) => string | null;
+  keptNudge: (from: string, text: string) => string | null;
   linkIn: (text: string, url: string) => boolean;
   safePreview: (preview: LinkPreview) => LinkPreview;
 };
@@ -57,6 +62,7 @@ export function createGroups({
   fetchBundle,
   chatChanged,
   cleanChat,
+  keptNudge,
   linkIn,
   safePreview,
 }: GroupsDeps) {
@@ -235,7 +241,7 @@ export function createGroups({
       id: crypto.randomUUID(),
       peer: groupPeer(id),
       direction: 'out',
-      text,
+      ...messageBody(text),
       sentAt: Date.now(),
       state: 'queued',
       readBy: [],
@@ -264,7 +270,7 @@ export function createGroups({
         id,
         group.members.filter((m) => m !== me()),
       ),
-      { t: 'text', id, text: message.text },
+      { t: 'text', id, text: message.kind === 'nudge' ? nudgeText(message) : message.text },
       id,
     );
     if (missed.length) store.setMessageState(id, 'failed');
@@ -355,14 +361,18 @@ export function createGroups({
     const peer = groupPeer(id);
     if (message.t === 'text') {
       if (store.hasMessage(message.id)) return;
-      const text = cleanChat(message.text);
+      // A nudge counts against each member in each group separately.
+      const nudge = message.text === NUDGE || message.text === BIG_NUDGE;
+      const text = nudge
+        ? keptNudge(`${peer}:${frame.from}`, message.text)
+        : cleanChat(message.text);
       if (!text) return;
       const saved: ChatMessage = {
         id: message.id,
         peer,
         from: frame.from,
         direction: 'in',
-        text,
+        ...messageBody(text),
         sentAt: frame.sentAt,
       };
       store.saveMessage(saved);

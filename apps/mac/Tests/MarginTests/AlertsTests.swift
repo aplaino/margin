@@ -222,6 +222,27 @@ import Testing
     #expect(alert == .peek(Peek(id: "n1", handle: "maya", name: "maya", preview: "sent you a nudge")))
   }
 
+  // A group shakes Margin at most once every 8 seconds, however many members nudge.
+  @Test func groupShakesOnceInAWhile() {
+    var inGroup = nudge
+    inGroup.peer = "g:00000000-0000-4000-8000-000000000000"
+    inGroup.from = "maya"
+    #expect(Alerts.shakes(inGroup, setting: "shake", paused: false, lastShake: nil, now: now))
+    #expect(!Alerts.shakes(inGroup, setting: "shake", paused: false, lastShake: now.addingTimeInterval(-5), now: now))
+    #expect(Alerts.shakes(inGroup, setting: "shake", paused: false, lastShake: now.addingTimeInterval(-8), now: now))
+    // A friend's own nudges aren't held back by their groups'.
+    #expect(Alerts.shakes(nudge, setting: "shake", paused: false, lastShake: now.addingTimeInterval(-1), now: now))
+    let line = Alerts.decide(
+      inGroup, from: nil, title: "maya in Weekend hack", mode: "margin", content: "preview", allowed: true,
+      paused: false, reading: false, expanded: false, lastAlert: nil, now: now)
+    #expect(line == .peek(Peek(id: "n1", handle: inGroup.peer, name: "maya in Weekend hack", preview: "nudged the group")))
+    #expect(Format.nudge(inGroup, name: "Maya") == "Maya nudged the group")
+    var mine = inGroup
+    mine.direction = "out"
+    mine.big = true
+    #expect(Format.nudge(mine, name: "Maya") == "You sent the group a very large nudge")
+  }
+
   // A very large nudge says so, and gets through even in a burst of messages.
   @Test func bigNudgeGetsThrough() {
     var big = nudge
