@@ -385,6 +385,26 @@ describe('what friends see', () => {
     expect(v.is(ProjectName, 'School')).toBe(true);
     expect(v.is(ProjectName, 'maya/tidepool')).toBe(false);
     expect(v.is(ProjectName, 'School · Claude Code')).toBe(false);
+    for (const lookalike of [
+      'maya∕tidepool',
+      'maya／tidepool',
+      'maya⁄tidepool',
+      'a•b',
+      'a⋅b',
+      'a・b',
+      'a.b',
+    ])
+      expect(v.is(ProjectName, lookalike)).toBe(false);
+    for (const fine of [
+      'CS 3331',
+      'Client app (v2)',
+      'Escuela',
+      '学校',
+      'Σχολή',
+      'R&D',
+      'Sam’s'.replace('’', "'"),
+    ])
+      expect(v.is(ProjectName, fine)).toBe(true);
   });
 
   test('repo overrides hide a repo entirely or keep it private, ignoring case', () => {

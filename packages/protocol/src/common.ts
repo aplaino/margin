@@ -67,14 +67,17 @@ export const Count = v.pipe(
 export const Status = v.picklist(['online', 'idle', 'offline']);
 export type Status = v.InferOutput<typeof Status>;
 
-// A name you gave a private project ("School"), shown instead of "private project". No slash,
-// so it can't pass for an owner/repo, and no middle dot, so it can't fake the next part of a line.
+// A name you gave a private project ("School"), shown instead of "private project". Letters,
+// marks and digits in any script, spaces and a little plain punctuation, nothing else: no slash
+// or look-alike, so it can't pass for an owner/repo, and no dot or bullet of any kind, so it
+// can't fake the next part of a line.
+export const PROJECT_NAME = /^[\p{L}\p{M}\p{N} '&+()\-_,!?]*$/u;
 export const ProjectName = v.pipe(
   v.string(),
   v.minLength(1),
   v.maxLength(40),
   NoControl,
-  v.regex(/^[^/·]*$/),
+  v.regex(PROJECT_NAME),
 );
 
 export const PublicProject = v.variant('visibility', [
