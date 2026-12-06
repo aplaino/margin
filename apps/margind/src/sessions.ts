@@ -8,6 +8,8 @@ export type LocalSession = {
   pid?: number;
   // Where the current turn is, what it's doing (only while working) and its subagents.
   state?: TurnState;
+  // When the turn reached `state`.
+  stateAt?: number;
   work?: Work;
   agents?: number;
   // The main turn has stopped; subagents in the background may still be running.
@@ -40,6 +42,22 @@ const QUIET_MS: Record<Tool, number> = {
 
 // What friends see when several are active: a coding tool, then a local model, then a shell.
 const RANK: Partial<Record<Tool, number>> = { shell: 0, ollama: 1, 'lm-studio': 1 };
+
+// A finished turn waits for you this long; after that the session is just open, and no
+// longer what friends see first.
+export const WAITING_MS = 5 * 60_000;
+
+// The state friends see: "open" once it has waited long enough, or before the first prompt.
+export function turnState(s: LocalSession, now = Date.now()): TurnState | undefined {
+  if (s.tool === 'shell' || s.tool === 'ollama' || s.tool === 'lm-studio') return undefined;
+  if (!s.state) return 'open';
+  if (s.state === 'waiting' && now - (s.stateAt ?? s.lastEventAt) >= WAITING_MS) return 'open';
+  return s.state;
+}
+
+// Within coding tools: asking for approval first (that's when a friend's nudge helps most),
+// then working, then waiting for you, then open.
+const STATE_RANK: Record<TurnState, number> = { approval: 3, working: 2, waiting: 1, open: 0 };
 
 const alive = (pid: number) => {
   try {
@@ -110,13 +128,15 @@ export class Sessions {
     // Only what you do (a new session, a prompt) brings a session to the front; tool calls
     // in a background session shouldn't take over what friends see.
     const yours = event.event === 'start' || event.event === 'prompt' || !existing;
+    const next = turn(event, existing);
     this.sessions.set(key, {
       tool: event.tool,
       sessionId: event.sessionId,
       model: event.model ?? existing?.model,
       cwd: event.cwd ?? existing?.cwd,
       pid: event.pid ?? existing?.pid,
-      ...turn(event, existing),
+      ...next,
+      stateAt: next.state === existing?.state ? (existing?.stateAt ?? now) : now,
       startedAt: existing?.startedAt ?? now,
       lastEventAt: now,
       order: yours ? ++this.events : (existing?.order ?? 0),
@@ -137,15 +157,19 @@ export class Sessions {
     return changed;
   }
 
-  // In the order friends see them: a coding tool waiting for your approval first (that's
-  // when a friend's nudge helps most), then by rank, then the most recently prompted.
-  ordered(): LocalSession[] {
-    const rank = (s: LocalSession) =>
-      (RANK[s.tool] ?? 2) + (s.state === 'approval' && RANK[s.tool] === undefined ? 1 : 0);
+  // In the order friends see them: coding tools by where their turn is, then a local model,
+  // then a shell; the most recently prompted first among equals.
+  ordered(now = Date.now()): LocalSession[] {
+    const rank = (s: LocalSession) => {
+      const tool = RANK[s.tool];
+      if (tool !== undefined) return tool;
+      const state = turnState(s, now);
+      return 2 + (state ? STATE_RANK[state] : 0);
+    };
     return this.list().toSorted((a, b) => rank(b) - rank(a) || b.order - a.order);
   }
 
-  current(): LocalSession | undefined {
-    return this.ordered()[0];
+  current(now = Date.now()): LocalSession | undefined {
+    return this.ordered(now)[0];
   }
 }

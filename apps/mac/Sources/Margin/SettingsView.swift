@@ -585,11 +585,12 @@ struct SettingsView: View {
       switchRow("Working or waiting", bindNew(\.share.state))
       switchRow("Kind of work", bindNew(\.share.work))
       switchRow("Subagents", bindNew(\.share.agents))
-      switchRow("What you’re listening to", bindNew(\.share.listening))
       switchRow("Time", bind(\.share.time))
       switchRow("Tokens", bind(\.share.tokens))
       switchRow("Prompts", bindNew(\.share.prompts), last: true)
     }
+    music(settings)
+    projectNames(settings)
     SettingsGroup("Close friends") {
       switchRow(
         "Close friends only",
@@ -670,6 +671,59 @@ struct SettingsView: View {
     note("Hide a repo entirely, or keep it shown only as “private project”, whatever GitHub says.")
   }
 
+  // Your song goes where your activity does, from the players you choose; the preview shows
+  // exactly what friends see right now.
+  @ViewBuilder private func music(_ settings: PrivacySettings) -> some View {
+    let on = settings.share.listening ?? true
+    SettingsGroup("Music") {
+      switchRow("Share what you’re listening to", bindNew(\.share.listening), last: !on)
+      if on {
+        switchRow("From Spotify", bindNew(\.share.spotify))
+        switchRow("From Music", bindNew(\.share.music), last: true)
+      }
+    }
+    if on {
+      VStack(alignment: .leading, spacing: 3) {
+        Text("Friends see right now").font(theme.font(10.5)).foregroundStyle(theme.tertiary)
+        if let song = model.sharedSong {
+          Label {
+            Text(verbatim: song.artist.map { "\(song.title) — \($0)" } ?? song.title).lineLimit(2)
+          } icon: {
+            Image(systemName: "music.note")
+          }
+          .font(theme.small)
+          Text(song.app == "music" ? "from Music" : "from Spotify, with a link to the track")
+            .font(theme.font(10.5)).foregroundStyle(theme.tertiary)
+        } else {
+          Text(settings.invisible ? "Nothing: you’re invisible" : "Nothing playing").font(theme.small).foregroundStyle(theme.secondary)
+        }
+      }
+      .padding(.horizontal, 10).padding(.vertical, 8)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(RoundedRectangle(cornerRadius: theme.nested(14)).strokeBorder(theme.border, lineWidth: theme.borderWidth))
+      .padding(.top, 4)
+      .accessibilityElement(children: .combine)
+    }
+    note("Margin picks up the song when Spotify or Music starts, pauses or changes a track. Only the title, the artist and, for Spotify, the track’s link are sent, to whoever sees your activity. Paused songs, ads and podcasts aren’t shared.")
+  }
+
+  // A private project can go by a name you choose instead of “private project”. Only the
+  // name is sent; the folder or repo it belongs to stays on this Mac.
+  @ViewBuilder private func projectNames(_ settings: PrivacySettings) -> some View {
+    SettingsGroup("Project names") {
+      if model.projects.isEmpty {
+        Text("Private projects you have open show here.").font(theme.small).foregroundStyle(theme.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.vertical, 7)
+      }
+      ForEach(Array(model.projects.enumerated()), id: \.element.id) { index, project in
+        ProjectNameRow(project: project, last: index == model.projects.count - 1)
+      }
+    }
+    .onAppear { model.request("projects") }
+    note("Friends see the name with a lock, like “School”, instead of “private project”. Without one it stays “private project”.")
+  }
+
   private func addRepo() {
     let repo = newRepo.trimmingCharacters(in: .whitespaces)
     guard repo.range(of: #"^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$"#, options: .regularExpression) != nil else { return }
@@ -745,5 +799,53 @@ struct ThemeTile: View {
     .buttonStyle(.plain)
     .accessibilityLabel("\(String(localized: style.name)) theme")
     .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+}
+
+// A private project and the name friends see for it, saved when you press Return or leave the
+// field; an empty name goes back to “private project”.
+private struct ProjectNameRow: View {
+  var project: LocalProject
+  var last: Bool
+  @Environment(AppModel.self) private var model
+  @Environment(\.theme) private var theme
+  @State private var name = ""
+  @FocusState private var focused: Bool
+
+  var body: some View {
+    VStack(spacing: 0) {
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 1) {
+          Text(verbatim: project.label).font(theme.small).lineLimit(1).truncationMode(.middle)
+          Text(project.open ? "open now" : "not open").font(theme.font(10.5)).foregroundStyle(theme.tertiary)
+        }
+        Spacer(minLength: 6)
+        TextField("private project", text: $name)
+          .textFieldStyle(.roundedBorder).frame(width: 108)
+          .focused($focused)
+          .onSubmit(save)
+          .onChange(of: focused) { if !focused { save() } }
+          .accessibilityLabel(Text("Name for \(project.label)"))
+      }
+      .padding(.vertical, 6)
+      if !last { Divider().overlay(theme.divider) }
+    }
+    .onAppear { name = project.name ?? "" }
+  }
+
+  private func save() {
+    let cleaned = String(
+      String.UnicodeScalarView(name.unicodeScalars.filter {
+        ![.control, .format, .lineSeparator, .paragraphSeparator].contains($0.properties.generalCategory)
+      })
+    ).trimmingCharacters(in: .whitespaces)
+    let clipped = String(cleaned.prefix(40))
+    guard clipped != (project.name ?? "") else { return }
+    model.updateSettings { s in
+      var names = s.projectNames ?? [:]
+      names[project.key] = clipped.isEmpty ? nil : clipped
+      s.projectNames = names
+    }
+    model.request("projects")
   }
 }

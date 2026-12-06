@@ -48,7 +48,7 @@ struct ChatView: View {
             Group {
               let ago = Format.ago(friend.lastSeenAt)
               if friend.isOnline || ago.isEmpty {
-                Text(Format.what(friend.presence))
+                Text(Format.what(friend.presence, who: Format.firstName(friend.displayName)))
               } else {
                 Text("offline · last seen \(ago)")
               }

@@ -35,6 +35,7 @@
     static func dark() -> Theme { ThemeStyle.graphite.theme(dark: true, accent: Accent.blue.color) }
 
     private static let started = Date.now.timeIntervalSince1970 * 1000 - 47 * 60_000
+    private static let minutesAgo = { (m: Double) in Date.now.timeIntervalSince1970 * 1000 - m * 60_000 }
     private static let stats = Stats(
       today: 1_200_000, week: 8_400_000, daily: [0, 2e6, 1e6, 3e6, 0, 5e5, 1.2e6, 9e5, 0, 4e6, 2e6, 1e6, 7e5, 1.2e6],
       minutes: 840, days: 9, promptsToday: 42, promptsWeek: 310, prompts: 4_200, sessions: 21, longest: 190,
@@ -53,6 +54,7 @@
 
     private static func repo(_ name: String) -> Project { Project(visibility: "public", repo: name) }
     private static let secret = Project(visibility: "private")
+    private static func named(_ name: String) -> Project { Project(visibility: "private", name: name) }
 
     static let friends: [Friend] = [
       online(
@@ -61,16 +63,20 @@
           tool: "claude-code", model: "claude-opus-5-5", project: repo("maya-chen/tidepool-ui"), since: started,
           state: "working", work: "edit", agents: 2),
         others: [
-          Activity(tool: "codex", project: secret, since: started, state: "waiting"),
+          Activity(tool: "codex", project: named("Client app"), since: started, state: "waiting", stateAt: minutesAgo(2)),
           Activity(tool: "claude-code", project: repo("maya-chen/notes"), since: started, state: "working", work: "run"),
         ],
         listening: Listening(title: "Midnight City", artist: "M83", app: "spotify", spotify: "6GyFP1nfCDB8lbD2bG0Hq9")),
       online(
         "leo-park", "Leo Park", tokens: 21_700_000,
-        Activity(tool: "codex", model: "gpt-6.1-sol", project: secret, since: started, state: "approval", work: "run")),
+        Activity(
+          tool: "codex", model: "gpt-6.1-sol", project: named("School"), since: started, state: "approval",
+          stateAt: minutesAgo(1), work: "run")),
       online(
         "kai-tanaka", "Kai Tanaka", tokens: 9_300_000,
-        Activity(tool: "claude-code", model: "claude-fable-5-1", project: repo("kai-tanaka/notes"), since: started, state: "waiting"),
+        Activity(
+          tool: "claude-code", model: "claude-fable-5-1", project: repo("kai-tanaka/notes"), since: started,
+          state: "waiting", stateAt: minutesAgo(3)),
         listening: Listening(title: "A Very Long Song Title That Keeps Going (Extended Remix)", artist: "Some Artist", app: "music")),
       online(
         "ines-duarte", "Inês Duarte", tokens: 15_000_000,
@@ -84,6 +90,14 @@
         "nina-kowalski", "Nina Kowalski", tokens: 33_600_000,
         Activity(tool: "opencode", model: "anthropic/claude-sonnet-5-5", project: repo("nkowalski/quill"), since: started)),
       online("omar-haddad", "Omar Haddad", tokens: 2_400_000, Activity(tool: "shell", project: secret, since: started)),
+      online(
+        "ana-ruiz", "Ana Ruiz", tokens: 112_000_000,
+        Activity(tool: "claude-code", project: secret, since: started, state: "open"),
+        others: [
+          Activity(tool: "claude-code", project: secret, since: started, state: "open"),
+          Activity(tool: "claude-code", project: named("School"), since: started, state: "open"),
+          Activity(tool: "codex", project: secret, since: started, state: "open"),
+        ]),
       online(
         "sam-rivera", "Sam Rivera", tokens: 12_900_000, status: "idle",
         Activity(tool: "claude-code", project: repo("samr/glyphs"), since: started, state: "working", work: "read")),

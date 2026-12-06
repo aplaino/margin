@@ -526,6 +526,8 @@ export async function startDaemon(options: DaemonOptions) {
       case 'listening':
         presence.setListening(request.listening);
         return undefined;
+      case 'projects':
+        return { projects: await presence.projects() };
       case 'tools.connect': {
         const note = connectTool(options.tools, request.tool);
         push({ type: 'tools', tools: toolStatus(options.tools) });

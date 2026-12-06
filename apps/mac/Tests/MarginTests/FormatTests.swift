@@ -76,14 +76,40 @@ import Testing
     #expect(Format.hours(845) == "14h")
   }
 
-  @Test func statsLine() {
-    let presence = Presence(
-      status: "online", stats: Stats(today: 1_200_000, week: 8_400_000, minutes: 840, days: 9), at: 0)
-    #expect(Format.stats(presence) == "1.2M · 8.4M wk · 14h · 9/14d")
-    // Only what they share.
-    let some = Presence(status: "online", stats: Stats(minutes: 30), at: 0)
-    #expect(Format.stats(some) == "30m")
-    #expect(Format.stats(Presence(status: "online", at: 0)) == "")
+  // This week against the week before, from 14 days of tokens.
+  @Test func weekChange() {
+    let week = [Double](repeating: 1, count: 7)
+    #expect(Format.weekChange(week + week.map { $0 * 2.5 }) == "2.5× last week")
+    #expect(Format.weekChange(week + week.map { $0 * 2 }) == "2× last week")
+    #expect(Format.weekChange(week + week.map { $0 * 1.3 }) == "+30% vs last week")
+    #expect(Format.weekChange(week + week.map { $0 * 0.8 }) == "−20% vs last week")
+    #expect(Format.weekChange(week + week.map { $0 * 1.02 }) == "same as last week")
+    // Nothing to compare with.
+    #expect(Format.weekChange([Double](repeating: 0, count: 7) + week) == nil)
+    #expect(Format.weekChange(week) == nil)
+  }
+
+  // Today against the median of their earlier working days; quiet so far says nothing.
+  @Test func usualDay() {
+    let past: [Double] = [0, 100, 0, 200, 300, 0, 100, 200, 300, 0, 200, 100, 200]
+    #expect(Format.usual(past + [400]) == "2× usual")
+    #expect(Format.usual(past + [500]) == "2.5× usual")
+    #expect(Format.usual(past + [300]) == "1.5× usual")
+    #expect(Format.usual(past + [180]) == "a usual day")
+    #expect(Format.usual(past + [100]) == nil)
+    // Days off don't count, and three working days are needed.
+    #expect(Format.usual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100, 200]) == "2× usual")
+    #expect(Format.usual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 400]) == nil)
+    #expect(Format.usual([]) == nil)
+  }
+
+  @Test func weekdaysEndToday() {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.locale = Locale(identifier: "en_US")
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    // Sunday 6 December 2026.
+    let sunday = Date(timeIntervalSince1970: 1_796_558_400)
+    #expect(Format.weekdays(count: 8, now: sunday, calendar: calendar) == ["S", "M", "T", "W", "T", "F", "S", "S"])
   }
 
   @Test func whatTheyAreDoing() {
@@ -99,6 +125,7 @@ import Testing
     var editing = Activity(tool: "claude-code", state: "working", work: "edit", agents: 3)
     #expect(Format.what(Presence(status: "online", activity: editing, at: 0)) == "editing · Claude Code")
     #expect(Format.detail(Presence(status: "online", activity: editing, at: 0)) == "3 agents")
+    #expect(Format.toolLine(Presence(status: "online", activity: editing, at: 0)) == "Claude Code · 3 agents")
     // Idle wins, and a kind of work from a newer margind still reads as working.
     #expect(Format.what(Presence(status: "idle", activity: editing, at: 0)) == "idle · Claude Code")
     editing.work = "juggling"
@@ -107,13 +134,50 @@ import Testing
     #expect(Format.what(Presence(status: "online", activity: approval, at: 0)) == "needs approval · Codex")
     let waiting = Activity(tool: "codex", state: "waiting")
     #expect(Format.what(Presence(status: "online", activity: waiting, at: 0)) == "waiting for you · Codex")
+    // A friend's agent waits on them, not on you.
+    #expect(Format.what(Presence(status: "online", activity: waiting, at: 0), who: "Kai") == "waiting on Kai · Codex")
+    #expect(Format.firstName("Kai Tanaka") == "Kai")
+  }
+
+  // Sessions sitting open don't count as anything happening.
+  @Test func openSessions() {
+    let open = Activity(tool: "claude-code", state: "open")
+    let one = Presence(status: "online", activity: open, at: 0)
+    #expect(Format.what(one) == "open · Claude Code")
+    let four = Presence(status: "online", activity: open, others: [open, open, open], at: 0)
+    #expect(Format.what(four) == "online · 4 sessions open")
+    #expect(Format.openCount(four) == 4)
+    // Idle still wins.
+    #expect(Format.what(Presence(status: "idle", activity: open, others: [open], at: 0)) == "idle · Claude Code · +1 open")
+  }
+
+  // The timer: the session while working, the wait while waiting or asking, none while open.
+  @Test func stateTime() {
+    let now = Date(timeIntervalSince1970: 10_000)
+    let start = 10_000_000 - 47 * 60_000.0
+    let wait = 10_000_000 - 3 * 60_000.0
+    // In the language's own short units ("47m", "47min").
+    let session = Format.duration(since: start, now: now)
+    let waited = Format.duration(since: wait, now: now)
+    #expect(session.hasPrefix("47") && waited.hasPrefix("3"))
+    #expect(Format.stateTime(Activity(since: start, state: "working", stateAt: wait), now: now) == session)
+    #expect(Format.stateTime(Activity(since: start, state: "waiting", stateAt: wait), now: now) == waited)
+    #expect(Format.stateTime(Activity(since: start, state: "approval", stateAt: wait), now: now) == waited)
+    #expect(Format.stateTime(Activity(since: start, state: "open", stateAt: wait), now: now) == nil)
+  }
+
+  @Test func namedPrivateProject() {
+    let named = Activity(tool: "codex", project: Project(visibility: "private", name: "School"))
+    #expect(Format.what(Presence(status: "online", activity: named, at: 0)) == "Codex · School")
+    // A name never becomes a link.
+    #expect(Format.whatText(Presence(status: "online", activity: named, at: 0)).runs.compactMap(\.link).isEmpty)
   }
 
   @Test func otherSessions() {
     let front = Activity(tool: "claude-code", state: "working", work: "edit")
     let presence = Presence(
       status: "online", activity: front, others: [Activity(tool: "codex"), Activity(tool: "claude-code")], at: 0)
-    #expect(Format.what(presence) == "editing · Claude Code · +2 more")
+    #expect(Format.what(presence) == "editing · Claude Code · +2 open")
     #expect(String(Format.whatText(presence, more: false).characters) == "editing · Claude Code")
   }
 

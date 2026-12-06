@@ -43,6 +43,10 @@ type Bot = {
   also?: { tool: 'claude-code' | 'codex'; repo: string; turn?: { event: string; work?: string }[] };
   // What it's playing, as if from Spotify or Music.
   listening?: Listening;
+  // Sessions started and never prompted, which friends see as open.
+  opens?: number;
+  // Names it gave its private projects, by repo.
+  names?: Record<string, string>;
 };
 
 const BOTS: Bot[] = [
@@ -72,6 +76,16 @@ const BOTS: Bot[] = [
     repo: 'leo-park/ledger',
     opening: ['hey, are you around later?', 'want to pair on the sync bug?'],
     turn: [{ event: 'tool', work: 'run' }, { event: 'approval' }],
+    names: { 'leo-park/ledger': 'School' },
+  },
+  {
+    handle: 'ana-ruiz',
+    name: 'Ana Ruiz',
+    tokens: 112_000_000,
+    tool: 'claude-code',
+    model: 'claude-opus-5-5',
+    repo: 'ana-ruiz/thesis',
+    opens: 3,
   },
   {
     handle: 'kai-tanaka',
@@ -306,8 +320,16 @@ await Bun.sleep(1500);
 
 for (const { bot, c } of bots) {
   if (bot.listening) await c.request({ op: 'listening', listening: bot.listening });
+  if (bot.names) await c.request({ op: 'settings.set', settings: { projectNames: bot.names } });
   if (bot.tool && bot.repo) {
+    const opens = Array.from({ length: bot.opens ?? 0 }, (_, i) => ({
+      tool: bot.tool as 'claude-code',
+      repo: `${bot.handle}/side-${i + 1}`,
+      turn: undefined,
+      id: 3 + i,
+    }));
     const sessions = [
+      ...opens,
       ...(bot.also ? [{ ...bot.also, id: 2 }] : []),
       { tool: bot.tool, repo: bot.repo, model: bot.model, turn: bot.turn, id: 1 },
     ].map((s) => {
@@ -323,11 +345,12 @@ for (const { bot, c } of bots) {
         cwd: project,
         ...('model' in s && s.model ? { model: s.model } : {}),
       };
-      return { event, turn: s.turn };
+      return { event, turn: s.turn, open: s.id >= 3 };
     });
     // The first listed is prompted first, so the bot's main session stays in front.
     const prompt = () => {
-      for (const { event, turn } of sessions) {
+      for (const { event, turn, open } of sessions) {
+        if (open) continue;
         c.notify({ op: 'event', event: { ...event, event: 'prompt' } });
         for (const step of turn ?? []) c.notify({ op: 'event', event: { ...event, ...step } });
       }

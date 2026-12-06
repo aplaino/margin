@@ -111,14 +111,14 @@ import Testing
   }
 
   @Test func subtitleIsOnlyWhatTheyShare() {
-    #expect(Alerts.doing(maya.presence) == "Claude Code · maya/tidepool-ui")
-    #expect(Alerts.doing(Presence(status: "online", at: 0)) == "")
-    #expect(Alerts.doing(Presence(status: "idle", at: 0)) == "")
+    #expect(Alerts.doing(maya.presence, who: "Maya") == "Claude Code · maya/tidepool-ui")
+    #expect(Alerts.doing(Presence(status: "online", at: 0), who: "Maya") == "")
+    #expect(Alerts.doing(Presence(status: "idle", at: 0), who: "Maya") == "")
     // Only a model shared: nothing worth a subtitle.
-    #expect(Alerts.doing(Presence(status: "online", activity: Activity(model: "opus"), at: 0)) == "")
-    #expect(Alerts.doing(Presence(status: "offline", activity: Activity(tool: "codex"), at: 0)) == "")
+    #expect(Alerts.doing(Presence(status: "online", activity: Activity(model: "opus"), at: 0), who: "Maya") == "")
+    #expect(Alerts.doing(Presence(status: "offline", activity: Activity(tool: "codex"), at: 0), who: "Maya") == "")
     let hidden = Presence(status: "idle", activity: Activity(tool: "opencode", project: Project(visibility: "private")), at: 0)
-    #expect(Alerts.doing(hidden) == "idle · OpenCode · private project")
+    #expect(Alerts.doing(hidden, who: "Maya") == "idle · OpenCode · private project")
   }
 
   @Test func migration() throws {
