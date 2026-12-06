@@ -254,7 +254,7 @@ enum ThemeStyle: String, CaseIterable, Identifiable {
     // rim that catches the light, very round.
     case (.modernGlass, true):
       return Theme(
-        background: .black.opacity(0.12), surface: .white.opacity(0.14), hover: .white.opacity(0.12),
+        background: .black.opacity(0.42), surface: .white.opacity(0.12), hover: .white.opacity(0.12),
         text: .white, secondary: .white.opacity(0.84), tertiary: .white.opacity(0.72),
         divider: .white.opacity(0.18), border: .white.opacity(0.22), accent: accent,
         inTool: rgb(61, 220, 110), idle: rgb(255, 214, 10), offline: .white.opacity(0.65),
@@ -262,7 +262,7 @@ enum ThemeStyle: String, CaseIterable, Identifiable {
         radius: 26, rowRadius: 14, controlRadius: 16, bubbleRadius: 20, stripRadius: 10, liquid: true)
     case (.modernGlass, false):
       return Theme(
-        background: .white.opacity(0.10), surface: .white.opacity(0.3), hover: .white.opacity(0.26),
+        background: .white.opacity(0.5), surface: .white.opacity(0.4), hover: .white.opacity(0.3),
         text: .black.opacity(0.9), secondary: .black.opacity(0.7), tertiary: .black.opacity(0.6),
         divider: .black.opacity(0.08), border: .white.opacity(0.6), accent: accent,
         inTool: rgb(31, 138, 58), idle: rgb(154, 101, 0), offline: .black.opacity(0.55),
@@ -352,7 +352,8 @@ extension View {
     background {
       ZStack {
         if theme.liquid {
-          Color.clear.glassEffect(.clear, in: shape)
+          // Regular, not clear: clear glass leaves what's behind sharp enough to read through the text.
+          Color.clear.glassEffect(.regular, in: shape)
         } else if let glass = theme.glass {
           VisualEffect(material: glass)
         }
@@ -397,7 +398,10 @@ extension View {
   // Scrolling content fades out softly at the top and bottom instead of being cut off. Keep
   // `height` within the content's own padding, so nothing is faded when scrolled to an end.
   func edgeFade(_ height: CGFloat = 8) -> some View {
-    mask {
+    // macOS 26 adds its own blurred bar at a scroll view's edges, which shows as a band over
+    // the glass themes; this soft fade replaces it.
+    scrollEdgeEffectHidden(true, for: .all)
+    .mask {
       VStack(spacing: 0) {
         LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: height)
         Rectangle()
