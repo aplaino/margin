@@ -55,6 +55,12 @@ struct Theme {
   // Fine horizontal stripes behind the panel, and a bevelled edge.
   var pinstripes = false
   var bevel = false
+  // Apple's Liquid Glass for the panel (instead of `glass`), with a rim that catches the light.
+  var liquid = false
+  // A paper grain, a CRT's scanlines, and an Aqua gel shine across the top.
+  var grain = false
+  var scanlines = false
+  var gloss = false
 
   func font(_ size: CGFloat, bold: Bool = false, heading: Bool = false) -> Font {
     let size = size * textScale
@@ -64,6 +70,17 @@ struct Theme {
   // A corner nested inside the panel follows its curve: the panel's radius minus how far in
   // it sits, never sharper than a small minimum.
   func nested(_ inset: CGFloat) -> CGFloat { max(radius - inset, 4) }
+
+  // Where an agent's turn is, in colour: working in the in-a-tool colour, asking for approval
+  // in the idle one, waiting in the accent; open (or nothing) in plain text.
+  func turnColor(_ state: String?) -> Color {
+    switch state {
+    case "working": inTool
+    case "approval": idle
+    case "waiting": accent
+    default: text
+    }
+  }
 
   var body: Font { font(13) }
   var bodyBold: Font { font(13, bold: true, heading: true) }
@@ -99,158 +116,168 @@ enum ThemeStyle: String, CaseIterable, Identifiable {
   func theme(dark: Bool, accent: Color) -> Theme {
     let rgb = { (r: Double, g: Double, b: Double) in Color(red: r / 255, green: g / 255, blue: b / 255) }
     switch (self, dark) {
+    // Plain macOS and solid: the greys System Settings uses, nothing showing through.
     case (.graphite, true):
       return Theme(
-        background: rgb(28, 28, 30).opacity(0.92), surface: .white.opacity(0.09), hover: .white.opacity(0.07),
+        background: rgb(30, 30, 32), surface: .white.opacity(0.08), hover: .white.opacity(0.07),
         text: rgb(245, 245, 247), secondary: rgb(161, 161, 166), tertiary: rgb(142, 142, 147),
         divider: .white.opacity(0.08), border: .white.opacity(0.12), accent: accent,
         inTool: rgb(48, 209, 88), idle: rgb(255, 214, 10), offline: rgb(142, 142, 147),
         unread: rgb(255, 214, 10), onUnread: rgb(28, 28, 30), danger: rgb(255, 105, 97))
     case (.graphite, false):
       return Theme(
-        background: rgb(246, 246, 248).opacity(0.95), surface: .black.opacity(0.06), hover: .black.opacity(0.05),
+        background: rgb(246, 246, 248), surface: .black.opacity(0.05), hover: .black.opacity(0.05),
         text: rgb(29, 29, 31), secondary: rgb(99, 99, 104), tertiary: rgb(110, 110, 115),
         divider: .black.opacity(0.08), border: .black.opacity(0.12), accent: accent,
         inTool: rgb(36, 138, 61), idle: rgb(178, 120, 0), offline: rgb(110, 110, 115),
         unread: rgb(178, 120, 0), onUnread: .white, danger: rgb(215, 0, 21))
 
+    // Frosted: heavy blur behind a milky tint and a fine white edge, readable over anything.
     case (.glass, true):
       return Theme(
-        background: .black.opacity(0.22), surface: .white.opacity(0.12), hover: .white.opacity(0.10),
-        text: .white, secondary: .white.opacity(0.75), tertiary: .white.opacity(0.62),
-        divider: .white.opacity(0.14), border: .white.opacity(0.22), accent: accent,
-        inTool: rgb(48, 209, 88), idle: rgb(255, 214, 10), offline: .white.opacity(0.6),
+        background: rgb(36, 36, 42).opacity(0.5), surface: .white.opacity(0.12), hover: .white.opacity(0.10),
+        text: .white, secondary: .white.opacity(0.78), tertiary: .white.opacity(0.66),
+        divider: .white.opacity(0.14), border: .white.opacity(0.26), accent: accent,
+        inTool: rgb(48, 209, 88), idle: rgb(255, 214, 10), offline: .white.opacity(0.62),
         unread: rgb(255, 214, 10), onUnread: rgb(28, 28, 30), danger: rgb(255, 120, 112),
-        glass: .hudWindow, radius: 14, rowRadius: 8, controlRadius: 9, stripRadius: 6)
+        glass: .hudWindow, radius: 16, rowRadius: 9, controlRadius: 10, stripRadius: 6)
     case (.glass, false):
       return Theme(
-        background: .white.opacity(0.32), surface: .black.opacity(0.07), hover: .black.opacity(0.06),
-        text: .black.opacity(0.88), secondary: .black.opacity(0.64), tertiary: .black.opacity(0.58),
-        divider: .black.opacity(0.10), border: .black.opacity(0.14), accent: accent,
-        inTool: rgb(36, 138, 61), idle: rgb(170, 112, 0), offline: .black.opacity(0.55),
-        unread: rgb(170, 112, 0), onUnread: .white, danger: rgb(200, 0, 20),
-        glass: .popover, radius: 14, rowRadius: 8, controlRadius: 9, stripRadius: 6)
+        background: rgb(250, 250, 252).opacity(0.55), surface: .white.opacity(0.55), hover: .white.opacity(0.45),
+        text: .black.opacity(0.9), secondary: .black.opacity(0.66), tertiary: .black.opacity(0.58),
+        divider: .black.opacity(0.08), border: .white.opacity(0.8), accent: accent,
+        inTool: rgb(36, 138, 61), idle: rgb(168, 111, 0), offline: .black.opacity(0.55),
+        unread: rgb(168, 111, 0), onUnread: .white, danger: rgb(200, 0, 20),
+        glass: .popover, radius: 16, rowRadius: 9, controlRadius: 10, stripRadius: 6)
 
+    // A printed page: warm cream with a grain, serif type throughout, ink-dark text. Dark is the
+    // same page by lamplight.
     case (.paper, true):
       return Theme(
-        background: rgb(35, 32, 28).opacity(0.97), surface: .white.opacity(0.07), hover: .white.opacity(0.06),
-        text: rgb(237, 230, 218), secondary: rgb(181, 172, 158), tertiary: rgb(160, 151, 137),
-        divider: .white.opacity(0.08), border: .white.opacity(0.12), accent: accent,
-        inTool: rgb(108, 192, 126), idle: rgb(224, 178, 82), offline: rgb(160, 151, 137),
-        unread: rgb(224, 178, 82), onUnread: rgb(35, 32, 28), danger: rgb(240, 128, 112),
-        headingDesign: .serif, radius: 10, rowRadius: 6)
+        background: rgb(42, 36, 29), surface: rgb(255, 240, 210).opacity(0.07), hover: rgb(255, 240, 210).opacity(0.06),
+        text: rgb(239, 230, 212), secondary: rgb(194, 180, 156), tertiary: rgb(169, 155, 132),
+        divider: rgb(255, 240, 210).opacity(0.12), border: rgb(255, 240, 210).opacity(0.2), accent: accent,
+        inTool: rgb(124, 197, 142), idle: rgb(224, 178, 82), offline: rgb(169, 155, 132),
+        unread: rgb(224, 178, 82), onUnread: rgb(42, 36, 29), danger: rgb(240, 128, 112),
+        design: .serif, headingDesign: .serif, radius: 6, rowRadius: 3, controlRadius: 4, bubbleRadius: 8,
+        stripRadius: 2, grain: true)
     case (.paper, false):
       return Theme(
-        background: rgb(247, 243, 234).opacity(0.98), surface: .black.opacity(0.05), hover: .black.opacity(0.04),
-        text: rgb(43, 39, 34), secondary: rgb(102, 94, 84), tertiary: rgb(117, 108, 96),
-        divider: .black.opacity(0.08), border: .black.opacity(0.13), accent: accent,
-        inTool: rgb(52, 125, 68), idle: rgb(150, 100, 20), offline: rgb(117, 108, 96),
-        unread: rgb(150, 100, 20), onUnread: .white, danger: rgb(179, 38, 30),
-        headingDesign: .serif, radius: 10, rowRadius: 6)
+        background: rgb(244, 238, 224), surface: rgb(90, 70, 40).opacity(0.06), hover: rgb(90, 70, 40).opacity(0.06),
+        text: rgb(42, 36, 29), secondary: rgb(94, 84, 72), tertiary: rgb(111, 100, 85),
+        divider: rgb(60, 45, 30).opacity(0.14), border: rgb(60, 45, 30).opacity(0.3), accent: accent,
+        inTool: rgb(47, 122, 67), idle: rgb(143, 94, 18), offline: rgb(111, 100, 85),
+        unread: rgb(143, 94, 18), onUnread: .white, danger: rgb(170, 40, 30),
+        design: .serif, headingDesign: .serif, radius: 6, rowRadius: 3, controlRadius: 4, bubbleRadius: 8,
+        stripRadius: 2, grain: true)
 
+    // A phosphor screen: green on black with scanlines, square everything. Light is Terminal's
+    // Man Page: black type on pale yellow.
     case (.terminal, true):
       return Theme(
-        background: rgb(12, 14, 16).opacity(0.97), surface: .white.opacity(0.06), hover: .white.opacity(0.06),
-        text: rgb(215, 221, 226), secondary: rgb(142, 154, 164), tertiary: rgb(120, 133, 143),
-        divider: .white.opacity(0.08), border: .white.opacity(0.14), accent: accent,
-        inTool: rgb(74, 222, 128), idle: rgb(251, 191, 36), offline: rgb(120, 133, 143),
-        unread: rgb(251, 191, 36), onUnread: .black, danger: rgb(248, 113, 113),
+        background: rgb(4, 8, 4).opacity(0.98), surface: rgb(90, 255, 120).opacity(0.07), hover: rgb(90, 255, 120).opacity(0.08),
+        text: rgb(185, 246, 178), secondary: rgb(121, 216, 115), tertiary: rgb(95, 184, 90),
+        divider: rgb(90, 255, 120).opacity(0.16), border: rgb(90, 255, 120).opacity(0.35), accent: accent,
+        inTool: rgb(93, 255, 122), idle: rgb(255, 204, 51), offline: rgb(95, 184, 90),
+        unread: rgb(255, 204, 51), onUnread: .black, danger: rgb(255, 110, 100),
         design: .monospaced, headingDesign: .monospaced,
-        radius: 3, rowRadius: 2, controlRadius: 2, bubbleRadius: 3, stripRadius: 1)
+        radius: 2, rowRadius: 0, controlRadius: 2, bubbleRadius: 2, stripRadius: 1, dotShape: .square, scanlines: true)
     case (.terminal, false):
       return Theme(
-        background: rgb(250, 250, 247).opacity(0.98), surface: .black.opacity(0.05), hover: .black.opacity(0.05),
-        text: rgb(31, 35, 40), secondary: rgb(87, 96, 106), tertiary: rgb(102, 112, 122),
-        divider: .black.opacity(0.08), border: .black.opacity(0.14), accent: accent,
-        inTool: rgb(26, 127, 55), idle: rgb(154, 103, 0), offline: rgb(102, 112, 122),
-        unread: rgb(154, 103, 0), onUnread: .white, danger: rgb(207, 34, 46),
+        background: rgb(253, 243, 190), surface: .black.opacity(0.05), hover: .black.opacity(0.06),
+        text: rgb(26, 26, 26), secondary: rgb(74, 70, 54), tertiary: rgb(90, 85, 68),
+        divider: .black.opacity(0.14), border: .black.opacity(0.35), accent: accent,
+        inTool: rgb(26, 127, 55), idle: rgb(138, 90, 0), offline: rgb(90, 85, 68),
+        unread: rgb(138, 90, 0), onUnread: .white, danger: rgb(190, 20, 30),
         design: .monospaced, headingDesign: .monospaced,
-        radius: 3, rowRadius: 2, controlRadius: 2, bubbleRadius: 3, stripRadius: 1)
+        radius: 2, rowRadius: 0, controlRadius: 2, bubbleRadius: 2, stripRadius: 1, dotShape: .square)
 
+    // Nothing but legibility: pure black and white, heavy outlines, bold type.
     case (.contrast, true):
       return Theme(
-        background: .black, surface: .white.opacity(0.14), hover: .white.opacity(0.14),
-        text: .white, secondary: rgb(230, 230, 230), tertiary: rgb(205, 205, 205),
-        divider: .white.opacity(0.4), border: .white.opacity(0.7), accent: accent,
-        inTool: rgb(52, 224, 90), idle: rgb(255, 214, 10), offline: rgb(205, 205, 205),
+        background: .black, surface: .white.opacity(0.14), hover: .white.opacity(0.18),
+        text: .white, secondary: rgb(235, 235, 235), tertiary: rgb(215, 215, 215),
+        divider: .white.opacity(0.55), border: .white, accent: accent,
+        inTool: rgb(52, 224, 90), idle: rgb(255, 214, 10), offline: rgb(215, 215, 215),
         unread: rgb(255, 214, 10), onUnread: .black, danger: rgb(255, 120, 120),
-        weight: .medium, strong: .bold, borderWidth: 1.5)
+        weight: .medium, strong: .heavy, radius: 8, borderWidth: 2, dotShape: .ring)
     case (.contrast, false):
       return Theme(
-        background: .white, surface: .black.opacity(0.08), hover: .black.opacity(0.08),
-        text: .black, secondary: rgb(40, 40, 40), tertiary: rgb(64, 64, 64),
-        divider: .black.opacity(0.4), border: .black.opacity(0.7), accent: accent,
-        inTool: rgb(0, 110, 36), idle: rgb(125, 80, 0), offline: rgb(64, 64, 64),
+        background: .white, surface: .black.opacity(0.08), hover: .black.opacity(0.12),
+        text: .black, secondary: rgb(30, 30, 30), tertiary: rgb(55, 55, 55),
+        divider: .black.opacity(0.55), border: .black, accent: accent,
+        inTool: rgb(0, 110, 36), idle: rgb(125, 80, 0), offline: rgb(55, 55, 55),
         unread: rgb(125, 80, 0), onUnread: .white, danger: rgb(176, 0, 32),
-        weight: .medium, strong: .bold, borderWidth: 1.5)
+        weight: .medium, strong: .heavy, radius: 8, borderWidth: 2, dotShape: .ring)
 
-    // Late-'90s Mac: platinum grey, black outlines, bevelled edges, almost square corners.
+    // Mac OS 8 platinum: grey, black outlines, raised bevels, square corners, bold type.
     case (.classic, false):
       return Theme(
-        background: rgb(221, 221, 221), surface: .white.opacity(0.75), hover: rgb(204, 204, 255).opacity(0.6),
-        text: .black, secondary: rgb(68, 68, 68), tertiary: rgb(96, 96, 96),
-        divider: .black.opacity(0.25), border: .black.opacity(0.65), accent: accent,
-        inTool: rgb(0, 153, 0), idle: rgb(204, 136, 0), offline: rgb(96, 96, 96),
+        background: rgb(221, 221, 221), surface: rgb(238, 238, 238), hover: rgb(204, 204, 255).opacity(0.6),
+        text: .black, secondary: rgb(51, 51, 51), tertiary: rgb(68, 68, 68),
+        divider: .black.opacity(0.35), border: .black, accent: accent,
+        inTool: rgb(0, 153, 0), idle: rgb(168, 110, 0), offline: rgb(68, 68, 68),
         unread: rgb(204, 0, 0), onUnread: .white, danger: rgb(204, 0, 0),
-        strong: .bold, radius: 3, rowRadius: 0, controlRadius: 3, bubbleRadius: 4, stripRadius: 1,
-        bevel: true)
+        strong: .heavy, radius: 2, rowRadius: 0, controlRadius: 2, bubbleRadius: 3, stripRadius: 0,
+        dotShape: .square, bevel: true)
     case (.classic, true):
       return Theme(
-        background: rgb(74, 74, 74), surface: .black.opacity(0.25), hover: .white.opacity(0.10),
-        text: rgb(240, 240, 240), secondary: rgb(200, 200, 200), tertiary: rgb(170, 170, 170),
-        divider: .black.opacity(0.4), border: .black.opacity(0.85), accent: accent,
-        inTool: rgb(80, 220, 80), idle: rgb(240, 180, 40), offline: rgb(170, 170, 170),
+        background: rgb(74, 74, 74), surface: rgb(61, 61, 61), hover: .white.opacity(0.12),
+        text: rgb(240, 240, 240), secondary: rgb(208, 208, 208), tertiary: rgb(189, 189, 189),
+        divider: .black.opacity(0.5), border: .black, accent: accent,
+        inTool: rgb(80, 220, 80), idle: rgb(240, 180, 40), offline: rgb(189, 189, 189),
         unread: rgb(240, 60, 60), onUnread: .white, danger: rgb(255, 110, 110),
-        strong: .bold, radius: 3, rowRadius: 0, controlRadius: 3, bubbleRadius: 4, stripRadius: 1,
-        bevel: true)
+        strong: .heavy, radius: 2, rowRadius: 0, controlRadius: 2, bubbleRadius: 3, stripRadius: 0,
+        dotShape: .square, bevel: true)
 
-    // Early Mac OS X: pinstripes, soft shadows, glossy rounded shapes.
+    // Aqua, 2001: pinstripes, a gel shine, candy colours, soft and round. Dark is Aqua graphite.
     case (.gel, false):
       return Theme(
-        background: rgb(236, 236, 236), surface: .white.opacity(0.8), hover: rgb(56, 117, 215).opacity(0.12),
-        text: .black, secondary: rgb(80, 80, 80), tertiary: rgb(110, 110, 110),
-        divider: .black.opacity(0.12), border: .black.opacity(0.28), accent: accent,
-        inTool: rgb(40, 170, 60), idle: rgb(220, 150, 0), offline: rgb(110, 110, 110),
+        background: rgb(236, 236, 236), surface: rgb(251, 251, 251), hover: rgb(56, 117, 215).opacity(0.14),
+        text: .black, secondary: rgb(79, 79, 79), tertiary: rgb(94, 94, 94),
+        divider: .black.opacity(0.12), border: .black.opacity(0.3), accent: accent,
+        inTool: rgb(40, 170, 60), idle: rgb(200, 138, 0), offline: rgb(94, 94, 94),
         unread: rgb(220, 40, 40), onUnread: .white, danger: rgb(200, 30, 30),
         radius: 14, rowRadius: 9, controlRadius: 11, bubbleRadius: 16, stripRadius: 6,
-        pinstripes: true)
+        pinstripes: true, gloss: true)
     case (.gel, true):
       return Theme(
-        background: rgb(46, 47, 52), surface: .white.opacity(0.09), hover: rgb(90, 150, 240).opacity(0.18),
-        text: rgb(240, 240, 242), secondary: rgb(180, 180, 186), tertiary: rgb(150, 150, 156),
-        divider: .white.opacity(0.10), border: .white.opacity(0.18), accent: accent,
-        inTool: rgb(70, 210, 90), idle: rgb(245, 190, 40), offline: rgb(150, 150, 156),
+        background: rgb(46, 47, 52), surface: rgb(58, 59, 65), hover: rgb(138, 155, 176).opacity(0.2),
+        text: rgb(240, 240, 242), secondary: rgb(185, 185, 191), tertiary: rgb(163, 163, 169),
+        divider: .white.opacity(0.10), border: .white.opacity(0.2), accent: accent,
+        inTool: rgb(70, 210, 90), idle: rgb(245, 190, 40), offline: rgb(163, 163, 169),
         unread: rgb(255, 80, 70), onUnread: .white, danger: rgb(255, 110, 100),
         radius: 14, rowRadius: 9, controlRadius: 11, bubbleRadius: 16, stripRadius: 6,
-        pinstripes: true)
+        pinstripes: true, gloss: true)
 
-    // Today's macOS: clear glass that takes on what's behind it, large round corners.
+    // Today's glass (macOS 26's Liquid Glass material): almost clear, barely blurred, a bright
+    // rim that catches the light, very round.
     case (.modernGlass, true):
       return Theme(
-        background: .white.opacity(0.06), surface: .white.opacity(0.14), hover: .white.opacity(0.12),
-        text: .white, secondary: .white.opacity(0.78), tertiary: .white.opacity(0.64),
-        divider: .white.opacity(0.16), border: .white.opacity(0.28), accent: accent,
-        inTool: rgb(50, 215, 90), idle: rgb(255, 214, 10), offline: .white.opacity(0.6),
+        background: .black.opacity(0.12), surface: .white.opacity(0.14), hover: .white.opacity(0.12),
+        text: .white, secondary: .white.opacity(0.84), tertiary: .white.opacity(0.72),
+        divider: .white.opacity(0.18), border: .white.opacity(0.22), accent: accent,
+        inTool: rgb(61, 220, 110), idle: rgb(255, 214, 10), offline: .white.opacity(0.65),
         unread: rgb(255, 214, 10), onUnread: rgb(28, 28, 30), danger: rgb(255, 120, 112),
-        glass: .hudWindow, radius: 22, rowRadius: 12, controlRadius: 14, bubbleRadius: 18, stripRadius: 8)
+        radius: 26, rowRadius: 14, controlRadius: 16, bubbleRadius: 20, stripRadius: 10, liquid: true)
     case (.modernGlass, false):
       return Theme(
-        background: .white.opacity(0.22), surface: .white.opacity(0.45), hover: .white.opacity(0.35),
-        text: .black.opacity(0.88), secondary: .black.opacity(0.64), tertiary: .black.opacity(0.56),
-        divider: .black.opacity(0.08), border: .white.opacity(0.7), accent: accent,
-        inTool: rgb(36, 150, 66), idle: rgb(178, 120, 0), offline: .black.opacity(0.5),
-        unread: rgb(178, 120, 0), onUnread: .white, danger: rgb(215, 0, 21),
-        glass: .popover, radius: 22, rowRadius: 12, controlRadius: 14, bubbleRadius: 18, stripRadius: 8)
+        background: .white.opacity(0.10), surface: .white.opacity(0.3), hover: .white.opacity(0.26),
+        text: .black.opacity(0.9), secondary: .black.opacity(0.7), tertiary: .black.opacity(0.6),
+        divider: .black.opacity(0.08), border: .white.opacity(0.6), accent: accent,
+        inTool: rgb(31, 138, 58), idle: rgb(154, 101, 0), offline: .black.opacity(0.55),
+        unread: rgb(154, 101, 0), onUnread: .white, danger: rgb(200, 0, 20),
+        radius: 26, rowRadius: 14, controlRadius: 16, bubbleRadius: 20, stripRadius: 10, liquid: true)
 
-    // The 2018-era dark mode: deep charcoal with a little vibrancy, always dark.
+    // A night sky, always dark: navy rather than grey, cool blue-grey text, a moonlit mint.
     case (.midnight, _):
       return Theme(
-        background: rgb(30, 30, 32).opacity(0.88), surface: .white.opacity(0.07), hover: .white.opacity(0.06),
-        text: rgb(236, 236, 238), secondary: rgb(152, 152, 157), tertiary: rgb(128, 128, 133),
-        divider: .white.opacity(0.07), border: .black.opacity(0.6), accent: accent,
-        inTool: rgb(50, 200, 85), idle: rgb(240, 200, 20), offline: rgb(128, 128, 133),
-        unread: rgb(255, 69, 58), onUnread: .white, danger: rgb(255, 105, 97),
-        glass: .sidebar, radius: 10, rowRadius: 6, controlRadius: 6, bubbleRadius: 12, stripRadius: 4)
+        background: rgb(10, 16, 32), surface: rgb(120, 150, 255).opacity(0.09), hover: rgb(120, 150, 255).opacity(0.1),
+        text: rgb(230, 236, 255), secondary: rgb(154, 167, 199), tertiary: rgb(131, 145, 179),
+        divider: rgb(120, 150, 255).opacity(0.12), border: rgb(120, 150, 255).opacity(0.22), accent: accent,
+        inTool: rgb(94, 230, 181), idle: rgb(245, 215, 110), offline: rgb(131, 145, 179),
+        unread: rgb(245, 215, 110), onUnread: rgb(10, 16, 32), danger: rgb(255, 120, 130),
+        radius: 12, rowRadius: 7, controlRadius: 8, bubbleRadius: 13, stripRadius: 5)
 
     // Resolved with your changes by Prefs.theme(dark:); on its own it's Graphite.
     case (.custom, _):
@@ -318,25 +345,50 @@ struct VisualEffect: NSViewRepresentable {
 }
 
 extension View {
-  // The theme's panel surface in a shape: glass with a tint, or a solid fill, plus the border.
+  // The theme's panel surface in a shape: Liquid Glass, frosted glass with a tint, or a solid
+  // fill, with its texture (pinstripes, grain, scanlines), then the border and any bevel, rim
+  // or shine.
   func themeSurface<S: InsettableShape>(_ shape: S, _ theme: Theme) -> some View {
     background {
       ZStack {
-        if let glass = theme.glass { VisualEffect(material: glass) }
+        if theme.liquid {
+          Color.clear.glassEffect(.clear, in: shape)
+        } else if let glass = theme.glass {
+          VisualEffect(material: glass)
+        }
         theme.background
-        if theme.pinstripes { Pinstripes(color: theme.text.opacity(0.05)) }
+        if theme.pinstripes { Pinstripes(color: theme.text.opacity(0.06)) }
+        if theme.scanlines { Pinstripes(color: theme.inTool.opacity(0.05), gap: 2) }
+        if theme.grain { Grain(color: theme.text.opacity(0.07)) }
       }
       .clipShape(shape)
     }
     .overlay(shape.strokeBorder(theme.border, lineWidth: theme.borderWidth))
+    // Decoration only: clicks go through to the drawer underneath.
     .overlay {
-      if theme.bevel {
-        shape.inset(by: theme.borderWidth)
-          .strokeBorder(
+      ZStack {
+        if theme.bevel {
+          shape.inset(by: theme.borderWidth)
+            .strokeBorder(
+              LinearGradient(
+                colors: [.white.opacity(0.75), .black.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing),
+              lineWidth: 1)
+        }
+        if theme.liquid {
+          // Light catching the top edge and, more faintly, the bottom.
+          shape.strokeBorder(
             LinearGradient(
-              colors: [.white.opacity(0.75), .black.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing),
-            lineWidth: 1)
+              colors: [.white.opacity(0.9), .white.opacity(0.08), .white.opacity(0.08), .white.opacity(0.4)],
+              startPoint: .top, endPoint: .bottom),
+            lineWidth: 1.2)
+        }
+        if theme.gloss {
+          // Aqua's gel: a soft white shine over the top of the panel.
+          LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0)], startPoint: .top, endPoint: .init(x: 0.5, y: 0.12))
+            .clipShape(shape)
+        }
       }
+      .allowsHitTesting(false)
     }
   }
 }
@@ -355,16 +407,38 @@ extension View {
   }
 }
 
-// Horizontal pinstripes, one point on and one off.
+// Horizontal pinstripes, one point on and `gap` off; with a wider gap, a screen's scanlines.
 struct Pinstripes: View {
   var color: Color
+  var gap: CGFloat = 1
   var body: some View {
     Canvas { context, size in
       var y: CGFloat = 0
       while y < size.height {
         context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(color))
-        y += 2
+        y += 1 + gap
       }
+    }
+    .allowsHitTesting(false)
+  }
+}
+
+// A paper grain: fine specks scattered the same way every time.
+struct Grain: View {
+  var color: Color
+  var body: some View {
+    Canvas { context, size in
+      var seed: UInt64 = 0x9E37_79B9_7F4A_7C15
+      func next() -> CGFloat {
+        seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return CGFloat(seed >> 33) / CGFloat(1 << 31)
+      }
+      let count = Int(size.width * size.height / 30)
+      var specks = Path()
+      for _ in 0..<count {
+        specks.addRect(CGRect(x: next() * size.width, y: next() * size.height, width: 0.8, height: 0.8))
+      }
+      context.fill(specks, with: .color(color))
     }
     .allowsHitTesting(false)
   }

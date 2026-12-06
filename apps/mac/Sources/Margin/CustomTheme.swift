@@ -32,8 +32,11 @@ struct CustomTheme: Codable, Equatable {
 
   func apply(_ start: Theme) -> Theme {
     var t = start
-    if let glass { t.glass = glass ? (start.glass ?? .hudWindow) : nil }
-    if let c = Color(hex: background) { t.background = c.opacity(t.glass == nil ? 0.97 : 0.55) }
+    if let glass {
+      t.glass = glass ? (start.glass ?? .hudWindow) : nil
+      if !glass { t.liquid = false }
+    }
+    if let c = Color(hex: background) { t.background = c.opacity(t.glass == nil && !t.liquid ? 0.97 : 0.55) }
     if let c = Color(hex: surface) { t.surface = c }
     if let c = Color(hex: text) {
       t.text = c
