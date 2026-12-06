@@ -47,9 +47,10 @@ struct FriendsView: View {
         model.tab = .settings
         model.settingsPage = .privacy
       } label: {
-        HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
           Image(systemName: "music.note").imageScale(.small)
-          Text("Friends see: \(song.artist.map { "\(song.title) — \($0)" } ?? song.title)").lineLimit(1)
+          Text("Friends see: \(song.artist.map { "\(song.title) — \($0)" } ?? song.title)")
+            .fixedSize(horizontal: false, vertical: true)
           Spacer(minLength: 0)
         }
         .font(theme.caption).foregroundStyle(theme.secondary)
@@ -123,7 +124,7 @@ struct FriendRow: View {
           if let song = presence.listening, presence.status != "offline" {
             Text(Format.listening(song)).font(theme.caption).foregroundStyle(theme.secondary)
               .tint(theme.secondary)
-              .lineLimit(1)
+              .fixedSize(horizontal: false, vertical: true)
           }
           if let stats = presence.stats, let daily = stats.daily, !daily.isEmpty {
             HStack(alignment: .bottom, spacing: 7) {
@@ -132,7 +133,8 @@ struct FriendRow: View {
                 Text(String(localized: "\(Format.tokens(today)) today")).font(theme.mono).foregroundStyle(theme.secondary)
               }
               if let usual = Format.usual(daily) {
-                Text(usual).font(theme.caption).foregroundStyle(theme.tertiary).lineLimit(1)
+                Text(usual).font(theme.caption).foregroundStyle(theme.tertiary)
+                  .fixedSize(horizontal: false, vertical: true)
               }
             }
             .padding(.top, 2)
@@ -152,20 +154,20 @@ struct FriendRow: View {
     .modifier(SongLinkAction(presence: presence))
   }
 
-  // "editing · maya/tidepool                47m"
+  // "editing · maya/tidepool                47m", wrapping rather than cutting off.
   private func headline(_ activity: Activity, _ text: String) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 0) {
-      Text(text).font(theme.font(11.5, bold: true))
-        .foregroundStyle(activity.state == "approval" ? theme.idle : theme.text)
-      if let project = Format.project(activity) {
-        Text(verbatim: " · ").font(theme.small).foregroundStyle(theme.tertiary)
-        ProjectText(project: project, named: activity.project?.name != nil)
-          .font(theme.small).foregroundStyle(theme.secondary).tint(theme.secondary)
-          .lineLimit(1)
-      }
+    var line = Text(text).font(theme.font(11.5, bold: true)).foregroundStyle(theme.turnColor(activity.state))
+    if let project = Format.project(activity) {
+      line = line + Text(verbatim: " · ").foregroundStyle(theme.tertiary)
+        + ProjectText.text(project, named: activity.project?.name != nil).foregroundStyle(theme.secondary)
+    }
+    return HStack(alignment: .firstTextBaseline, spacing: 0) {
+      line.font(theme.small).tint(theme.secondary)
+        .fixedSize(horizontal: false, vertical: true)
       Spacer(minLength: 6)
       if let time = Format.stateTime(activity, now: now) {
         Text(time).font(theme.font(10.5)).monospacedDigit().foregroundStyle(theme.tertiary)
+          .fixedSize()
       }
     }
   }
@@ -179,16 +181,9 @@ struct FriendRow: View {
 }
 
 // A private project's name has a small lock before it, so it never reads as a public repo.
-struct ProjectText: View {
-  var project: AttributedString
-  var named: Bool
-
-  var body: some View {
-    if named {
-      Text("\(Image(systemName: "lock.fill").imageScale(.small)) \(project)")
-    } else {
-      Text(project)
-    }
+enum ProjectText {
+  static func text(_ project: AttributedString, named: Bool) -> Text {
+    named ? Text(Image(systemName: "lock.fill")).font(.system(size: 8)) + Text(verbatim: " ") + Text(project) : Text(project)
   }
 }
 

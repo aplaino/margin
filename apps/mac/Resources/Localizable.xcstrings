@@ -13,17 +13,6 @@
     "%@" : {
       "shouldTranslate" : false
     },
-    "%@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "%@ Click a friend to chat. With the keyboard: ↑ and ↓ pick a friend or a setting, Return opens or presses it, ← and → change a choice, Tab or ⌘1–4 switch tabs, and Esc steps back. In a chat, ↑ picks a message and ⌘C copies it. It never takes focus from your work unless you open it with ⌥M or start typing." : {
       "localizations" : {
         "el" : {
@@ -909,16 +898,16 @@
     },
     "%@× usual" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@× το συνηθισμένο"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@× lo habitual"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平时的 %@ 倍"
           }
         },
         "ja" : {
@@ -927,10 +916,10 @@
             "value" : "いつもの %@ 倍"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@× το συνηθισμένο"
+            "value" : "平时的 %@ 倍"
           }
         }
       }
@@ -6335,6 +6324,91 @@
         }
       }
     },
+    "Liquid Glass" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Υγρό γυαλί"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidrio líquido"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リキッドグラス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "液态玻璃"
+          }
+        }
+      }
+    },
+    "Listening on Music" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ακούει στη Μουσική"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando en Música"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックで再生中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在“音乐”中收听"
+          }
+        }
+      }
+    },
+    "Listening on Spotify" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ακούει στο Spotify"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando en Spotify"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify で再生中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在 Spotify 上收听"
+          }
+        }
+      }
+    },
     "Logarithm" : {
       "localizations" : {
         "el" : {
@@ -8214,6 +8288,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登录时打开"
+          }
+        }
+      }
+    },
+    "Open in Spotify" : {
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα στο Spotify"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en Spotify"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify で開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Spotify 中打开"
           }
         }
       }
@@ -13322,16 +13424,16 @@
     },
     "a usual day" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "μια συνηθισμένη μέρα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "un día normal"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平常的一天"
           }
         },
         "ja" : {
@@ -13340,10 +13442,10 @@
             "value" : "いつも通り"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "μια συνηθισμένη μέρα"
+            "value" : "平常的一天"
           }
         }
       }

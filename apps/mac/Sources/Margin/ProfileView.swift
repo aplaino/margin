@@ -38,11 +38,13 @@ struct ProfileView: View {
             note("You’re invisible: friends see you as offline, with no stats.")
           } else {
             now
+            listening
             if let asOf { note(asOf) }
             tiles
             chart
             groups
             if isMe { note("This is what friends see. Hidden stats are switched off in Settings → Privacy.") }
+            if !isMe, friend != nil { actions }
           }
         }
         .padding(.horizontal, 14).padding(.bottom, 14)
@@ -79,29 +81,84 @@ struct ProfileView: View {
 
   // MARK: Now
 
-  // Every session they have open, the one friends see first on top, then their song.
+  // Every session they have open, the one friends see first on top in its state's colour.
   @ViewBuilder private var now: some View {
-    if let presence, presence.status != "offline", presence.activity != nil || presence.listening != nil {
-      SettingsGroup("Now") {
-        if let activity = presence.activity {
-          session(activity, main: true, last: others.isEmpty && presence.listening == nil)
+    if let presence, presence.status != "offline", let activity = presence.activity {
+      VStack(alignment: .leading, spacing: 5) {
+        sectionLabel("Now", "bolt.fill", theme.inTool)
+        VStack(alignment: .leading, spacing: 0) {
+          session(activity, main: true, last: others.isEmpty)
+            .padding(.horizontal, 8)
+            .background(
+              RoundedRectangle(cornerRadius: theme.nested(16))
+                .fill(theme.turnColor(presence.status == "idle" ? nil : activity.state).opacity(0.12)))
           ForEach(Array(others.enumerated()), id: \.offset) { index, other in
-            session(other, main: false, last: index == others.count - 1 && presence.listening == nil)
+            session(other, main: false, last: index == others.count - 1).padding(.horizontal, 8)
           }
         }
-        if let song = presence.listening {
-          HStack(spacing: 10) {
-            icon("music.note", size: 30)
-            VStack(alignment: .leading, spacing: 1) {
-              Text(Format.listening(song)).font(theme.small).tint(theme.text).lineLimit(2)
-              Text(verbatim: song.app == "music" ? "Music" : "Spotify").font(theme.caption).foregroundStyle(theme.tertiary)
-            }
-          }
-          .padding(.vertical, 7)
-          .modifier(SongLinkAction(presence: presence))
-        }
+        .padding(3)
+        .background(RoundedRectangle(cornerRadius: theme.nested(14)).fill(theme.surface))
       }
     }
+  }
+
+  // Their song, on its own card, linked to Spotify when it's a Spotify track.
+  @ViewBuilder private var listening: some View {
+    if let presence, presence.status != "offline", let song = presence.listening {
+      VStack(alignment: .leading, spacing: 5) {
+        sectionLabel(song.app == "music" ? "Listening on Music" : "Listening on Spotify", "music.note", theme.danger)
+        HStack(spacing: 10) {
+          icon("music.note", size: 34, tint: theme.danger)
+          VStack(alignment: .leading, spacing: 1) {
+            Text(verbatim: song.title).font(theme.font(12.5, bold: true))
+              .fixedSize(horizontal: false, vertical: true)
+            if let artist = song.artist {
+              Text(verbatim: artist).font(theme.small).foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+          }
+          Spacer(minLength: 0)
+          if let url = Format.spotifyURL(song.spotify) {
+            Link(destination: url) { Image(systemName: "arrow.up.right") }
+              .font(theme.font(11, bold: true)).foregroundStyle(theme.secondary)
+              .help("Open in Spotify")
+          }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: theme.nested(14)).fill(theme.surface))
+        .accessibilityElement(children: .combine)
+        .modifier(SongLinkAction(presence: presence))
+      }
+    }
+  }
+
+  // Message, and a nudge (hold it for a very large one), as in a chat.
+  private var actions: some View {
+    HStack(spacing: 6) {
+      Button {
+        model.openChat(handle)
+      } label: {
+        Text("Message").font(theme.font(12, bold: true)).foregroundStyle(theme.onAccent)
+          .frame(maxWidth: .infinity).frame(height: 28)
+          .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      NudgeButton(title: name) { big in model.nudge(handle, big: big) }
+        .frame(width: 40, height: 28)
+        .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.surface))
+    }
+    .padding(.top, 2)
+  }
+
+  // A section's title with a small coloured symbol, so each part of the profile stands apart.
+  private func sectionLabel(_ title: LocalizedStringResource, _ symbol: String, _ color: Color) -> some View {
+    HStack(spacing: 5) {
+      Image(systemName: symbol).font(theme.font(9, bold: true)).foregroundStyle(color)
+        .accessibilityHidden(true)
+      SectionLabel(title)
+    }
+    .padding(.leading, 2)
   }
 
   // A session: where its turn is and for how long, its project, its tool and model.
@@ -114,14 +171,14 @@ struct ProfileView: View {
             let idle = main && presence?.status == "idle"
             Text(idle ? String(localized: "idle") : Format.turn(activity, who: who) ?? Format.tool(activity.tool))
               .font(theme.font(12, bold: true))
-              .foregroundStyle(activity.state == "approval" && !idle ? theme.idle : theme.text)
+              .foregroundStyle(idle ? theme.idle : theme.turnColor(activity.state))
             Spacer(minLength: 6)
             if let time = Format.stateTime(activity) {
               Text(time).font(theme.font(10.5)).monospacedDigit().foregroundStyle(theme.tertiary)
             }
           }
           if let project = Format.project(activity) {
-            ProjectText(project: project, named: activity.project?.name != nil)
+            ProjectText.text(project, named: activity.project?.name != nil)
               .font(theme.small).foregroundStyle(theme.secondary).tint(theme.secondary)
               .fixedSize(horizontal: false, vertical: true)
           }
@@ -135,10 +192,10 @@ struct ProfileView: View {
     }
   }
 
-  private func icon(_ symbol: String, size: CGFloat) -> some View {
-    Image(systemName: symbol).font(theme.font(size * 0.42)).foregroundStyle(theme.secondary)
+  private func icon(_ symbol: String, size: CGFloat, tint: Color? = nil) -> some View {
+    Image(systemName: symbol).font(theme.font(size * 0.42)).foregroundStyle(tint ?? theme.secondary)
       .frame(width: size, height: size)
-      .background(RoundedRectangle(cornerRadius: theme.nested(20)).fill(theme.surface))
+      .background(RoundedRectangle(cornerRadius: theme.nested(20)).fill((tint ?? theme.text).opacity(tint == nil ? 0.08 : 0.16)))
       .accessibilityHidden(true)
   }
 
@@ -158,10 +215,10 @@ struct ProfileView: View {
 
   private var tiles: some View {
     VStack(alignment: .leading, spacing: 6) {
-      SectionLabel("This week").padding(.leading, 2)
+      sectionLabel("This week", "chart.bar.fill", theme.accent)
       HStack(alignment: .top, spacing: 6) {
         tile(stats?.week.map(Format.tokens), "tokens", shared: share(\.tokens),
-             note: stats?.daily.flatMap(Format.weekChange))
+             note: stats?.daily.flatMap(Format.weekChange), up: weekUp)
         tile(stats?.promptsWeek.map(Format.tokens), "prompts", shared: share(\.prompts),
              note: stats?.promptsWeek.map { String(localized: "\(Format.tokens(($0 / 7).rounded())) a day") })
         tile(stats?.minutes.map(Format.hours), "in tools", shared: share(\.time),
@@ -171,7 +228,15 @@ struct ProfileView: View {
     }
   }
 
-  private func tile(_ value: String?, _ label: LocalizedStringResource, shared: Bool, note: String? = nil) -> some View {
+  // More tokens this week than the week before.
+  private var weekUp: Bool {
+    guard let daily = stats?.daily, daily.count == 14 else { return false }
+    return daily.suffix(7).reduce(0, +) > daily.prefix(7).reduce(0, +) * 1.05
+  }
+
+  private func tile(
+    _ value: String?, _ label: LocalizedStringResource, shared: Bool, note: String? = nil, up: Bool = false
+  ) -> some View {
     VStack(spacing: 2) {
       Text(verbatim: shared ? (value ?? "–") : String(localized: "Hidden"))
         .font(theme.font(shared && value != nil ? 17 : 12, bold: true)).monospacedDigit()
@@ -180,7 +245,7 @@ struct ProfileView: View {
         .frame(height: 22)
       Text(label).font(theme.caption).foregroundStyle(theme.secondary).lineLimit(1)
       if shared, let note {
-        Text(note).font(theme.font(10)).foregroundStyle(theme.tertiary)
+        Text(note).font(theme.font(10, bold: up)).foregroundStyle(up ? theme.inTool : theme.tertiary)
           .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
           .padding(.top, 1)
       }
@@ -195,13 +260,13 @@ struct ProfileView: View {
   @ViewBuilder private var chart: some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(alignment: .firstTextBaseline) {
-        SectionLabel("Last 14 days")
+        sectionLabel("Last 14 days", "calendar", theme.accent)
         Spacer()
         if let daily = stats?.daily, !daily.isEmpty {
           Text("average \(Format.tokens(Format.average(daily)))").font(theme.font(10.5)).foregroundStyle(theme.tertiary)
         }
       }
-      .padding(.horizontal, 2)
+      .padding(.trailing, 2)
       if let daily = stats?.daily, !daily.isEmpty {
         let peak = max(daily.max() ?? 0, 1)
         let days = Format.weekdays(count: daily.count)

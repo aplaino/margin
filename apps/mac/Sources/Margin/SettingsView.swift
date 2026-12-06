@@ -203,10 +203,10 @@ struct SettingsView: View {
         Text("Invisible")
       }
     } else if let presence, presence.status != "offline" {
-      HStack(spacing: 6) {
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
         PresenceDot(status: presence.status, size: theme.rowDot)
         Text([Format.what(presence), Format.detail(presence)].filter { !$0.isEmpty }.joined(separator: " · "))
-          .lineLimit(1).truncationMode(.tail)
+          .fixedSize(horizontal: false, vertical: true)
       }
     } else {
       HStack(spacing: 6) {
@@ -687,7 +687,8 @@ struct SettingsView: View {
         Text("Friends see right now").font(theme.font(10.5)).foregroundStyle(theme.tertiary)
         if let song = model.sharedSong {
           Label {
-            Text(verbatim: song.artist.map { "\(song.title) — \($0)" } ?? song.title).lineLimit(2)
+            Text(verbatim: song.artist.map { "\(song.title) — \($0)" } ?? song.title)
+              .fixedSize(horizontal: false, vertical: true)
           } icon: {
             Image(systemName: "music.note")
           }
