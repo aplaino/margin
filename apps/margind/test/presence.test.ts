@@ -4,10 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   DEFAULT_SETTINGS,
+  ProjectName,
   type PublicPresence,
   type ReporterEvent,
   type Settings,
 } from '@margin/protocol';
+import * as v from 'valibot';
 import {
   assertPublic,
   buildView,
@@ -370,6 +372,19 @@ describe('what friends see', () => {
     ).toMatchObject({ state: 'working', stateAt: 1_700_000_160_000 });
     const off = settings({ share: { ...DEFAULT_SETTINGS.share, state: false } });
     expect(shareable(working, publicRepo, 'maya/open', off)?.stateAt).toBeUndefined();
+    // Without the time switch, the state goes but not when it began.
+    const noTime = settings({ share: { ...DEFAULT_SETTINGS.share, time: false } });
+    expect(shareable(working, publicRepo, 'maya/open', noTime)).toMatchObject({ state: 'working' });
+    expect(shareable(working, publicRepo, 'maya/open', noTime)?.stateAt).toBeUndefined();
+    expect(
+      shareable(session({ state: 'waiting' }), publicRepo, 'maya/open', settings())?.stateAt,
+    ).toBeUndefined();
+  });
+
+  test('a project name can’t pass for a repo or fake another part of the line', () => {
+    expect(v.is(ProjectName, 'School')).toBe(true);
+    expect(v.is(ProjectName, 'maya/tidepool')).toBe(false);
+    expect(v.is(ProjectName, 'School · Claude Code')).toBe(false);
   });
 
   test('repo overrides hide a repo entirely or keep it private, ignoring case', () => {

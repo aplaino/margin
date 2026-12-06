@@ -96,7 +96,9 @@ export function shareable(
   const state = turnState(session, now);
   if (settings.share.state && state) {
     activity.state = state;
-    activity.stateAt = minute(session.stateAt ?? session.startedAt);
+    // How long it has waited is time, so it follows that switch too.
+    if (settings.share.time && session.stateAt !== undefined)
+      activity.stateAt = minute(session.stateAt);
   }
   const turns = !local && session.tool !== 'shell';
   if (turns && settings.share.work && state === 'working' && session.work) {
