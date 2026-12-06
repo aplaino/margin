@@ -127,15 +127,10 @@ struct FriendRow: View {
               .fixedSize(horizontal: false, vertical: true)
           }
           if let stats = presence.stats, let daily = stats.daily, !daily.isEmpty {
-            HStack(alignment: .bottom, spacing: 7) {
+            HStack(alignment: .lastTextBaseline, spacing: 7) {
               Sparkline(daily: daily)
-              if let today = stats.today {
-                Text(String(localized: "\(Format.tokens(today)) today")).font(theme.mono).foregroundStyle(theme.secondary)
-              }
-              if let usual = Format.usual(daily) {
-                Text(usual).font(theme.caption).foregroundStyle(theme.tertiary)
-                  .fixedSize(horizontal: false, vertical: true)
-              }
+              metrics(stats, daily).font(theme.caption).foregroundStyle(theme.tertiary)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 2)
           }
@@ -170,6 +165,18 @@ struct FriendRow: View {
           .fixedSize()
       }
     }
+  }
+
+  // "1.2M today · a usual day", one text so it wraps between words, never inside "today".
+  private func metrics(_ stats: Stats, _ daily: [Double]) -> Text {
+    var text = Text(verbatim: "")
+    if let today = stats.today {
+      text = Text(String(localized: "\(Format.tokens(today)) today")).font(theme.mono).foregroundStyle(theme.secondary)
+    }
+    if let usual = Format.usual(daily) {
+      text = text + Text(verbatim: stats.today == nil ? "" : " · ") + Text(usual)
+    }
+    return text
   }
 
   private var label: String {
