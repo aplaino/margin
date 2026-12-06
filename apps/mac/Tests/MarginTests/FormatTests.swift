@@ -166,6 +166,16 @@ import Testing
     #expect(Format.stateTime(Activity(since: start, state: "open", stateAt: wait), now: now) == nil)
   }
 
+  // Only what margind accepts: no slash or dot look-alikes, any script's letters.
+  @Test func cleansProjectNames() {
+    #expect(Format.projectName("  School  ") == "School")
+    #expect(Format.projectName("maya/tidepool") == "maya tidepool")
+    #expect(Format.projectName("maya∕tidepool · x") == "maya tidepool x")
+    #expect(Format.projectName("学校 (v2)") == "学校 (v2)")
+    #expect(Format.projectName("a\u{202E}b") == "a b")
+    #expect(Format.projectName(String(repeating: "𝒜", count: 30)).utf16.count <= 40)
+  }
+
   @Test func namedPrivateProject() {
     let named = Activity(tool: "codex", project: Project(visibility: "private", name: "School"))
     #expect(Format.what(Presence(status: "online", activity: named, at: 0)) == "Codex · School")

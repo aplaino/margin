@@ -220,6 +220,21 @@ enum Format {
       project.visibility == "public" ? String(localized: "public repo") : String(localized: "private project"))
   }
 
+  // A name typed for a private project, as margind accepts it (PROJECT_NAME in the protocol):
+  // letters, marks and digits in any script, spaces and a little plain punctuation, at most 40
+  // UTF-16 units. Anything else becomes a space.
+  static func projectName(_ text: String) -> String {
+    let allowed = Set(" '&+()-_,!?".unicodeScalars)
+    let kinds: Set<Unicode.GeneralCategory> = [
+      .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+      .nonspacingMark, .spacingMark, .enclosingMark, .decimalNumber, .letterNumber, .otherNumber,
+    ]
+    let kept = text.unicodeScalars.map { allowed.contains($0) || kinds.contains($0.properties.generalCategory) ? $0 : " " }
+    var name = String(String.UnicodeScalarView(kept)).split(separator: " ").joined(separator: " ")
+    while name.utf16.count > 40 { name.removeLast() }
+    return name.trimmingCharacters(in: .whitespaces)
+  }
+
   // How long they've been at it: the session while working, the wait while waiting or asking.
   static func stateTime(_ activity: Activity, now: Date = .now) -> String? {
     switch activity.state {

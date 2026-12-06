@@ -834,13 +834,7 @@ private struct ProjectNameRow: View {
   }
 
   private func save() {
-    let cleaned = String(
-      String.UnicodeScalarView(name.unicodeScalars.filter {
-        ![.control, .format, .lineSeparator, .paragraphSeparator].contains($0.properties.generalCategory)
-      })
-    ).replacingOccurrences(of: "/", with: " ").replacingOccurrences(of: "·", with: " ")
-      .trimmingCharacters(in: .whitespaces)
-    let clipped = String(cleaned.prefix(40))
+    let clipped = Format.projectName(name)
     guard clipped != (project.name ?? "") else { return }
     model.updateSettings { s in
       var names = s.projectNames ?? [:]
