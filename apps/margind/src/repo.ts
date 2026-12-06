@@ -9,15 +9,26 @@ export type FetchRepo = (repo: string) => Promise<{ private?: boolean; full_name
 const TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_CONFIG = 64 * 1024;
 
-function gitConfig(cwd: string): string | null {
+// The folder holding .git, at or above cwd.
+function gitRoot(cwd: string): string | null {
   for (let dir = cwd; ; dir = dirname(dir)) {
-    const git = join(dir, '.git');
-    if (existsSync(git)) {
-      // Worktrees and submodules use a .git file; treat them as unknown, so private.
-      return statSync(git).isDirectory() ? join(git, 'config') : null;
-    }
+    if (existsSync(join(dir, '.git'))) return dir;
     if (dirname(dir) === dir) return null;
   }
+}
+
+function gitConfig(cwd: string): string | null {
+  const root = gitRoot(cwd);
+  if (!root) return null;
+  const git = join(root, '.git');
+  // Worktrees and submodules use a .git file; treat them as unknown, so private.
+  return statSync(git).isDirectory() ? join(git, 'config') : null;
+}
+
+// What a project's name is kept under in settings: its GitHub repo, else the folder of its
+// git repo, else the folder itself. Never sent.
+export function projectKey(cwd: string, remote = originRepo(cwd)): string {
+  return remote ?? gitRoot(cwd) ?? cwd;
 }
 
 // "owner/name" of the origin remote if it's on GitHub. Reads .git/config as text and never

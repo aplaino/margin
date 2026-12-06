@@ -252,11 +252,28 @@ final class AppModel {
   func start() {
     client.start()
     notifier.start(self)
-    nowPlaying.onChange = { [weak self] in self?.sendListening($0) }
+    nowPlaying.onChange = { [weak self] in
+      self?.playing = $0
+      self?.sendListening($0)
+    }
     nowPlaying.start()
   }
 
   @ObservationIgnored private let nowPlaying = NowPlaying()
+  // The song on this Mac, for the line at the foot of Friends.
+  var playing: Listening?
+  // Private projects open now or named, for Settings → Privacy.
+  var projects: [LocalProject] = []
+
+  // The song friends see now, after your settings: none while invisible or switched off.
+  var sharedSong: Listening? {
+    guard let song = playing, let settings, !settings.invisible, settings.share.listening ?? true else { return nil }
+    switch song.app {
+    case "spotify": return settings.share.spotify ?? true ? song : nil
+    case "music": return settings.share.music ?? true ? song : nil
+    default: return (settings.share.spotify ?? true) && (settings.share.music ?? true) ? song : nil
+    }
+  }
 
   // margind keeps only what it was last told, so it's told again whenever it (re)connects.
   private func sendListening(_ listening: Listening?) {
@@ -353,6 +370,7 @@ final class AppModel {
       if ok, let list = data?.blocked { blocked = list }
       if ok, let handle = data?.handle, let number = data?.safety { safety[handle] = number }
       if ok, op == "reports.list" { waitingReports = data?.reports ?? [] }
+      if ok, op == "projects" { projects = data?.projects ?? [] }
       // Only the answer to what's in the field now; an older search can answer late.
       if ok, op == "search", let query = data?.query, query == searchQuery {
         searchResults = data?.messages ?? []
@@ -519,7 +537,7 @@ final class AppModel {
       }
     peek = Peek(
       id: UUID().uuidString, handle: names.count == 1 ? first.handle : "", name: line,
-      preview: names.count == 1 && prefs.alert == "preview" ? Alerts.doing(first.presence) : nil,
+      preview: names.count == 1 && prefs.alert == "preview" ? Alerts.doing(first.presence, who: Format.firstName(first.displayName)) : nil,
       online: first.presence.status)
   }
 

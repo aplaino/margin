@@ -18,7 +18,7 @@ import {
   withoutLocalDetails,
 } from '../src/presence';
 import { originRepo, repoClassifier } from '../src/repo';
-import { type LocalSession, Sessions } from '../src/sessions';
+import { type LocalSession, Sessions, turnState, WAITING_MS } from '../src/sessions';
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -223,6 +223,30 @@ describe('sessions', () => {
     expect(sessions.current()?.sessionId).toBe('front');
   });
 
+  test('waiting turns into open after 5 minutes, and open sessions go behind the rest', () => {
+    const sessions = new Sessions(() => true);
+    sessions.onEvent({ tool: 'claude-code', event: 'start', sessionId: 'new' }, 0);
+    expect(turnState(sessions.current(0) as LocalSession, 0)).toBe('open');
+    sessions.onEvent({ tool: 'claude-code', event: 'prompt', sessionId: 'a' }, 1000);
+    sessions.onEvent({ tool: 'claude-code', event: 'stop', sessionId: 'a' }, 2000);
+    sessions.onEvent({ tool: 'codex', event: 'prompt', sessionId: 'b' }, 3000);
+    sessions.onEvent({ tool: 'codex', event: 'stop', sessionId: 'b' }, 4000);
+    const a = () => sessions.list().find((s) => s.sessionId === 'a') as LocalSession;
+    expect(a().stateAt).toBe(2000);
+    expect(turnState(a(), 2000 + WAITING_MS - 1)).toBe('waiting');
+    expect(turnState(a(), 2000 + WAITING_MS)).toBe('open');
+    // Both waiting: the one prompted last. Only b still waiting: b.
+    expect(sessions.current(5000)?.sessionId).toBe('b');
+    sessions.onEvent({ tool: 'claude-code', event: 'prompt', sessionId: 'a' }, 6000);
+    expect(sessions.current(6000)?.sessionId).toBe('a');
+    sessions.onEvent({ tool: 'claude-code', event: 'stop', sessionId: 'a' }, 7000);
+    expect(sessions.current(4000 + WAITING_MS + 1)?.sessionId).toBe('a');
+    // A tool call keeps the time the turn started working.
+    sessions.onEvent({ tool: 'codex', event: 'prompt', sessionId: 'b' }, 8000);
+    sessions.onEvent({ tool: 'codex', event: 'tool', sessionId: 'b', work: 'run' }, 9000);
+    expect(sessions.list().find((s) => s.sessionId === 'b')?.stateAt).toBe(8000);
+  });
+
   test('keeps the model and start time across events, and an AI tool beats the shell', () => {
     const sessions = new Sessions(() => true);
     sessions.onEvent(
@@ -308,15 +332,44 @@ describe('what friends see', () => {
 
   test('the kind of work shows only while working, and a shell or local model has no turns', () => {
     const waiting = session({ state: 'waiting', work: 'edit' });
-    expect(shareable(waiting, publicRepo, 'maya/open', settings())).toMatchObject({
+    const at = waiting.lastEventAt;
+    expect(shareable(waiting, publicRepo, 'maya/open', settings(), at)).toMatchObject({
       state: 'waiting',
     });
-    expect(shareable(waiting, publicRepo, 'maya/open', settings())?.work).toBeUndefined();
+    expect(shareable(waiting, publicRepo, 'maya/open', settings(), at)?.work).toBeUndefined();
     const shell = session({ tool: 'shell', state: 'working', work: 'run', agents: 2 });
     const shared = shareable(shell, publicRepo, 'maya/open', settings());
     expect(shared?.state).toBeUndefined();
     expect(shared?.work).toBeUndefined();
     expect(shared?.agents).toBeUndefined();
+  });
+
+  test('a private project goes by the name you gave it, a public repo never does', () => {
+    const dir = repoDir(origin('git@github.com:acme/secret.git'));
+    const named = settings({ projectNames: { 'acme/secret': 'Client app' } });
+    expect(
+      shareable(session({ cwd: dir }), { visibility: 'private' }, 'acme/secret', named)?.project,
+    ).toEqual({ visibility: 'private', name: 'Client app' });
+    expect(shareable(session({ cwd: dir }), publicRepo, 'acme/secret', named)?.project).toEqual({
+      visibility: 'public',
+      repo: 'maya/open',
+    });
+    // Without a remote, by the folder holding .git, from any folder inside it.
+    const local = repoDir('[core]\n');
+    const root = join(local, '../..');
+    const school = settings({ projectNames: { [root]: 'School' } });
+    expect(
+      shareable(session({ cwd: local }), { visibility: 'private' }, null, school)?.project,
+    ).toEqual({ visibility: 'private', name: 'School' });
+  });
+
+  test('the time a turn reached its state goes with it, to the minute', () => {
+    const working = session({ state: 'working', stateAt: 1_700_000_190_000 });
+    expect(
+      shareable(working, publicRepo, 'maya/open', settings(), 1_700_000_200_000),
+    ).toMatchObject({ state: 'working', stateAt: 1_700_000_160_000 });
+    const off = settings({ share: { ...DEFAULT_SETTINGS.share, state: false } });
+    expect(shareable(working, publicRepo, 'maya/open', off)?.stateAt).toBeUndefined();
   });
 
   test('repo overrides hide a repo entirely or keep it private, ignoring case', () => {
@@ -398,6 +451,19 @@ describe('what friends see', () => {
       on({ share: { ...DEFAULT_SETTINGS.share, listening: false } }).full.listening,
     ).toBeUndefined();
     expect(on({ invisible: true }).full).toEqual({ status: 'offline', at: 5 });
+    // Each player has its own switch; a song from an unknown player needs both on.
+    const noSpotify = { share: { ...DEFAULT_SETTINGS.share, spotify: false } };
+    expect(on(noSpotify).full.listening).toBeUndefined();
+    const music = { title: 'Dreams', app: 'music' as const };
+    expect(
+      buildView({ status: 'online', listening: music, tokens: 0, settings: settings(noSpotify) })
+        .full.listening,
+    ).toEqual(music);
+    const unknown = { title: 'Dreams' };
+    expect(
+      buildView({ status: 'online', listening: unknown, tokens: 0, settings: settings(noSpotify) })
+        .full.listening,
+    ).toBeUndefined();
     // A song can't carry anything but its title, artist, player and Spotify id.
     expect(() =>
       assertPublic({ ...on().full, listening: { ...listening, path: '/Users/me' } } as never, []),

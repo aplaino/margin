@@ -64,7 +64,7 @@ enum Alerts {
       let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
       return .notify(
         NotificationContent(
-          id: message.id, thread: message.peer, title: name, subtitle: friend.map { doing($0.presence) } ?? "",
+          id: message.id, thread: message.peer, title: name, subtitle: friend.map { doing($0.presence, who: Format.firstName($0.displayName)) } ?? "",
           body: content == "preview" && !words.isEmpty ? clip(words, 300) : String(localized: "New message"),
           sound: !inBurst))
     }
@@ -77,10 +77,10 @@ enum Alerts {
   }
 
   // What they're doing, as they share it with you; nothing when it would only say online or idle.
-  static func doing(_ presence: Presence) -> String {
+  static func doing(_ presence: Presence, who: String) -> String {
     guard presence.status != "offline", let activity = presence.activity, activity.tool != nil || activity.project != nil
     else { return "" }
-    return Format.what(presence)
+    return Format.what(presence, who: who)
   }
 
   // A nudge after the sender's name in the tab or notification: "sent you a nudge", or in a

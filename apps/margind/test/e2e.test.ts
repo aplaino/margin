@@ -242,6 +242,10 @@ describe('two users, two daemons, one server', () => {
     await Bun.sleep(150);
     expect(total()).toBe(start + 1);
     await maya.app.request({ op: 'settings.set', settings: { repos: {} } });
+    maya.app.notify({
+      op: 'event',
+      event: { tool: 'claude-code', event: 'end', sessionId: 'hidden' },
+    });
   });
 
   test('a private project shows as "private project" and nothing from it leaks', async () => {
@@ -266,6 +270,30 @@ describe('two users, two daemons, one server', () => {
     ]) {
       expect(everything).not.toContain(leak);
     }
+    // Named in Settings, it goes by that name, and still nothing else about it is sent.
+    const listed = (await maya.app.request({ op: 'projects' })) as {
+      projects: { key: string; label: string; open: boolean }[];
+    };
+    expect(listed.projects).toContainEqual({
+      key: 'acme/stealth-launch',
+      label: 'acme/stealth-launch',
+      open: true,
+    });
+    await maya.app.request({
+      op: 'settings.set',
+      settings: { projectNames: { 'acme/stealth-launch': 'Client app' } },
+    });
+    await leo.app.until(
+      friendIn(
+        'maya',
+        (f) =>
+          f.presence.activity?.project?.visibility === 'private' &&
+          f.presence.activity.project.name === 'Client app',
+      ),
+    );
+    expect(JSON.stringify(leo.app.seen).toLowerCase()).not.toContain('stealth');
+    await maya.app.request({ op: 'settings.set', settings: { projectNames: {} } });
+    maya.app.notify({ op: 'event', event: { tool: 'codex', event: 'end', sessionId: 'priv' } });
   });
 
   test('a friend follows a turn: working on an edit with subagents, approval, then waiting', async () => {

@@ -169,41 +169,79 @@ enum Format {
     return calendar.isDate(a, inSameDayAs: b)
   }
 
-  // "editing · Claude Code · maya/tidepool-ui", "idle · OpenCode · private project", "online"
-  static func what(_ presence: Presence) -> String {
-    String(whatText(presence).characters)
+  // "editing · Claude Code · maya/tidepool-ui", "idle · OpenCode · School", "online"
+  static func what(_ presence: Presence, who: String? = nil) -> String {
+    String(whatText(presence, who: who).characters)
   }
 
-  // The same, with a public repo as a link to it on GitHub, and "+2 more" for their other
-  // sessions unless they're listed separately (the profile).
-  static func whatText(_ presence: Presence, more: Bool = true) -> AttributedString {
+  // The same, with a public repo as a link to it on GitHub, and "+2 open" for their other
+  // sessions unless they're listed separately (the profile). `who` is their first name, for
+  // "waiting on Kai"; nil means it's you.
+  static func whatText(_ presence: Presence, who: String? = nil, more: Bool = true) -> AttributedString {
     if presence.status == "offline" { return AttributedString(String(localized: "offline")) }
     let idle = presence.status == "idle"
     let state = idle ? String(localized: "idle") : String(localized: "online")
     guard let activity = presence.activity else { return AttributedString(state) }
+    if !idle, more, let open = openCount(presence) {
+      return AttributedString(String(localized: "online · \(open) sessions open"))
+    }
     var parts: [AttributedString] = []
     if idle {
       parts.append(AttributedString(state))
-    } else if let turn = turn(activity) {
+    } else if let turn = turn(activity, who: who) {
       parts.append(AttributedString(turn))
     }
     if let tool = activity.tool { parts.append(AttributedString(Format.tool(tool))) }
-    if let project = activity.project {
-      if project.visibility == "public", let repo = project.repo {
-        var link = AttributedString(repo)
-        link.link = githubURL(repo)
-        parts.append(link)
-      } else {
-        parts.append(AttributedString(
-          project.visibility == "public" ? String(localized: "public repo") : String(localized: "private project")))
-      }
-    }
+    if let project = project(activity) { parts.append(project) }
     if more, let count = presence.others?.count, count > 0 {
-      parts.append(AttributedString(String(localized: "+\(count) more")))
+      parts.append(AttributedString(String(localized: "+\(count) open")))
     }
     guard var text = parts.first else { return AttributedString(state) }
     for part in parts.dropFirst() { text += AttributedString(" · ") + part }
     return text
+  }
+
+  // Several sessions and none of them doing anything: just how many are open.
+  static func openCount(_ presence: Presence) -> Int? {
+    guard presence.activity?.state == "open", let others = presence.others, !others.isEmpty else { return nil }
+    return others.count + 1
+  }
+
+  // A public repo as a link to it on GitHub; a private project by the name they gave it.
+  static func project(_ activity: Activity) -> AttributedString? {
+    guard let project = activity.project else { return nil }
+    if project.visibility == "public", let repo = project.repo {
+      var link = AttributedString(repo)
+      link.link = githubURL(repo)
+      return link
+    }
+    if project.visibility == "private", let name = project.name { return AttributedString(name) }
+    return AttributedString(
+      project.visibility == "public" ? String(localized: "public repo") : String(localized: "private project"))
+  }
+
+  // How long they've been at it: the session while working, the wait while waiting or asking.
+  static func stateTime(_ activity: Activity, now: Date = .now) -> String? {
+    switch activity.state {
+    case "working": activity.since.map { duration(since: $0, now: now) }
+    case "waiting", "approval": activity.stateAt.map { duration(since: $0, now: now) }
+    default: nil
+    }
+  }
+
+  // "Claude Code · claude-opus-5-5 · 3 agents · +1 open"
+  static func toolLine(_ presence: Presence) -> String {
+    var parts: [String] = []
+    if let tool = presence.activity?.tool { parts.append(Format.tool(tool)) }
+    if let model = presence.activity?.model { parts.append(model) }
+    if let agents = presence.activity?.agents, agents > 0 { parts.append(String(localized: "\(agents) agents")) }
+    if let count = presence.others?.count, count > 0 { parts.append(String(localized: "+\(count) open")) }
+    return parts.joined(separator: " · ")
+  }
+
+  // Their first name, for "waiting on Kai".
+  static func firstName(_ name: String) -> String {
+    String(name.split(separator: " ").first ?? Substring(name))
   }
 
   // A line about a group. Your own actions, and what happened to you, are sentences of their
@@ -258,11 +296,13 @@ enum Format {
     return sender.map { "\($0): \(text)" } ?? String(localized: "You: \(text)")
   }
 
-  // Where their agent's turn is: "editing", "working", "needs approval", "waiting for you".
-  static func turn(_ activity: Activity) -> String? {
+  // Where their agent's turn is: "editing", "needs approval", "waiting on Kai" (or "waiting
+  // for you" when it's yours), "open".
+  static func turn(_ activity: Activity, who: String? = nil) -> String? {
     switch activity.state {
     case "approval": return String(localized: "needs approval")
-    case "waiting": return String(localized: "waiting for you")
+    case "waiting": return who.map { String(localized: "waiting on \($0)") } ?? String(localized: "waiting for you")
+    case "open": return String(localized: "open")
     case "working":
       switch activity.work {
       case "read": return String(localized: "reading")
@@ -274,6 +314,61 @@ enum Format {
       default: return String(localized: "working")
       }
     default: return nil
+    }
+  }
+
+  // MARK: Metrics
+
+  // How today compares with their usual day, from tokens on each of the last 14 days (oldest
+  // first, today last). Usual is the median of the earlier days they used a tool at all, so a
+  // day off doesn't drag it down, and needs at least 3 of them. Today isn't over, so it only
+  // says something once today has caught up: "a usual day", then "2× usual". A quiet morning
+  // says nothing rather than "quieter than usual".
+  static func usual(_ daily: [Double]) -> String? {
+    guard let today = daily.last else { return nil }
+    let active = daily.dropLast().filter { $0 > 0 }.sorted()
+    guard active.count >= 3 else { return nil }
+    let middle = active.count / 2
+    let median = active.count % 2 == 1 ? active[middle] : (active[middle - 1] + active[middle]) / 2
+    let ratio = today / median
+    if ratio >= 1.5 {
+      let times = (ratio * 2).rounded(.down) / 2
+      let number = times == times.rounded() ? String(Int(times)) : String(format: "%.1f", times)
+      return String(localized: "\(number)× usual")
+    }
+    return ratio >= 0.8 ? String(localized: "a usual day") : nil
+  }
+
+  // This week's tokens against the week before, from the same 14 days: "2× last week",
+  // "+30% vs last week", "same as last week". Nil without a whole previous week to compare.
+  static func weekChange(_ daily: [Double]) -> String? {
+    guard daily.count == 14 else { return nil }
+    let before = daily.prefix(7).reduce(0, +)
+    let now = daily.suffix(7).reduce(0, +)
+    guard before > 0 else { return nil }
+    let ratio = now / before
+    if ratio >= 2 {
+      let times = (ratio * 10).rounded(.down) / 10
+      let number = times == times.rounded() ? String(Int(times)) : String(format: "%.1f", times)
+      return String(localized: "\(number)× last week")
+    }
+    let percent = Int(((ratio - 1) * 100).rounded())
+    if abs(percent) < 5 { return String(localized: "same as last week") }
+    return percent > 0
+      ? String(localized: "+\(percent)% vs last week") : String(localized: "−\(abs(percent))% vs last week")
+  }
+
+  // The average day over the last 14, days off included.
+  static func average(_ daily: [Double]) -> Double {
+    daily.isEmpty ? 0 : daily.reduce(0, +) / Double(daily.count)
+  }
+
+  // Each day's first letter, oldest first, ending today: "M T W T F S S M …".
+  static func weekdays(count: Int, now: Date = .now, calendar: Calendar = .current) -> [String] {
+    let symbols = calendar.veryShortStandaloneWeekdaySymbols
+    return (0..<count).reversed().map { back in
+      let day = calendar.date(byAdding: .day, value: -back, to: now) ?? now
+      return symbols[calendar.component(.weekday, from: day) - 1]
     }
   }
 
@@ -330,18 +425,6 @@ enum Format {
     found.inlinePresentationIntent = .stronglyEmphasized
     return AttributedString((start > line.startIndex ? "…" : "") + line[start..<match.lowerBound]) + found
       + AttributedString(line[match.upperBound...])
-  }
-
-  // "1.2M · 8.4M wk · 14h · 9/14d": tokens today and this week, time in a tool this week,
-  // active days of the last 14. Each part only if they share it.
-  static func stats(_ presence: Presence) -> String {
-    guard let stats = presence.stats else { return "" }
-    var parts: [String] = []
-    if let today = stats.today { parts.append(tokens(today)) }
-    if let week = stats.week { parts.append(String(localized: "\(tokens(week)) wk")) }
-    if let minutes = stats.minutes { parts.append(hours(minutes)) }
-    if let days = stats.days { parts.append(String(localized: "\(days)/14d")) }
-    return parts.joined(separator: " · ")
   }
 
   // Minutes under an hour, then whole hours: "45m", "14h".

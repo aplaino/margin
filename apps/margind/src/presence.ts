@@ -9,8 +9,8 @@ import {
   type Status,
 } from '@margin/protocol';
 import * as v from 'valibot';
-import type { RepoInfo } from './repo';
-import type { LocalSession } from './sessions';
+import { projectKey, type RepoInfo } from './repo';
+import { type LocalSession, turnState } from './sessions';
 
 // What friends see: `full` goes to the handles in `close`, `basic` to everyone else.
 export type PresenceView = { full: PublicPresence; basic: PublicPresence; close: Handle[] };
@@ -59,6 +59,10 @@ function repoOverride(settings: Settings, names: (string | null)[]) {
 const overrideFor = (repo: RepoInfo, remote: string | null, settings: Settings) =>
   repoOverride(settings, [remote, repo.visibility === 'public' ? repo.repo : null]);
 
+// Shown to friends as a private project, so it may have a name of your choosing.
+export const privateProject = (repo: RepoInfo, remote: string | null, settings: Settings) =>
+  overrideFor(repo, remote, settings) === 'private' || repo.visibility === 'private';
+
 // A session in a repo you've hidden: nothing about it reaches friends, not even in stats.
 export const hiddenRepo = (repo: RepoInfo, remote: string | null, settings: Settings) =>
   overrideFor(repo, remote, settings) === 'hidden';
@@ -69,6 +73,7 @@ export function shareable(
   repo: RepoInfo,
   remote: string | null,
   settings: Settings,
+  now = Date.now(),
 ): PublicActivity | undefined {
   const override = overrideFor(repo, remote, settings);
   if (override === 'hidden') return undefined;
@@ -79,22 +84,34 @@ export function shareable(
   // A local model server has no folder, so there's no project to show.
   const local = session.tool === 'ollama' || session.tool === 'lm-studio';
   if (settings.share.repo && !local) {
+    const name = session.cwd ? settings.projectNames[projectKey(session.cwd, remote)] : undefined;
     activity.project =
       override !== 'private' && repo.visibility === 'public'
         ? { visibility: 'public', repo: repo.repo }
-        : { visibility: 'private' };
+        : { visibility: 'private', ...(name ? { name } : {}) };
   }
-  if (settings.share.time) activity.since = Math.floor(session.startedAt / 60_000) * 60_000;
+  const minute = (ms: number) => Math.floor(ms / 60_000) * 60_000;
+  if (settings.share.time) activity.since = minute(session.startedAt);
   // A local model or the shell has no turns: it's in use or it isn't.
+  const state = turnState(session, now);
+  if (settings.share.state && state) {
+    activity.state = state;
+    activity.stateAt = minute(session.stateAt ?? session.startedAt);
+  }
   const turns = !local && session.tool !== 'shell';
-  if (turns && settings.share.state && session.state) activity.state = session.state;
-  if (turns && settings.share.work && session.state === 'working' && session.work) {
+  if (turns && settings.share.work && state === 'working' && session.work) {
     activity.work = session.work;
   }
   const agents = session.agents ?? 0;
   if (turns && settings.share.agents && agents > 0) activity.agents = Math.min(agents, 99);
   return Object.keys(activity).length ? activity : undefined;
 }
+
+// A song from a player you've switched off isn't shared; one from a player this version
+// doesn't know only if both are on.
+const sharesSong = (song: Listening, settings: Settings) =>
+  settings.share.listening &&
+  (song.app ? settings.share[song.app] : settings.share.spotify && settings.share.music);
 
 export function buildView(input: {
   status: Status;
@@ -135,7 +152,9 @@ export function buildView(input: {
     ...(input.activity ? { activity: input.activity } : {}),
     ...(input.activity && input.others?.length ? { others: input.others.slice(0, 8) } : {}),
     // What you're listening to goes where activity does: to close friends only, with that on.
-    ...(input.listening && settings.share.listening ? { listening: input.listening } : {}),
+    ...(input.listening && sharesSong(input.listening, settings)
+      ? { listening: input.listening }
+      : {}),
     ...tokens,
     ...(Object.keys(all).length ? { stats: all } : {}),
     at,

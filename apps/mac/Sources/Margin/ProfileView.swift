@@ -1,9 +1,10 @@
 import Charts
 import SwiftUI
 
-// A friend's profile, or yours as friends see it: who they are and what they're doing, then
-// their stats as a sheet: this week's three numbers as tiles, tokens on each of the last 14
-// days, then today, all time and this week. Everything shown is what they chose to share.
+// A friend's profile, or yours as friends see it: who they are, what they're doing now (every
+// open session and their song), then their stats: this week's three numbers against the week
+// before, tokens on each of the last 14 days against their average, and how they work.
+// Everything shown is what they chose to share.
 struct ProfileView: View {
   var handle: String
   @Environment(AppModel.self) private var model
@@ -36,6 +37,7 @@ struct ProfileView: View {
           if isMe, model.settings?.invisible == true {
             note("You’re invisible: friends see you as offline, with no stats.")
           } else {
+            now
             if let asOf { note(asOf) }
             tiles
             chart
@@ -52,49 +54,97 @@ struct ProfileView: View {
 
   private var header: some View {
     HStack(spacing: 12) {
-      Avatar(handle: handle, name: name, size: 52)
+      AvatarWithDot(handle: handle, name: name, status: presence?.status ?? "offline", size: 52)
       VStack(alignment: .leading, spacing: 2) {
         Text(verbatim: name).font(theme.font(15, bold: true)).fixedSize(horizontal: false, vertical: true)
         Text(verbatim: "@\(handle)").font(theme.caption).foregroundStyle(theme.secondary)
-        HStack(alignment: .top, spacing: 5) {
-          PresenceDot(status: presence?.status ?? "offline", size: theme.rowDot - 1).padding(.top, 4)
-          Text(status).font(theme.small).foregroundStyle(theme.secondary)
-            .tint(theme.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.top, 2)
-        .modifier(RepoLinkAction(presence: presence?.status == "offline" ? nil : presence))
-        // Their other sessions, which the row sums up as "+2 more".
-        ForEach(Array(others.enumerated()), id: \.offset) { _, other in
-          Text(Format.whatText(other, more: false)).font(theme.small).foregroundStyle(theme.secondary)
-            .tint(theme.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, theme.rowDot + 4)
-            .modifier(RepoLinkAction(presence: other))
-        }
-        if let presence, presence.status != "offline", let song = presence.listening {
-          Text(Format.listening(song)).font(theme.small).foregroundStyle(theme.secondary)
-            .tint(theme.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, theme.rowDot + 4)
-            .modifier(SongLinkAction(presence: presence))
-        }
+        Text(status).font(theme.small).foregroundStyle(theme.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, 2)
       }
     }
     .padding(.top, 2)
   }
 
-  private var others: [Presence] {
-    guard let presence, presence.status != "offline" else { return [] }
-    return (presence.others ?? []).map { Presence(status: presence.status, activity: $0, at: presence.at) }
+  // Online or idle, or when they were last here.
+  private var status: String {
+    guard let presence else { return String(localized: "offline") }
+    if presence.status == "idle" { return String(localized: "idle") }
+    if presence.status != "offline" || isMe { return String(localized: "online") }
+    let ago = Format.ago(friend?.lastSeenAt ?? 0)
+    return ago.isEmpty ? String(localized: "offline") : String(localized: "offline · last seen \(ago)")
   }
 
-  private var status: AttributedString {
-    guard let presence else { return AttributedString(String(localized: "offline")) }
-    if presence.status != "offline" || isMe { return Format.whatText(presence, more: false) }
-    let ago = Format.ago(friend?.lastSeenAt ?? 0)
-    return AttributedString(
-      ago.isEmpty ? String(localized: "offline") : String(localized: "offline · last seen \(ago)"))
+  private var who: String? { isMe ? nil : Format.firstName(name) }
+
+  // MARK: Now
+
+  // Every session they have open, the one friends see first on top, then their song.
+  @ViewBuilder private var now: some View {
+    if let presence, presence.status != "offline", presence.activity != nil || presence.listening != nil {
+      SettingsGroup("Now") {
+        if let activity = presence.activity {
+          session(activity, main: true, last: others.isEmpty && presence.listening == nil)
+          ForEach(Array(others.enumerated()), id: \.offset) { index, other in
+            session(other, main: false, last: index == others.count - 1 && presence.listening == nil)
+          }
+        }
+        if let song = presence.listening {
+          HStack(spacing: 10) {
+            icon("music.note", size: 30)
+            VStack(alignment: .leading, spacing: 1) {
+              Text(Format.listening(song)).font(theme.small).tint(theme.text).lineLimit(2)
+              Text(verbatim: song.app == "music" ? "Music" : "Spotify").font(theme.caption).foregroundStyle(theme.tertiary)
+            }
+          }
+          .padding(.vertical, 7)
+          .modifier(SongLinkAction(presence: presence))
+        }
+      }
+    }
+  }
+
+  // A session: where its turn is and for how long, its project, its tool and model.
+  private func session(_ activity: Activity, main: Bool, last: Bool) -> some View {
+    VStack(spacing: 0) {
+      HStack(alignment: .top, spacing: 10) {
+        icon(activity.tool == "ollama" || activity.tool == "lm-studio" ? "cpu" : "terminal", size: 30)
+        VStack(alignment: .leading, spacing: 2) {
+          HStack(alignment: .firstTextBaseline) {
+            let idle = main && presence?.status == "idle"
+            Text(idle ? String(localized: "idle") : Format.turn(activity, who: who) ?? Format.tool(activity.tool))
+              .font(theme.font(12, bold: true))
+              .foregroundStyle(activity.state == "approval" && !idle ? theme.idle : theme.text)
+            Spacer(minLength: 6)
+            if let time = Format.stateTime(activity) {
+              Text(time).font(theme.font(10.5)).monospacedDigit().foregroundStyle(theme.tertiary)
+            }
+          }
+          if let project = Format.project(activity) {
+            ProjectText(project: project, named: activity.project?.name != nil)
+              .font(theme.small).foregroundStyle(theme.secondary).tint(theme.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          let tools = Format.toolLine(Presence(status: "online", activity: activity, at: 0))
+          if !tools.isEmpty { Text(tools).font(theme.caption).foregroundStyle(theme.tertiary) }
+        }
+      }
+      .padding(.vertical, 7)
+      .modifier(RepoLinkAction(presence: Presence(status: "online", activity: activity, at: 0)))
+      if !last { Divider().overlay(theme.divider) }
+    }
+  }
+
+  private func icon(_ symbol: String, size: CGFloat) -> some View {
+    Image(systemName: symbol).font(theme.font(size * 0.42)).foregroundStyle(theme.secondary)
+      .frame(width: size, height: size)
+      .background(RoundedRectangle(cornerRadius: theme.nested(20)).fill(theme.surface))
+      .accessibilityHidden(true)
+  }
+
+  private var others: [Activity] {
+    guard let presence, presence.status != "offline" else { return [] }
+    return presence.others ?? []
   }
 
   // An offline friend's stats are from when they were last here.
@@ -109,15 +159,19 @@ struct ProfileView: View {
   private var tiles: some View {
     VStack(alignment: .leading, spacing: 6) {
       SectionLabel("This week").padding(.leading, 2)
-      HStack(spacing: 6) {
-        tile(stats?.week.map(Format.tokens), "tokens", shared: share(\.tokens))
-        tile(stats?.promptsWeek.map(Format.tokens), "prompts", shared: share(\.prompts))
-        tile(stats?.minutes.map(Format.hours), "in tools", shared: share(\.time))
+      HStack(alignment: .top, spacing: 6) {
+        tile(stats?.week.map(Format.tokens), "tokens", shared: share(\.tokens),
+             note: stats?.daily.flatMap(Format.weekChange))
+        tile(stats?.promptsWeek.map(Format.tokens), "prompts", shared: share(\.prompts),
+             note: stats?.promptsWeek.map { String(localized: "\(Format.tokens(($0 / 7).rounded())) a day") })
+        tile(stats?.minutes.map(Format.hours), "in tools", shared: share(\.time),
+             note: stats?.minutes.map { String(localized: "\(Format.hours($0 / 7)) a day") })
       }
+      .fixedSize(horizontal: false, vertical: true)
     }
   }
 
-  private func tile(_ value: String?, _ label: LocalizedStringResource, shared: Bool) -> some View {
+  private func tile(_ value: String?, _ label: LocalizedStringResource, shared: Bool, note: String? = nil) -> some View {
     VStack(spacing: 2) {
       Text(verbatim: shared ? (value ?? "–") : String(localized: "Hidden"))
         .font(theme.font(shared && value != nil ? 17 : 12, bold: true)).monospacedDigit()
@@ -125,8 +179,13 @@ struct ProfileView: View {
         .lineLimit(1).minimumScaleFactor(0.6)
         .frame(height: 22)
       Text(label).font(theme.caption).foregroundStyle(theme.secondary).lineLimit(1)
+      if shared, let note {
+        Text(note).font(theme.font(10)).foregroundStyle(theme.tertiary)
+          .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+          .padding(.top, 1)
+      }
     }
-    .frame(maxWidth: .infinity).padding(.vertical, 9)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).padding(.vertical, 9).padding(.horizontal, 3)
     .background(RoundedRectangle(cornerRadius: theme.nested(14)).fill(theme.surface))
     .accessibilityElement(children: .combine)
   }
@@ -135,51 +194,85 @@ struct ProfileView: View {
 
   @ViewBuilder private var chart: some View {
     VStack(alignment: .leading, spacing: 6) {
-      SectionLabel("Last 14 days").padding(.leading, 2)
+      HStack(alignment: .firstTextBaseline) {
+        SectionLabel("Last 14 days")
+        Spacer()
+        if let daily = stats?.daily, !daily.isEmpty {
+          Text("average \(Format.tokens(Format.average(daily)))").font(theme.font(10.5)).foregroundStyle(theme.tertiary)
+        }
+      }
+      .padding(.horizontal, 2)
       if let daily = stats?.daily, !daily.isEmpty {
         let peak = max(daily.max() ?? 0, 1)
-        // Days as categories: a bar's width ratio is a share of its category's slot, and a
-        // numeric axis has no slots, so every bar would be drawn zero wide.
-        Chart(Array(daily.enumerated()), id: \.offset) { day, tokens in
-          BarMark(x: .value("Day", String(day)), y: .value("Tokens", tokens), width: .ratio(0.7))
-            .foregroundStyle(day == daily.count - 1 ? theme.accent : theme.accent.opacity(0.45))
-            .cornerRadius(2)
+        let days = Format.weekdays(count: daily.count)
+        VStack(spacing: 4) {
+          // Days as categories: a bar's width ratio is a share of its category's slot, and a
+          // numeric axis has no slots, so every bar would be drawn zero wide.
+          Chart {
+            ForEach(Array(daily.enumerated()), id: \.offset) { day, tokens in
+              BarMark(x: .value("Day", String(day)), y: .value("Tokens", tokens), width: .ratio(0.7))
+                .foregroundStyle(day == daily.count - 1 ? theme.accent : theme.accent.opacity(0.45))
+                .cornerRadius(2)
+            }
+            RuleMark(y: .value("Average", Format.average(daily)))
+              .foregroundStyle(theme.tertiary.opacity(0.7))
+              .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+          }
+          .chartXAxis(.hidden).chartYAxis(.hidden)
+          .chartYScale(domain: 0...peak)
+          .frame(height: 64)
+          HStack(spacing: 0) {
+            ForEach(Array(days.enumerated()), id: \.offset) { index, day in
+              Text(verbatim: day).frame(maxWidth: .infinity)
+                .foregroundStyle(index == days.count - 1 ? theme.text : theme.tertiary)
+                .fontWeight(index == days.count - 1 ? .semibold : .regular)
+            }
+          }
+          .font(theme.font(9.5))
         }
-        .chartXAxis(.hidden).chartYAxis(.hidden)
-        .chartYScale(domain: 0...peak)
-        .frame(height: 56)
+        .padding(.horizontal, 8).padding(.top, 10).padding(.bottom, 6)
+        .background(RoundedRectangle(cornerRadius: theme.nested(14)).fill(theme.surface))
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Tokens on each of the last 14 days")
-        HStack {
-          Text("2 weeks ago")
-          Spacer()
-          Text("Today")
-        }
-        .font(theme.font(10)).foregroundStyle(theme.tertiary)
+        .accessibilityValue(summary(daily))
       } else {
         Text(share(\.tokens) ? "Nothing yet" : "Hidden").font(theme.caption).foregroundStyle(theme.tertiary)
       }
-      if let days = stats?.days {
-        Text("Active \(days) of the last 14 days").font(theme.caption).foregroundStyle(theme.secondary)
+      let line = [
+        stats?.days.map { String(localized: "Active \($0) of the last 14 days") },
+        stats?.today.map { String(localized: "\(Format.tokens($0)) today") },
+        stats?.daily.flatMap(Format.usual),
+      ].compactMap { $0 }
+      if !line.isEmpty {
+        Text(verbatim: line.joined(separator: " · ")).font(theme.caption).foregroundStyle(theme.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.leading, 2)
       }
     }
   }
 
-  // MARK: Today, all time, this week
+  private func summary(_ daily: [Double]) -> String {
+    let today = Format.tokens(daily.last ?? 0)
+    let average = Format.tokens(Format.average(daily))
+    return String(localized: "\(today) today, average \(average) a day")
+  }
+
+  // MARK: How they work
+
+  private var workTitle: LocalizedStringResource {
+    if isMe { return "How you work" }
+    return "How they work"
+  }
 
   @ViewBuilder private var groups: some View {
-    SettingsGroup("Today") {
-      row("Tokens", stats?.today.map(Format.tokens), shared: share(\.tokens))
-      row("Prompts", stats?.promptsToday.map(Format.tokens), shared: share(\.prompts), last: true)
-    }
-    SettingsGroup("All time") {
-      row("Tokens", presence?.tokens.map(Format.tokens), shared: share(\.tokens))
-      row("Prompts", stats?.prompts.map(Format.tokens), shared: share(\.prompts), last: true)
-    }
-    SettingsGroup("This week") {
-      row("Sessions", stats?.sessions.map { "\($0)" }, shared: share(\.time))
-      row("Longest session", stats?.longest.map(Format.hoursMinutes), shared: share(\.time))
+    SettingsGroup(workTitle) {
       row("Mostly in", stats?.tool.map(Format.tool), shared: share(\.tool))
-      row("Model", stats?.model, shared: share(\.model), last: true)
+      row("Model", stats?.model, shared: share(\.model))
+      row("Sessions this week", stats?.sessions.map { "\($0)" }, shared: share(\.time))
+      row("Longest session", stats?.longest.map(Format.hoursMinutes), shared: share(\.time))
+      row("Prompts today", stats?.promptsToday.map(Format.tokens), shared: share(\.prompts))
+      row("Prompts, all time", stats?.prompts.map(Format.tokens), shared: share(\.prompts))
+      row("Tokens, all time", presence?.tokens.map(Format.tokens), shared: share(\.tokens), last: true)
     }
   }
 

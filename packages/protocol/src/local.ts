@@ -13,6 +13,7 @@ import {
   NoControl,
   NoControlText,
   NUDGE,
+  ProjectName,
   PublicPresence,
   Repo,
   Timestamp,
@@ -62,8 +63,17 @@ export const Settings = v.object({
     work: v.boolean(),
     agents: v.boolean(),
     listening: v.boolean(),
+    // Which players' songs are shared, with listening on.
+    spotify: v.boolean(),
+    music: v.boolean(),
   }),
   repos: v.record(Repo, v.picklist(['hidden', 'private'])),
+  // Names for private projects, by GitHub repo or, without one, the project's folder (which
+  // stays on this Mac). Friends see the name instead of "private project".
+  projectNames: v.record(
+    v.pipe(v.string(), v.minLength(1), v.maxLength(4096), NoControl),
+    ProjectName,
+  ),
   // "close": only closeFriends see activity; everyone else sees online/idle.
   audience: v.picklist(['everyone', 'close']),
   closeFriends: v.array(Handle),
@@ -89,8 +99,11 @@ export const DEFAULT_SETTINGS: Settings = {
     work: true,
     agents: true,
     listening: true,
+    spotify: true,
+    music: true,
   },
   repos: {},
+  projectNames: {},
   audience: 'everyone',
   closeFriends: [],
   findable: true,
@@ -221,6 +234,8 @@ export const Request = v.variant('op', [
       v.object({ ...Settings.entries, share: v.partial(Settings.entries.share) }),
     ),
   }),
+  // Private projects open now, to name them in Settings.
+  v.object({ op: v.literal('projects') }),
   v.object({ op: v.literal('tools.connect'), tool: Tool }),
   v.object({ op: v.literal('tools.disconnect'), tool: Tool }),
   v.object({ op: v.literal('account.export') }),

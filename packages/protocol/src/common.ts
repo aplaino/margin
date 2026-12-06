@@ -47,8 +47,9 @@ export const Model = v.pipe(v.string(), v.regex(/^[A-Za-z0-9._:/@-]{1,80}$/));
 // "owner/name" of a public GitHub repo.
 export const Repo = v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/));
 
-// Where a coding tool's turn is: running, finished and waiting for you, or asking to use a tool.
-export const TurnState = v.picklist(['working', 'waiting', 'approval']);
+// Where a coding tool's turn is: running, finished and waiting for you, asking to use a tool,
+// or just open (waiting for over 5 minutes, or not prompted yet).
+export const TurnState = v.picklist(['working', 'waiting', 'approval', 'open']);
 export type TurnState = v.InferOutput<typeof TurnState>;
 
 // What the agent is doing, from the name of the tool it's using (never its input).
@@ -66,8 +67,11 @@ export const Count = v.pipe(
 export const Status = v.picklist(['online', 'idle', 'offline']);
 export type Status = v.InferOutput<typeof Status>;
 
+// A name you gave a private project ("School"), shown instead of "private project".
+export const ProjectName = v.pipe(v.string(), v.minLength(1), v.maxLength(40), NoControl);
+
 export const PublicProject = v.variant('visibility', [
-  v.object({ visibility: v.literal('private') }),
+  v.object({ visibility: v.literal('private'), name: v.optional(ProjectName) }),
   v.object({ visibility: v.literal('public'), repo: Repo }),
 ]);
 
@@ -82,6 +86,8 @@ export const PublicActivity = v.object({
   since: v.optional(Timestamp),
   // Values added in a later version are dropped, like a newer tool.
   state: v.optional(v.fallback(v.optional(TurnState), undefined)),
+  // When the turn reached that state, rounded down to the minute ("waiting 3m").
+  stateAt: v.optional(Timestamp),
   work: v.optional(v.fallback(v.optional(Work), undefined)),
   // Subagents running in this session.
   agents: v.optional(v.pipe(Count, v.maxValue(99))),

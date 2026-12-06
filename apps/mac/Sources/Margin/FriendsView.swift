@@ -37,6 +37,29 @@ struct FriendsView: View {
       }
       }
     }
+    .safeAreaInset(edge: .bottom, spacing: 0) { sharing }
+  }
+
+  // The song friends see now, so sharing it is never a surprise; Settings is where it's turned off.
+  @ViewBuilder private var sharing: some View {
+    if let song = model.sharedSong {
+      Button {
+        model.tab = .settings
+        model.settingsPage = .privacy
+      } label: {
+        HStack(spacing: 6) {
+          Image(systemName: "music.note").imageScale(.small)
+          Text("Friends see: \(song.artist.map { "\(song.title) — \($0)" } ?? song.title)").lineLimit(1)
+          Spacer(minLength: 0)
+        }
+        .font(theme.caption).foregroundStyle(theme.secondary)
+        .padding(.horizontal, 14).padding(.vertical, 7)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .overlay(alignment: .top) { Divider().overlay(theme.divider) }
+      .accessibilityHint(Text("Opens Privacy & Security, where music sharing is set"))
+    }
   }
 
   private func empty(
@@ -50,6 +73,9 @@ struct FriendsView: View {
   }
 }
 
+// A friend in a tool, laid out like an activity card: who and their token total, where their
+// agent's turn is and in what project, the tool line, their song, and a glance at their last
+// 14 days. Idle and quiet friends need fewer lines.
 struct FriendRow: View {
   var friend: Friend
   var now: Date
@@ -57,38 +83,59 @@ struct FriendRow: View {
   @Environment(\.theme) private var theme
   @State private var hovering = false
   private var selected: Bool { model.keyboardNav && model.selected == friend.handle }
+  private var presence: Presence { friend.presence }
+  private var who: String { Format.firstName(friend.displayName) }
+
+  // Where their turn is, worth a line of its own: not idle, and not just sessions sitting open.
+  private var turn: (activity: Activity, text: String)? {
+    guard presence.status == "online", Format.openCount(presence) == nil, let activity = presence.activity,
+      activity.state != "open", let text = Format.turn(activity, who: who)
+    else { return nil }
+    return (activity, text)
+  }
 
   var body: some View {
     Button {
       model.openProfile(friend.handle)
     } label: {
       HStack(alignment: .top, spacing: 9) {
-        dot.padding(.top, 5)
-        VStack(alignment: .leading, spacing: 2) {
+        AvatarWithDot(handle: friend.handle, name: friend.displayName, status: presence.status, size: 28)
+        VStack(alignment: .leading, spacing: 3) {
           HStack(spacing: 6) {
             Text(friend.displayName).font(theme.bodyBold).lineLimit(1)
             Spacer(minLength: 4)
-            if let tokens = friend.presence.tokens {
+            if let tokens = presence.tokens {
               Text(Format.tokens(tokens)).font(theme.mono).foregroundStyle(theme.secondary)
             }
           }
-          Text(Format.whatText(friend.presence)).font(theme.small).foregroundStyle(theme.secondary)
-            .tint(theme.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-          if let song = friend.presence.listening, friend.presence.status != "offline" {
-            Text(Format.listening(song)).font(theme.small).foregroundStyle(theme.secondary)
+          if let turn {
+            headline(turn.activity, turn.text)
+            let tools = Format.toolLine(presence)
+            if !tools.isEmpty {
+              Text(tools).font(theme.caption).foregroundStyle(theme.tertiary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+          } else {
+            Text(Format.whatText(presence, who: who)).font(theme.small).foregroundStyle(theme.secondary)
+              .tint(theme.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          if let song = presence.listening, presence.status != "offline" {
+            Text(Format.listening(song)).font(theme.caption).foregroundStyle(theme.secondary)
               .tint(theme.secondary)
               .lineLimit(1)
           }
-          let detail = Format.detail(friend.presence, now: now)
-          if !detail.isEmpty {
-            Text(detail).font(theme.mono).foregroundStyle(theme.tertiary)
-              .fixedSize(horizontal: false, vertical: true)
-          }
-          let stats = Format.stats(friend.presence)
-          if !stats.isEmpty {
-            Text(stats).font(theme.mono).foregroundStyle(theme.tertiary)
-              .fixedSize(horizontal: false, vertical: true)
+          if let stats = presence.stats, let daily = stats.daily, !daily.isEmpty {
+            HStack(alignment: .bottom, spacing: 7) {
+              Sparkline(daily: daily)
+              if let today = stats.today {
+                Text(String(localized: "\(Format.tokens(today)) today")).font(theme.mono).foregroundStyle(theme.secondary)
+              }
+              if let usual = Format.usual(daily) {
+                Text(usual).font(theme.caption).foregroundStyle(theme.tertiary).lineLimit(1)
+              }
+            }
+            .padding(.top, 2)
           }
         }
       }
@@ -100,13 +147,89 @@ struct FriendRow: View {
     }
     .buttonStyle(.plain)
     .onHover { hovering = $0 }
-    .accessibilityLabel("\(friend.displayName), \(Format.what(friend.presence))")
-    .modifier(RepoLinkAction(presence: friend.presence))
-    .modifier(SongLinkAction(presence: friend.presence))
+    .accessibilityLabel(label)
+    .modifier(RepoLinkAction(presence: presence))
+    .modifier(SongLinkAction(presence: presence))
   }
 
-  private var dot: some View {
-    PresenceDot(status: friend.presence.status, size: theme.rowDot)
+  // "editing · maya/tidepool                47m"
+  private func headline(_ activity: Activity, _ text: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 0) {
+      Text(text).font(theme.font(11.5, bold: true))
+        .foregroundStyle(activity.state == "approval" ? theme.idle : theme.text)
+      if let project = Format.project(activity) {
+        Text(verbatim: " · ").font(theme.small).foregroundStyle(theme.tertiary)
+        ProjectText(project: project, named: activity.project?.name != nil)
+          .font(theme.small).foregroundStyle(theme.secondary).tint(theme.secondary)
+          .lineLimit(1)
+      }
+      Spacer(minLength: 6)
+      if let time = Format.stateTime(activity, now: now) {
+        Text(time).font(theme.font(10.5)).monospacedDigit().foregroundStyle(theme.tertiary)
+      }
+    }
+  }
+
+  private var label: String {
+    var parts = [friend.displayName, Format.what(presence, who: who)]
+    if let today = presence.stats?.today { parts.append(String(localized: "\(Format.tokens(today)) today")) }
+    if let usual = presence.stats?.daily.flatMap(Format.usual) { parts.append(usual) }
+    return parts.joined(separator: ", ")
+  }
+}
+
+// A private project's name has a small lock before it, so it never reads as a public repo.
+struct ProjectText: View {
+  var project: AttributedString
+  var named: Bool
+
+  var body: some View {
+    if named {
+      Text("\(Image(systemName: "lock.fill").imageScale(.small)) \(project)")
+    } else {
+      Text(project)
+    }
+  }
+}
+
+// A profile picture with the presence dot on its corner, ringed in the panel's colour.
+struct AvatarWithDot: View {
+  var handle: String
+  var name: String
+  var status: String
+  var size: CGFloat
+  @Environment(\.theme) private var theme
+
+  var body: some View {
+    Avatar(handle: handle, name: name, size: size)
+      .overlay(alignment: .bottomTrailing) {
+        PresenceDot(status: status, size: size * 0.27)
+          .padding(size * 0.06)
+          .background(Circle().fill(theme.background))
+          .offset(x: size * 0.06, y: size * 0.06)
+      }
+  }
+}
+
+// Tokens on each of the last 14 days as tiny bars, today in the accent colour; a day without
+// any is a flat line, so a gap reads as a day off rather than missing data.
+struct Sparkline: View {
+  var daily: [Double]
+  var height: CGFloat = 16
+  @Environment(\.theme) private var theme
+
+  var body: some View {
+    let peak = max(daily.max() ?? 0, 1)
+    HStack(alignment: .bottom, spacing: 1.5) {
+      ForEach(Array(daily.enumerated()), id: \.offset) { day, tokens in
+        let today = day == daily.count - 1
+        RoundedRectangle(cornerRadius: 1)
+          .fill(tokens > 0 ? theme.accent.opacity(today ? 1 : 0.45) : theme.tertiary.opacity(0.5))
+          .frame(width: 3, height: tokens > 0 ? max(2.5, height * tokens / peak) : 1.5)
+      }
+    }
+    .frame(height: height, alignment: .bottom)
+    .accessibilityHidden(true)
   }
 }
 

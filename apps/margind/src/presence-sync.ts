@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import {
   type Friend,
   type Listening,
@@ -15,10 +16,11 @@ import {
   hiddenRepo,
   localSecrets,
   type PresenceView,
+  privateProject,
   shareable,
   withoutLocalDetails,
 } from './presence';
-import { originRepo, type repoClassifier } from './repo';
+import { originRepo, projectKey, type repoClassifier } from './repo';
 import type { LocalSession, Sessions } from './sessions';
 import { Stats } from './stats';
 import type { Store } from './store';
@@ -268,6 +270,30 @@ export function createPresence({
     void recompute();
   }
 
+  // Private projects open now, and those you've named, to name in Settings. `label` is how
+  // you know it on this Mac: its repo or folder name; only `name` is ever sent.
+  async function projects() {
+    const settings = store.settings();
+    const found = new Map<string, { key: string; label: string; open: boolean }>();
+    for (const session of sessions.list()) {
+      if (!session.cwd || ['shell', 'ollama', 'lm-studio'].includes(session.tool)) continue;
+      const remote = originRepo(session.cwd);
+      const repo = await classify(remote);
+      if (hiddenRepo(repo, remote, settings) || !privateProject(repo, remote, settings)) continue;
+      const key = projectKey(session.cwd, remote);
+      found.set(key, { key, label: remote ?? basename(key), open: true });
+    }
+    for (const key of Object.keys(settings.projectNames)) {
+      if (!found.has(key))
+        found.set(key, {
+          key,
+          label: key.includes('/') && !key.startsWith('/') ? key : basename(key),
+          open: false,
+        });
+    }
+    return [...found.values()].map((p) => ({ ...p, name: settings.projectNames[p.key] }));
+  }
+
   function heartbeat() {
     stats.tick(working, localSecrets(sessions.list()));
     sessions.expire();
@@ -287,5 +313,6 @@ export function createPresence({
     forgetAll,
     heartbeat,
     setListening,
+    projects,
   };
 }

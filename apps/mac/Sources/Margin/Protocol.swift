@@ -5,6 +5,8 @@ import Foundation
 struct Project: Codable, Equatable {
   var visibility: String
   var repo: String?
+  // A private project's name, as they chose it.
+  var name: String?
 }
 
 struct Activity: Codable, Equatable {
@@ -14,6 +16,8 @@ struct Activity: Codable, Equatable {
   var since: Double?
   // Strings, so a value from a newer margind never fails decoding.
   var state: String?
+  // When the turn reached `state`, to the minute.
+  var stateAt: Double?
   var work: String?
   var agents: Int?
 }
@@ -123,6 +127,8 @@ struct Share: Codable, Equatable {
   var work: Bool?
   var agents: Bool?
   var listening: Bool?
+  var spotify: Bool?
+  var music: Bool?
 }
 
 struct PrivacySettings: Codable, Equatable {
@@ -135,6 +141,7 @@ struct PrivacySettings: Codable, Equatable {
   var findable: Bool?
   var readReceipts: Bool?
   var linkPreviews: Bool?
+  var projectNames: [String: String]?
 }
 
 struct LinkPreview: Codable, Equatable {
@@ -174,6 +181,15 @@ struct SelfInfo: Codable, Equatable {
   }
 }
 
+// A private project open now or already named. `key` and `label` stay on this Mac.
+struct LocalProject: Decodable, Equatable, Identifiable {
+  var key: String
+  var label: String
+  var open: Bool
+  var name: String?
+  var id: String { key }
+}
+
 struct ResultData: Decodable {
   var note: String?
   var id: String?
@@ -186,6 +202,8 @@ struct ResultData: Decodable {
   var safety: String?
   // The reports waiting on this Mac, exactly as they'd be sent.
   var reports: [WaitingReport]?
+  // Private projects to name in Settings.
+  var projects: [LocalProject]?
   // Messages found by search on the Chats tab, and what was searched for.
   var query: String?
   var messages: [ChatMessage]?

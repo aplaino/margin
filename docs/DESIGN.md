@@ -85,60 +85,72 @@ Margin starts on **Chats** (owner's call, 2026-11-24: it's what you come back to
 **Tokens** replace XP. Each person's number is their all-time total of input, output and cache-write tokens across Claude Code, Codex and OpenCode; cache reads are excluded because they repeat the same context on every turn and would swamp the number. Shown as 2.4M / 48.1M (one decimal). It's read locally from each tool's own usage records (Claude Code transcripts carry per-message `usage`; Codex and OpenCode sources to be confirmed in Phase 2) and only the total is sent. Your own total heads the drawer, rolling up as tokens come in. Settings → General → **Token total** picks its unit (Millions by default; Exact, Auto, Thousands, Billions, Trillions, Lakh, Crore), one of 29 notations from the game Antimatter Dimensions and its community (Engineering, Letters, Emoji, Logarithm, Brackets, Infinity, Roman, Dots, Zalgo, Hex, Imperial, Clock, Prime, Shi, Blind, All; Greek Letters, Omega, Japanese, Chinese, Elemental, Binary, Hexadecimal, English, Flags, Yes/No, Emojier, Tritetrated, Precise Prime; ported from its MIT-licensed library in `Notations.swift`), or **Scientific notation** (1.19 × 10⁸); anything but the default drops the "tokens · all time" label so the line doesn't wrap, and a number that still doesn't fit ends in …; it's also in Settings → Account, on every friend's row, in the chat header and on offline friends. You can hide it from friends under Privacy → Friends see → tokens. Clicking your own total opens your profile.
 
 ### Friends tab
+Laid out like an activity card (structure from Discord's, owner's call 2026-12-06; in Margin's own themes):
 ```
-│ ● Maya Chen            48.1M │
-│   editing · Claude Code ·    │  what it's doing · tool · public repo (a link)
-│   maya/tidepool-ui           │    (or "private project")
-│   claude-opus-5-5 · 3h 4m ·  │  model · time in this session · subagents
-│   2 agents                   │
-│   1.2M · 8.4M wk · 14h · 9/14d│  stats: today · this week · time this week · active days
-│ ● Leo Park             21.7M │
-│   needs approval · Codex ·   │
-│   private project            │
-│   gpt-6.1-sol · 47m          │
-│   310K · 2.1M wk · 6h · 7/14d│
-│ ◐ Sam Rivera           12.9M │
+│ (MC) Maya Chen         48.1M │  picture with the presence dot on its corner
+│   editing · maya/tidepool 47m│  where the turn is · project (a link) · how long
+│   Claude Code · claude-opus-5-5 · 2 agents · +1 open
+│   ♪ Midnight City — M83      │
+│   ▁▃▁▅▇▂▁▃▆█▄▂▅▇ 1.2M today 2× usual   last 14 days, today in the accent colour
+│ (LP) Leo Park          21.7M │
+│   needs approval · 🔒School 1m│  a private project they named
+│   Codex · gpt-6.1-sol        │
+│ (KT) Kai Tanaka         9.3M │
+│   waiting on Kai · kai/notes 3m
+│ (AR) Ana Ruiz           112M │
+│   online · 4 sessions open   │  nothing happening in any of them
+│ (SR) Sam Rivera        12.9M │
 │   idle · OpenCode · glyphs   │
-│                              │
 │ OFFLINE                      │
 │ ○ Jules Martin  6.8M · 4h ago│
+│ ──────────────────────────── │
+│ ♪ Friends see: Dreams — Fleetwood Mac   your own song, while it's shared
 └──────────────────────────────┘
 ```
 - Online first (in a tool, then idle), then offline in one line each with "last seen".
 - What they're doing wraps onto more lines rather than being cut off.
-- **What their agent is doing (agreed with the owner 2026-11-30):** the line starts with where its turn is: **working**, or the kind of work while it's working (**reading**, **editing**, **running commands**, **on the web**, **in the browser** for Claude in Chrome, **running agents**), **needs approval** while it's asking to use a tool, and **waiting for you** once the turn is done. Subagents still running show as "2 agents" after the session time; a turn whose subagents work on in the background stays working until the last one ends. Idle wins over all of it. Only the tool's name is read to tell the kind of work, never what it was given. Each follows its own Privacy → Friends see switch (**Working or waiting**, **Kind of work**, **Subagents**, on by default). Claude Code only for now; other tools join once their hooks are checked.
-- **What they're listening to (agreed with the owner 2026-12-02):** while a song plays in Spotify or Music on their Mac, a line under what they're doing reads "♪ Midnight City — M83", also on their profile under the status line. A Spotify track is a link to `open.spotify.com/track/<id>`, built on your Mac from the track's id alone (22 letters and digits); Music tracks and Spotify podcasts and local files aren't links. It shows while idle too, never while offline or invisible. Margin listens for the notification each app posts on a track change, pause or stop, so it asks no permission, never launches either app and never contacts Spotify; it learns the song from the next change after Margin starts, and pausing, stopping or quitting the app clears it. Spotify ads are never shown. Privacy → Friends see → **What you're listening to**, on by default; with close friends only, only they see it. Music on your phone or another device doesn't show.
-- **Several projects at once (agreed with the owner 2026-11-30):** the row shows one session and "+2 more" for their other coding sessions; their profile lists each of them under the status line. The one shown is a session waiting for approval if there is one, then the coding tool they last prompted. A session in a repo they've hidden is left out entirely (not shown, not counted), so their next session shows instead of only "online". Each other session follows the same Friends see switches; a terminal or local model beside them isn't counted.
+- **What their agent is doing (agreed with the owner 2026-11-30; names and "open" 2026-12-06):** the line starts with where its turn is: **working**, or the kind of work while it's working (**reading**, **editing**, **running commands**, **on the web**, **in the browser** for Claude in Chrome, **running agents**), **needs approval** (in the idle colour) while it's asking to use a tool, and **waiting on Kai** once the turn is done (it's waiting on them, not you; your own reads **waiting for you**). After 5 minutes of waiting, or before its first prompt, a session is just **open**: it no longer comes first, and when every session is open the line reads "online · 4 sessions open". The time at the end is the session's length while working and how long it has waited or asked otherwise. Under it: tool · model · "2 agents" while subagents run · "+1 open" for their other sessions. A turn whose subagents work on in the background stays working until the last one ends. Idle wins over all of it. Only the tool's name is read to tell the kind of work, never what it was given. Each follows its own Privacy → Friends see switch (**Working or waiting**, **Kind of work**, **Subagents**, on by default). Claude Code only for now; other tools join once their hooks are checked.
+- **What they're listening to (agreed with the owner 2026-12-02; settings 2026-12-06):** while a song plays in Spotify or Music on their Mac, a line under what they're doing reads "♪ Midnight City — M83", also in their profile's Now group. A Spotify track is a link to `open.spotify.com/track/<id>`, built on your Mac from the track's id alone (22 letters and digits); Music tracks and Spotify podcasts and local files aren't links. It shows while idle too, never while offline or invisible. Margin listens for the notification each app posts on a track change, pause or stop, so it asks no permission, never launches either app and never contacts Spotify; it learns the song from the next change after Margin starts, and pausing, stopping or quitting the app clears it. Spotify ads are never shown. Privacy & Security → **Music**: **Share what you're listening to** (on by default), then **From Spotify** and **From Music**, and a box showing exactly what friends see right now. It goes wherever your activity goes (with close friends only, only they see it). So sharing is never a surprise, the foot of Friends reads "Friends see: Dreams — Fleetwood Mac" while a song is shared; clicking it opens Privacy & Security (there's no quick Hide: the setting is the switch, owner's call). Music on your phone or another device doesn't show.
+- **Several projects at once (agreed with the owner 2026-11-30):** the row shows one session and "+2 open" for their other coding sessions; their profile's Now group lists each of them. The one shown is a session asking for approval if there is one, then one working, then one waiting, then an open one; the coding tool they last prompted among equals. A session in a repo they've hidden is left out entirely (not shown, not counted), so their next session shows instead of only "online". Each other session follows the same Friends see switches; a terminal or local model beside them isn't counted.
+- **Private project names (owner, 2026-12-06):** Privacy & Security → **Project names** lists the private projects you have open (and any you've named), by repo or folder name, each with a field for the name friends see instead of "private project", with a lock before it ("🔒 School"). It's kept by GitHub repo, or without one by the folder holding `.git` (or the folder itself), and only the name is sent. Empty means "private project" again.
 - **A public repo is a link (owner's call 2026-11-30):** its owner/name on the row and in the profile opens it on GitHub in the browser; anywhere else on the row still opens the profile. Built only from a name that passed the repo check, so it can only lead to github.com; private projects are never links.
-- **Stats (agreed with the owner 2026-11-22):** one line on every online card, visible without opening anything: tokens today, tokens over the last 7 days ("wk"), time in a tool over the last 7 days (minutes under an hour, then whole hours) and how many of the last 14 days they used a tool ("9/14d"). Days follow the sender's local midnight. Each Mac works them out from its own log (the day's starting token total, and time while a tool session is open and you're not idle) and sends only the four numbers. The token numbers follow Privacy → Friends see → **tokens**, time and days follow **time**; with close friends only, everyone else gets the token numbers like the total. History from before the update isn't counted. Offline rows stay one line; the full breakdown is on their profile. No rankings or streaks.
+- **The last 14 days at a glance (owner, 2026-12-06; replaces the stats line):** tiny bars of tokens on each of the last 14 days, today in the accent colour and a day off as a flat line, then tokens today and, once today has caught up with their usual day, "a usual day" or "2× usual" (owner, 2026-12-06: usual is the median of their earlier days with any use, at least 3 of them; a day that is quiet so far says nothing, since it isn't over). Worked out on your Mac from the 14 numbers they already send; days follow the sender's local midnight. The token numbers follow Privacy → Friends see → **tokens**; with close friends only, everyone else gets them like the total. The rest is on their profile. No rankings, streaks or comparisons between friends.
 - Click a friend (online or offline), or press Return on them, to open their profile.
 - Unread messages show only on Chats (its rows and the "Chats (n)" tab), never on Friends; opening a chat from the message tab beside the strip leaves Chats underneath, so Back goes there (owner's call 2026-11-22).
 - Empty states: "No friends yet — Add someone by their GitHub handle" (with the Add tab highlighted); "Nobody's online right now".
 
-### Profile (agreed with the owner 2026-11-22)
+### Profile (agreed with the owner 2026-11-22; Now and comparisons 2026-12-06)
 ```
 ┌──────────────────────────────┐
 │ ‹                            │
-│  (◉)  Maya Chen              │  GitHub picture (initials until it loads)
-│       @maya-chen             │
-│       ● Claude Code · tidepool-ui
+│  (◉)  Maya Chen              │  GitHub picture with the presence dot
+│       @maya-chen · online    │
+│ NOW                          │
+│ ╭────────────────────────────╮
+│ │ ▣ editing             1h 12m  every open session, the first in front
+│ │   maya/tidepool-ui         │
+│ │   Claude Code · opus · 3 agents
+│ │ ▣ waiting on Maya       2m │
+│ │   🔒 Client app · Codex     │
+│ │ ♪ Midnight City — M83      │
+│ ╰────────────────────────────╯
 │ THIS WEEK                    │
 │ ╭──────╮╭──────╮╭──────╮     │
-│ │ 8.4M ││ 310  ││ 14h  │     │
+│ │ 6.1M ││ 312  ││ 14h  │     │
 │ │tokens││prompt││in tools    │
+│ │2× last│45 a day│2h a day   │
 │ ╰──────╯╰──────╯╰──────╯     │
-│ LAST 14 DAYS                 │
-│  ▁▃▁▅▇▂▁▃▆█▄▂▅▇              │  tokens per day, today in the accent colour
-│ 2 weeks ago            Today │
-│ Active 9 of the last 14 days │
-│ TODAY        Tokens · Prompts│
-│ ALL TIME     Tokens · Prompts│
-│ THIS WEEK    Sessions, Longest session, Mostly in, Model
+│ LAST 14 DAYS     average 660K│
+│  ▁▃▁▅▇▂▁▃▆█▄▂▅▇  - - - - - - │  dashed line at their average
+│  M T W T F S S M T W T F S S │  today in bold
+│ Active 12 of the last 14 days · 1.2M today · 2× usual
+│ HOW THEY WORK                │  Mostly in, Model, Sessions this week, Longest
+│                              │  session, Prompts today, Prompts and Tokens all time
 └──────────────────────────────┘
 ```
 - Opened by clicking a friend on the Friends tab, or their name in the chat header; Esc or ‹ goes back (from a chat opened here, back to the profile). No Message button (owner's call 2026-11-22): Return opens the chat, and chats are on the Chats tab.
 - Clicking your own token total at the top of the drawer opens **your** profile, exactly as friends see it: anything switched off under Privacy → Friends see says "Hidden", and while invisible it says friends see you as offline. Return does nothing there.
-- Stats laid out like a game's stat sheet, in the app's own look: grouped rows, tabular numbers, no levels, XP, ranks or comparisons between friends.
+- Stats laid out like a game's stat sheet, in the app's own look: grouped rows, tabular numbers, no levels, XP, ranks or comparisons between friends. Each number is set against their own past only: this week's tokens against the week before ("2× last week", "+30% vs last week", "same as last week"), prompts and time as a daily average, today against their usual day, the chart against their 14-day average.
 - **Prompts** count every prompt sent to a coding tool (from its prompt hook; never the text). Shell commands and local model requests don't count. **Sessions** are coding sessions started; **Longest session** is one session's time in a tool; **Mostly in** and **Model** are the tool and model with the most time this week.
 - Each group follows its Privacy → Friends see switch: tokens (today, week, the 14-day chart), **prompts** (a switch of its own, on by default), time (time, active days, sessions, longest), tool and model. With close friends only, everyone else gets the token and prompt numbers, like the token total.
 - Time, tool and model aren't counted while you're invisible or in a repo you've hidden, and a model named like one of your folders is never recorded. Counting starts with the update (no history).
@@ -248,7 +260,7 @@ Open at login ◉ · Version 0.1.x  Check for Updates
 CRASH REPORTS  Send reports [Ask after a crash ▾] · How Margin works  Show
 ```
 - **Organised like System Settings (owner's call, 2026-11-22):** your account on a card at the top, then categories with coloured icon tiles in two groups, each opening its own page of grouped cards (label left, control right, switches for on/off). The drawer is too narrow for System Settings' sidebar beside a page, so, as on iPhone, the list opens one page at a time; ‹ or Esc goes back.
-- **Pages:** **Account** (name and handle; status, the presence dot and what you're doing as close friends see it, or Invisible; token total; friends and how many are online; export your data, sign out, delete account. Plain rows like the other pages: it replaced the separate profile page, owner's call 2026-11-22); **General** (language; open with hover, click, ⌥M; token total unit or scientific notation; open at login; version and updates; crash reports; how Margin works); **Appearance** (Auto, Light, Dark; theme gallery; accent colour; custom theme); **Placement** (screen edge or menu bar; fade; reset position); **Notifications** (new messages: Margin's own alerts or macOS notifications, never both; show a preview, the name only, or for Margin's own a glow only; pause alerts; while macOS notifications are chosen but not allowed, a note and **Open System Settings**); **Privacy & Security** (invisible; Find friends; read receipts; link previews; what friends see; close friends; blocked; repo overrides); **Connected Tools**.
+- **Pages:** **Account** (name and handle; status, the presence dot and what you're doing as close friends see it, or Invisible; token total; friends and how many are online; export your data, sign out, delete account. Plain rows like the other pages: it replaced the separate profile page, owner's call 2026-11-22); **General** (language; open with hover, click, ⌥M; token total unit or scientific notation; open at login; version and updates; crash reports; how Margin works); **Appearance** (Auto, Light, Dark; theme gallery; accent colour; custom theme); **Placement** (screen edge or menu bar; fade; reset position); **Notifications** (new messages: Margin's own alerts or macOS notifications, never both; show a preview, the name only, or for Margin's own a glow only; pause alerts; while macOS notifications are chosen but not allowed, a note and **Open System Settings**); **Privacy & Security** (invisible; Find friends; read receipts; link previews; what friends see; music; project names; close friends; blocked; repo overrides); **Connected Tools**.
 - **Connected tools:** Claude Code, Codex, OpenCode, Gemini CLI, Qwen Code, Factory, CodeBuddy, Qoder, Kimi Code, Cursor, Ollama, LM Studio and the shell; tools that aren't installed are marked "not found". Ollama and LM Studio install nothing: margind watches their local servers while they're ticked (on by default when installed) and shows the model, never a project or tokens. For the rest, turning one on explains what will change ("adds a hook to ~/.claude/settings.json"), asks, backs the file up, then installs. Turning it off removes only Margin's entry. Margin's hooks print nothing into Claude's context.
 - **Crash reports (agreed with the owner 2026-11-21):** General → **Crash reports: Ask after a crash** (default) | Always send | Never send, with a line on what a report holds. margind keeps a report when it crashes (an unexpected error: it writes the report, exits, and the app restarts it), when macOS writes a crash report for Margin or margind, and for serious errors it survives (presence withheld by the privacy check, a failed token scan, keys that can't be pinned, a message that can't be decrypted, a server frame or request that fails unexpectedly, hooks that can't be updated; being offline doesn't count). A report holds the app and macOS versions, which part, what broke, the stack or crashed thread, and margind's last 50 log lines, and is scrubbed on the Mac first: paths, your and friends' handles and names, repo names, local folders, emails, URL queries and anything token-like are removed. It carries a random install id, never an account. **Freezes** are kept too (built 2026-11-22, TESTING.md Gaps §4): margind pings the app every 2 s and the app answers from its main thread; after 5 s without an answer margind samples the app's main thread from outside (`/usr/bin/sample`) and, once it's over, keeps a hang report with how long it lasted, the placement, whether the drawer was open or an alert up, the main thread's stack (no addresses or paths) and the log lines. An alert that blocks the drawer with none of it on screen for 30 s counts the same way. Not a hang: the app's main thread waiting idle, the 15 s after the Mac wakes, quitting or relaunching for an update, and an app that hasn't answered once yet; at most one sample every 10 minutes. Hangs follow errors, not crashes: they never bring up the crash alert, and wait like other errors. After a crash Margin asks once: **Send Report** / **Don't Send**, with **Always send reports**; errors that aren't crashes wait (up to 20) and go with the next report you send, or from Settings, which shows "N reports waiting · Send · Discard". On Ask, waiting errors are also asked about inside the drawer (owner's call, 2026-11-22: a quiet beta otherwise sent nothing): once the oldest has waited three hours, so a burst is one question, and at most once a day after you last answered. It's a card under the tabs, never a window or notification: **Something went wrong in the background**, the same line on what a report holds, **Send Report** / **Don't Send** / **Always send reports**, and **Show**, which lists exactly what would be sent. Don't Send discards them, so the same ones never ask again. A waiting crash is asked about the usual way and the errors go with it. Frames in stacks keep their file and line (a package's path inside node_modules, or the file's name), never the folders above. The macOS version is the real one (`sw_vers`), written as macOS's own crash reports write it. The server takes at most 64 KB per report, 30 a day per install and 100 an hour per address; new install ids share 1,000 an hour, and a hard ceiling of 5,000 an hour caps everything stored (owner's call, 2026-11-21: a flood can cost an hour of reports, never unbounded storage, so known installs are not exempt). It keeps them 90 days, and only the release token can read them (`bun run crashes`).
 - **Theme:** a gallery of ten tiles, each shown as a miniature drawer, like the Appearance tiles in System Settings. A theme sets colours, fonts and weights, corner shapes, the panel material (solid or frosted glass) and texture, and the dots' shape and colours; each has a light and a dark version, picked by **Appearance** (System, Light, Dark).
@@ -321,7 +333,9 @@ Claude Code, Codex, OpenCode, Gemini CLI, Qwen Code, Factory, CodeBuddy, Qoder, 
 | Nudges | Shake |
 | New messages | Margin's own alerts, with a preview |
 | Invisible | Off |
-| Friends see | Tool, model, repo, working or waiting, kind of work, subagents, what you're listening to, time, tokens, prompts |
+| Friends see | Tool, model, repo, working or waiting, kind of work, subagents, time, tokens, prompts |
+| Music | Share what you're listening to, from Spotify and from Music: on |
+| Project names | None (private projects read "private project") |
 | Theme | Graphite, System appearance, blue accent |
 | Audience | Everyone (not close friends only) |
 | Connected tools | Chosen during first launch |
