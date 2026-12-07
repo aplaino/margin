@@ -128,6 +128,13 @@ export function accountRoutes(
         reason: r.reason,
         createdAt: Number(r.created_at),
       })),
+      // What you've said in Global, which is public and kept as text.
+      global: (
+        await sql`SELECT text, sent_at FROM global_messages WHERE account_id = ${me.id} ORDER BY sent_at`
+      ).map((r: { text: string; sent_at: number }) => ({
+        text: r.text,
+        sentAt: Number(r.sent_at),
+      })),
       // Public keys only; private keys never leave the device.
       keys: keys ? { updatedAt: Number(keys.updated_at), oneTimePrekeys: Number(prekeys.n) } : null,
       sessions: Number(sessions.n),
@@ -143,6 +150,7 @@ export function accountRoutes(
       await tx`DELETE FROM friend_requests WHERE from_id = ${id} OR to_id = ${id}`;
       await tx`DELETE FROM blocks WHERE blocker_id = ${id} OR blocked_id = ${id}`;
       await tx`DELETE FROM reports WHERE reporter_id = ${id}`;
+      await tx`DELETE FROM global_messages WHERE account_id = ${id}`;
       await tx`DELETE FROM group_members WHERE account_id = ${id}`;
       await tx`DELETE FROM groups WHERE NOT EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = groups.id)`;
       await tx`DELETE FROM queued_messages WHERE to_id = ${id} OR from_id = ${id}`;

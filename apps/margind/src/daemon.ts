@@ -5,6 +5,8 @@ import {
   Config,
   Directory,
   Findable,
+  GlobalList,
+  GlobalMessage,
   PROTOCOL,
   type Push,
   ReporterEvent,
@@ -227,6 +229,8 @@ export async function startDaemon(options: DaemonOptions) {
           return chat.onRejected(frame.id, frame.error);
         case 'friends-changed':
           return syncFriends();
+        case 'global':
+          return push({ type: 'global', message: frame.message });
         case 'groups-changed':
           return groups.sync();
         case 'prekeys-low':
@@ -362,6 +366,12 @@ export async function startDaemon(options: DaemonOptions) {
     return store.settings();
   }
 
+  async function resynced<T>(call: Promise<T>): Promise<T> {
+    const result = await call;
+    await syncFriends().catch((e) => problem('could not refresh friends', e));
+    return result;
+  }
+
   async function handle(request: Request, socket: Socket): Promise<unknown> {
     switch (request.op) {
       case 'event': {
@@ -489,14 +499,16 @@ export async function startDaemon(options: DaemonOptions) {
         return groups.leave(request.group);
       case 'group.rename':
         return groups.rename(request.group, request.name);
+      // The server tells the other person; your own lists are refreshed here, so the Add tab
+      // shows "Requested" (or the new friend) straight away.
       case 'friend.request':
-        return api().call(null, 'POST', '/friends/requests', { handle: request.handle });
+        return resynced(api().call(null, 'POST', '/friends/requests', { handle: request.handle }));
       case 'friend.accept':
-        return api().call(null, 'POST', `/friends/requests/${request.handle}/accept`);
+        return resynced(api().call(null, 'POST', `/friends/requests/${request.handle}/accept`));
       case 'friend.decline':
-        return api().call(null, 'DELETE', `/friends/requests/${request.handle}`);
+        return resynced(api().call(null, 'DELETE', `/friends/requests/${request.handle}`));
       case 'friend.remove':
-        return api().call(null, 'DELETE', `/friends/${request.handle}`);
+        return resynced(api().call(null, 'DELETE', `/friends/${request.handle}`));
       case 'block':
         return api().call(null, 'POST', `/blocks/${request.handle}`);
       case 'unblock':
@@ -504,6 +516,16 @@ export async function startDaemon(options: DaemonOptions) {
         return api().call(BlockList, 'GET', '/blocks');
       case 'blocks':
         return api().call(BlockList, 'GET', '/blocks');
+      // Global is public: what's sent is the text itself, not ciphertext.
+      case 'global.history':
+        return { global: (await api().call(GlobalList, 'GET', '/global')).messages };
+      case 'global.send':
+        return api().call(GlobalMessage, 'POST', '/global', {
+          id: crypto.randomUUID(),
+          text: request.text,
+        });
+      case 'global.report':
+        return api().call(null, 'POST', '/global/reports', { id: request.id });
       case 'directory':
         return api().call(
           Directory,

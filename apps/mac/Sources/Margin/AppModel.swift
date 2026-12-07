@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Observation
 
-enum Tab { case friends, chats, add, settings }
+enum Tab { case friends, chats, global, add, settings }
 enum SetupStep { case welcome, guide, signIn, tools, addFriend }
 
 @Observable @MainActor
@@ -264,6 +264,20 @@ final class AppModel {
   var playing: Listening?
   // Private projects open now or named, for Settings → Privacy.
   var projects: [LocalProject] = []
+  // Global, the public room: its last 500 messages, and when you last sent one (slow mode).
+  var globalMessages: [GlobalMessage] = []
+  var globalSentAt: Date?
+
+  func sendGlobal(_ text: String) {
+    globalSentAt = .now
+    request("global.send", ["text": text])
+  }
+
+  private func receiveGlobal(_ message: GlobalMessage) {
+    guard !globalMessages.contains(where: { $0.id == message.id }) else { return }
+    globalMessages.append(message)
+    if globalMessages.count > 500 { globalMessages.removeFirst(globalMessages.count - 500) }
+  }
 
   // The song friends see now, after your settings: none while invisible or switched off.
   var sharedSong: Listening? {
@@ -331,6 +345,7 @@ final class AppModel {
       if let selected, !r.contains(where: { $0.handle == selected }) { self.selected = nil }
       readOpenChat()
     case .requests(let r): requests = r
+    case .global(let message): receiveGlobal(message)
     case .message(let message):
       var list = conversations[message.peer] ?? []
       if let index = list.firstIndex(where: { $0.id == message.id }) {
@@ -371,6 +386,8 @@ final class AppModel {
       if ok, let handle = data?.handle, let number = data?.safety { safety[handle] = number }
       if ok, op == "reports.list" { waitingReports = data?.reports ?? [] }
       if ok, op == "projects" { projects = data?.projects ?? [] }
+      if ok, op == "global.history" { globalMessages = Array((data?.global ?? []).suffix(500)) }
+      if !ok, op == "global.send" { globalSentAt = nil }
       // Only the answer to what's in the field now; an older search can answer late.
       if ok, op == "search", let query = data?.query, query == searchQuery {
         searchResults = data?.messages ?? []
@@ -637,8 +654,10 @@ final class AppModel {
     tab = next
   }
 
+  // The tabs in order; Global only when it's shown.
+  var tabs: [Tab] { prefs.showGlobal ? [.friends, .chats, .global, .add, .settings] : [.friends, .chats, .add, .settings] }
+
   func cycleTab(_ delta: Int) {
-    let tabs: [Tab] = [.friends, .chats, .add, .settings]
     let index = tabs.firstIndex(of: tab) ?? 0
     showTab(tabs[(index + delta + tabs.count) % tabs.count])
   }

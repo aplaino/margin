@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 
 // Moving around the drawer with the keyboard.
 extension DrawerController {
-  // ↑/↓ through friends or chats, Return to chat, Tab or ⌘1–4 between tabs. On Add and Settings ↑/↓
+  // ↑/↓ through friends or chats, Return to chat, Tab or ⌘1–5 between tabs. On Add and Settings ↑/↓
   // outline a control, Space or Return presses it and ←/→ change it. In a chat, ↑ from an
   // empty field outlines your last message and ⌘C copies it. ⌘F searches chats and ⌘N starts
   // one. While you're typing in a field, keys stay with the field (but for ↑/↓ and Return under
@@ -22,8 +22,8 @@ extension DrawerController {
         if key == "f" { model.searchChats() } else { model.startNewChat() }
         return true
       }
-      guard let digit = key.flatMap(Int.init), (1...4).contains(digit) else { return false }
-      model.showTab([.friends, .chats, .add, .settings][digit - 1])
+      guard let digit = key.flatMap(Int.init), (1...model.tabs.count).contains(digit) else { return false }
+      model.showTab(model.tabs[digit - 1])
       return true
     }
     guard !model.needsSetup, !model.showGuide else { return false }

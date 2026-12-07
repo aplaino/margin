@@ -2200,6 +2200,34 @@
         }
       }
     },
+    "Ask %@ to be friends" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir a %@ que sea tu amigo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请 %@ 加为好友"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に友達リクエストを送る"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αίτημα φιλίας στον/στην %@"
+          }
+        }
+      }
+    },
     "Ask after a crash" : {
       "localizations" : {
         "el" : {
@@ -2588,6 +2616,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要屏蔽 %@ 吗？"
+          }
+        }
+      }
+    },
+    "Block @%@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear a @%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏蔽 @%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "@%@ をブロック"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποκλεισμός @%@"
           }
         }
       }
@@ -5224,6 +5280,62 @@
         }
       }
     },
+    "Global" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全球"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グローバル"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παγκόσμια"
+          }
+        }
+      }
+    },
+    "Global is one public room for everyone on Margin, beside Chats. It never sends notifications." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global es una sala pública para todos en Margin, junto a Chats. Nunca envía notificaciones."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“全球”是 Margin 上所有人共用的公开聊天室，位于“聊天”旁边。它从不发送通知。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グローバルは Margin の全員が使える公開ルームで、チャットの隣にあります。通知は一切送られません。"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η Παγκόσμια είναι ένας δημόσιος χώρος για όλους στο Margin, δίπλα στις Συνομιλίες. Δεν στέλνει ποτέ ειδοποιήσεις."
+          }
+        }
+      }
+    },
     "Glow only" : {
       "localizations" : {
         "el" : {
@@ -6947,6 +7059,34 @@
         }
       }
     },
+    "Message everyone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe a todos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给所有人发消息"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全員にメッセージ"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μήνυμα σε όλους"
+          }
+        }
+      }
+    },
     "Messages" : {
       "localizations" : {
         "el" : {
@@ -7699,6 +7839,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂时没有其他人可显示。"
+          }
+        }
+      }
+    },
+    "Nobody has said anything yet. Say hello." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha dicho nada todavía. Saluda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有人发言。打个招呼吧。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ誰も発言していません。あいさつしてみましょう。"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κανείς δεν έχει πει τίποτα ακόμα. Πες ένα γεια."
           }
         }
       }
@@ -9048,6 +9216,34 @@
         }
       }
     },
+    "Public: anyone on Margin can read this. It isn’t end-to-end encrypted." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Público: cualquiera en Margin puede leerlo. No está cifrado de extremo a extremo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公开：Margin 上的任何人都能看到。它没有端到端加密。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開：Margin の誰でも読めます。エンドツーエンドで暗号化されていません。"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δημόσιο: όποιος είναι στο Margin μπορεί να το διαβάσει. Δεν έχει κρυπτογράφηση από άκρο σε άκρο."
+          }
+        }
+      }
+    },
     "Purple" : {
       "localizations" : {
         "el" : {
@@ -9691,6 +9887,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要举报 %@ 吗？"
+          }
+        }
+      }
+    },
+    "Report Message" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denunciar mensaje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "举报消息"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージを報告"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναφορά μηνύματος"
+          }
+        }
+      }
+    },
+    "Reported. Thank you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denunciado. Gracias."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已举报。谢谢。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告しました。ありがとうございます。"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναφέρθηκε. Ευχαριστούμε."
           }
         }
       }
@@ -10788,6 +11040,34 @@
         }
       }
     },
+    "Show Global" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Global"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示“全球”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グローバルを表示"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εμφάνιση Παγκόσμιας"
+          }
+        }
+      }
+    },
     "Show Margin" : {
       "localizations" : {
         "el" : {
@@ -11120,6 +11400,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳过"
+          }
+        }
+      }
+    },
+    "Slow down: one message every 5 seconds" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más despacio: un mensaje cada 5 segundos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "慢一点：每 5 秒只能发一条消息"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゆっくり：5秒に1件までです"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πιο αργά: ένα μήνυμα κάθε 5 δευτερόλεπτα"
+          }
+        }
+      }
+    },
+    "Slow mode: you can send again in %llds" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo lento: puedes volver a enviar en %lld s"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "慢速模式：%lld 秒后可再次发送"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スローモード：%lld 秒後に送信できます"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αργή λειτουργία: μπορείς να στείλεις ξανά σε %lld δ"
           }
         }
       }

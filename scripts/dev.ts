@@ -318,6 +318,16 @@ for (const { bot } of bots.filter((b) => !b.bot.pending)) {
 you.close();
 await Bun.sleep(1500);
 
+// A few lines in Global, so the tab has something in it.
+const GLOBAL_LINES = [
+  'anyone else on opus today?',
+  'shipped the sync fix finally',
+  'what are people building this week?',
+];
+for (const [i, { c }] of bots.slice(0, GLOBAL_LINES.length).entries()) {
+  await c.request({ op: 'global.send', text: GLOBAL_LINES[i] }).catch(() => {});
+}
+
 for (const { bot, c } of bots) {
   if (bot.listening) await c.request({ op: 'listening', listening: bot.listening });
   if (bot.names) await c.request({ op: 'settings.set', settings: { projectNames: bot.names } });

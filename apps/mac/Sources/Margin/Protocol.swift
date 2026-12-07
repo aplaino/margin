@@ -181,6 +181,16 @@ struct SelfInfo: Codable, Equatable {
   }
 }
 
+// A message in Global, the public room. `from` is a handle; not end-to-end encrypted.
+struct GlobalMessage: Codable, Equatable, Identifiable {
+  var id: String
+  var from: String
+  var name: String?
+  var text: String
+  var sentAt: Double
+  var displayName: String { name ?? from }
+}
+
 // A private project open now or already named. `key` and `label` stay on this Mac.
 struct LocalProject: Decodable, Equatable, Identifiable {
   var key: String
@@ -204,6 +214,8 @@ struct ResultData: Decodable {
   var reports: [WaitingReport]?
   // Private projects to name in Settings.
   var projects: [LocalProject]?
+  // Global's history, oldest first.
+  var global: [GlobalMessage]?
   // Messages found by search on the Chats tab, and what was searched for.
   var query: String?
   var messages: [ChatMessage]?
@@ -236,6 +248,7 @@ enum Push {
   case tools([ToolState])
   case roster([Friend])
   case requests(Requests)
+  case global(GlobalMessage)
   case message(ChatMessage)
   case history(with: String, messages: [ChatMessage])
   // The newest message in each chat, most recent first.
@@ -263,6 +276,7 @@ enum Push {
   private struct ToolsPayload: Decodable { var tools: [ToolState] }
   private struct RosterPayload: Decodable { var friends: [Friend] }
   private struct RequestsPayload: Decodable { var requests: Requests }
+  private struct GlobalPayload: Decodable { var message: GlobalMessage }
   private struct MessagePayload: Decodable { var message: ChatMessage }
   private struct ChatsPayload: Decodable { var chats: [ChatMessage] }
   private struct GroupsPayload: Decodable { var groups: [GroupInfo] }
@@ -297,6 +311,7 @@ enum Push {
     case "tools": return payload(ToolsPayload.self).map { .tools($0.tools) }
     case "roster": return payload(RosterPayload.self).map { .roster($0.friends) }
     case "requests": return payload(RequestsPayload.self).map { .requests($0.requests) }
+    case "global": return payload(GlobalPayload.self).map { .global($0.message) }
     case "message": return payload(MessagePayload.self).map { .message($0.message) }
     case "history": return payload(HistoryPayload.self).map { .history(with: $0.with, messages: $0.messages) }
     case "chats": return payload(ChatsPayload.self).map { .chats($0.chats) }

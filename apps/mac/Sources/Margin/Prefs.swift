@@ -29,6 +29,8 @@ final class Prefs {
   }
   // In a corner, whether a new message's tab slides out of it or the corner only glows.
   var cornerPeek: Bool { didSet { defaults.set(cornerPeek, forKey: "cornerPeek") } }
+  // The Global tab, the public room for everyone on Margin.
+  var showGlobal: Bool { didSet { defaults.set(showGlobal, forKey: "showGlobal") } }
   var style: ThemeStyle { didSet { defaults.set(style.rawValue, forKey: "style") } }
   // Your changes for the Custom theme.
   var customTheme: CustomTheme {
@@ -95,6 +97,7 @@ final class Prefs {
     position = defaults.object(forKey: "position") as? Double
     corner = defaults.string(forKey: "corner")
     cornerPeek = defaults.object(forKey: "cornerPeek") as? Bool ?? true
+    showGlobal = defaults.object(forKey: "showGlobal") as? Bool ?? true
     style = ThemeStyle(rawValue: defaults.string(forKey: "style") ?? "") ?? .graphite
     customTheme =
       defaults.data(forKey: "customTheme").flatMap { try? JSONDecoder().decode(CustomTheme.self, from: $0) }

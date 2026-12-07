@@ -1,4 +1,5 @@
 import {
+  GLOBAL_EVERY_MS,
   GROUP_MAX,
   Handle,
   type PublicPresence,
@@ -43,6 +44,9 @@ export function rateLimits() {
     group: limiter(60 * GROUP_MAX, 60_000),
     // Making groups and adding or removing members.
     groups: limiter(60, 60 * 60_000),
+    // Global's slow mode: one message every 5 seconds, and at most 120 an hour.
+    global: limiter(1, GLOBAL_EVERY_MS),
+    globalHour: limiter(120, 60 * 60_000),
   };
 }
 export type Limits = ReturnType<typeof rateLimits>;
