@@ -344,7 +344,7 @@ h3 {
 }
 .tabs {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   margin-top: 10px;
   font-size: 12px;
   color: #a1a1a6;
@@ -371,8 +371,94 @@ h3 {
 .friends li:first-child {
   background: rgba(255, 255, 255, 0.07);
 }
-.friends li .dot {
-  margin-top: 6px;
+.friends li {
+  align-items: flex-start;
+}
+.avatar {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #fff;
+  background: #0a84ff;
+}
+.avatar.a2 {
+  background: #30a46c;
+}
+.avatar.a3 {
+  background: #bf5af2;
+}
+.avatar.a4 {
+  background: #ff9f0a;
+}
+.avatar .dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  box-shadow: 0 0 0 2px #232325;
+}
+.friends .turn {
+  display: flex;
+  gap: 4px;
+}
+.friends .turn time {
+  margin-left: auto;
+  padding-left: 6px;
+  font-size: 10.5px;
+  color: #8e8e93;
+}
+.st-work {
+  color: var(--green);
+}
+.st-ask {
+  color: var(--amber);
+}
+.st-wait {
+  color: #409cff;
+}
+.st-open {
+  color: #a1a1a6;
+}
+.friends .glance {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0;
+}
+.spark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 16px;
+}
+.spark i {
+  width: 3px;
+  border-radius: 1px;
+  background: rgba(10, 132, 255, 0.5);
+}
+.spark i.today {
+  background: #0a84ff;
+}
+.spark i.off {
+  height: 1.5px;
+  background: rgba(142, 142, 147, 0.5);
+}
+.spark.big {
+  gap: 4px;
+  height: 50px;
+}
+.spark.big i {
+  width: 9px;
+  border-radius: 2px;
 }
 .friends li div {
   flex: 1;
@@ -474,6 +560,92 @@ h3 {
 }
 .tile h3 {
   margin-top: 26px;
+}
+.tiles.light .tile {
+  background: var(--paper-2);
+}
+.glance-section .tiles {
+  margin-top: 50px;
+}
+.states-art {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.states-art .st-work {
+  color: #248a3d;
+}
+.states-art .st-ask {
+  color: #b27800;
+}
+.states-art .st-wait {
+  color: #0066cc;
+}
+.states-art .st-open {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.spark-art {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+}
+.spark-art b {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.song-art {
+  display: flex;
+  align-items: center;
+}
+.song {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.song b {
+  font-size: 17px;
+}
+.song i {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.global-art {
+  max-width: 420px;
+  margin: 46px auto 0;
+  text-align: left;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+}
+.global-art p {
+  padding: 10px 16px;
+  color: #f5f5f7;
+}
+.global-art p.public {
+  font-size: 12px;
+  color: #a1a1a6;
+  background: rgba(255, 255, 255, 0.07);
+}
+.global-art time {
+  margin-left: 8px;
+  font-size: 11px;
+  color: #8e8e93;
 }
 .tile p {
   margin-top: 10px;
@@ -662,79 +834,183 @@ h3 {
   --tl: rgba(0, 0, 0, 0.12);
 }
 .theme-row[data-mode="dark"] .t-graphite {
-  --tb: #1c1c1e;
+  --tb: #1e1e20;
   --tt: #f5f5f7;
   --ts: #a1a1a6;
   --tl: rgba(255, 255, 255, 0.12);
 }
+/* Always dark: navy, cool blue-grey text, a moonlit mint. */
+.t-midnight {
+  --tb: #0a1020;
+  --tt: #e6ecff;
+  --ts: #9aa7c7;
+  --tl: rgba(120, 150, 255, 0.22);
+}
+.t-midnight .dot.on {
+  background: #5ee6b5;
+}
+.t-glass .mini,
+.t-modern .mini {
+  position: relative;
+  overflow: hidden;
+}
 .t-glass .mini {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  --tr: 14px;
+  --tr: 16px;
 }
 .theme-row[data-mode="light"] .t-glass {
   --tb:
-    linear-gradient(140deg, rgba(255, 255, 255, 0.75), rgba(230, 236, 248, 0.6)),
+    linear-gradient(rgba(250, 250, 252, 0.62), rgba(250, 250, 252, 0.62)),
     linear-gradient(140deg, #b6c4e3, #e9c7d6);
-  --tt: rgba(0, 0, 0, 0.88);
-  --ts: rgba(0, 0, 0, 0.62);
-  --tl: rgba(0, 0, 0, 0.12);
+  --tt: rgba(0, 0, 0, 0.9);
+  --ts: rgba(0, 0, 0, 0.64);
+  --tl: rgba(255, 255, 255, 0.85);
 }
 .theme-row[data-mode="dark"] .t-glass {
   --tb:
-    linear-gradient(140deg, rgba(30, 30, 40, 0.55), rgba(20, 20, 26, 0.7)),
+    linear-gradient(rgba(36, 36, 42, 0.6), rgba(36, 36, 42, 0.6)),
     linear-gradient(140deg, #3d4b78, #6b3c5a);
   --tt: #fff;
-  --ts: rgba(255, 255, 255, 0.72);
-  --tl: rgba(255, 255, 255, 0.2);
+  --ts: rgba(255, 255, 255, 0.76);
+  --tl: rgba(255, 255, 255, 0.26);
 }
+/* Today's glass: clearer, a bright rim, very round. */
+.t-modern .mini {
+  --tr: 26px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+}
+.theme-row[data-mode="light"] .t-modern {
+  --tb:
+    linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)),
+    linear-gradient(140deg, #7fb8ff, #ffb38a);
+  --tt: rgba(0, 0, 0, 0.9);
+  --ts: rgba(0, 0, 0, 0.7);
+  --tl: rgba(255, 255, 255, 0.6);
+}
+.theme-row[data-mode="dark"] .t-modern {
+  --tb:
+    linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+    linear-gradient(140deg, #2b6cd4, #b4543a);
+  --tt: #fff;
+  --ts: rgba(255, 255, 255, 0.84);
+  --tl: rgba(255, 255, 255, 0.25);
+}
+/* A printed page: cream with a grain, serif throughout. */
 .t-paper .mini {
-  --th: "New York", "Iowan Old Style", Georgia, serif;
-  --tr: 10px;
+  --tf: "New York", "Iowan Old Style", Georgia, serif;
+  --tr: 6px;
+  background-image: radial-gradient(var(--grain) 0.7px, transparent 0.8px);
+  background-size: 3px 3px;
 }
 .theme-row[data-mode="light"] .t-paper {
-  --tb: #f7f3ea;
-  --tt: #2b2722;
-  --ts: #665e54;
-  --tl: #d9d0bf;
+  --tb: #f4eee0;
+  --tt: #2a241d;
+  --ts: #5e5448;
+  --tl: rgba(60, 45, 30, 0.3);
+  --grain: rgba(90, 70, 40, 0.1);
 }
 .theme-row[data-mode="dark"] .t-paper {
-  --tb: #23201c;
-  --tt: #ede6da;
-  --ts: #b5ac9e;
-  --tl: rgba(255, 255, 255, 0.12);
+  --tb: #2a241d;
+  --tt: #efe6d4;
+  --ts: #c2b49c;
+  --tl: rgba(255, 240, 210, 0.2);
+  --grain: rgba(255, 240, 210, 0.06);
 }
+/* A phosphor screen with scanlines; light is Terminal's Man Page. */
 .t-terminal .mini {
   --tf: var(--mono);
-  --tr: 3px;
+  --tr: 2px;
+}
+.t-terminal .dot {
+  border-radius: 1px;
 }
 .theme-row[data-mode="light"] .t-terminal {
-  --tb: #fafaf7;
-  --tt: #1f2328;
-  --ts: #57606a;
-  --tl: rgba(0, 0, 0, 0.14);
+  --tb: #fdf3be;
+  --tt: #1a1a1a;
+  --ts: #4a4636;
+  --tl: rgba(0, 0, 0, 0.35);
 }
 .theme-row[data-mode="dark"] .t-terminal {
-  --tb: #0c0e10;
-  --tt: #d7dde2;
-  --ts: #8e9aa4;
-  --tl: rgba(255, 255, 255, 0.14);
+  --tb:
+    repeating-linear-gradient(0deg, rgba(90, 255, 120, 0.05) 0 1px, transparent 1px 3px), #040804;
+  --tt: #b9f6b2;
+  --ts: #79d873;
+  --tl: rgba(90, 255, 120, 0.35);
+}
+.theme-row[data-mode="dark"] .t-terminal .dot.on {
+  background: #5dff7a;
 }
 .t-contrast .mini {
-  --tw: 700;
-  --bw: 1.5px;
+  --tw: 800;
+  --bw: 2px;
+}
+.t-contrast .dot.on {
+  background: transparent;
+  border: 2px solid var(--green);
 }
 .theme-row[data-mode="light"] .t-contrast {
   --tb: #fff;
   --tt: #000;
-  --ts: #282828;
-  --tl: rgba(0, 0, 0, 0.7);
+  --ts: #1e1e1e;
+  --tl: #000;
 }
 .theme-row[data-mode="dark"] .t-contrast {
   --tb: #000;
   --tt: #fff;
-  --ts: #e6e6e6;
-  --tl: rgba(255, 255, 255, 0.7);
+  --ts: #ebebeb;
+  --tl: #fff;
+}
+/* Mac OS 8 platinum: bevels, black outlines, square. */
+.t-classic .mini {
+  --tr: 2px;
+  --tw: 800;
+}
+.t-classic .dot {
+  border-radius: 1px;
+}
+.theme-row[data-mode="light"] .t-classic .mini {
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #888;
+}
+.theme-row[data-mode="light"] .t-classic {
+  --tb: #dddddd;
+  --tt: #000;
+  --ts: #333;
+  --tl: #000;
+}
+.theme-row[data-mode="dark"] .t-classic .mini {
+  box-shadow:
+    inset 1px 1px 0 #777,
+    inset -1px -1px 0 #222;
+}
+.theme-row[data-mode="dark"] .t-classic {
+  --tb: #4a4a4a;
+  --tt: #f0f0f0;
+  --ts: #d0d0d0;
+  --tl: #000;
+}
+/* Aqua gel: pinstripes and a shine across the top. */
+.t-gel .mini {
+  --tr: 14px;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 22%),
+    repeating-linear-gradient(0deg, var(--pin) 0 1px, transparent 1px 2px);
+}
+.theme-row[data-mode="light"] .t-gel {
+  --tb: #ececec;
+  --tt: #000;
+  --ts: #4f4f4f;
+  --tl: rgba(0, 0, 0, 0.3);
+  --pin: rgba(0, 0, 0, 0.05);
+}
+.theme-row[data-mode="dark"] .t-gel {
+  --tb: #2e2f34;
+  --tt: #f0f0f2;
+  --ts: #b9b9bf;
+  --tl: rgba(255, 255, 255, 0.2);
+  --pin: rgba(255, 255, 255, 0.04);
 }
 
 /* Tools */
