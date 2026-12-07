@@ -36,6 +36,8 @@ final class DrawerController {
   // presence arrives every few seconds) doesn't render it again.
   var lastMenuBarLook: MenuBarLook?
   var welcome: WelcomeWindow?
+  // First launch: the bubble pointing at where Margin lives, until the drawer opens.
+  var callout: Callout?
   var strandedCheck: Timer?
   var lastDesktops: [[Int]] = []
 
@@ -150,22 +152,35 @@ final class DrawerController {
     }
   }
 
-  // First launch: say where Margin lives, then open the drawer there with the strip or menu
-  // bar item pulsing, and carry on setup inside it (the welcome page is already done).
+  // First launch: say where Margin lives (the menu bar unless you pick the screen edge), then
+  // point at it with a bubble until you open the drawer there, where setup carries on (the
+  // welcome page is already done).
   func showWelcome() {
+    model.prefs.menuBar = true
     let window = WelcomeWindow(model: model) { [weak self] in
       guard let self else { return }
       self.model.prefs.welcomed = true
       self.welcome = nil
       if self.model.setupStep == .welcome { self.model.setupStep = .guide }
       // Give a new menu bar item a moment to take its place.
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-        self?.expand(byHover: false, focus: true)
-        self?.model.pulse += 1
-      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.pointAtMargin() }
     }
     welcome = window
     window.show()
+  }
+
+  // The bubble under the menu bar item or beside the strip; if neither is on screen, the
+  // drawer just opens.
+  func pointAtMargin() {
+    model.pulse += 1
+    let anchor: NSRect? =
+      inMenuBar ? statusItem?.button?.window?.frame : (strip.isVisible ? strip.frame : nil)
+    guard let anchor else { return expand(byHover: false, focus: true) }
+    let bubble = Callout(
+      model: model, anchor: anchor, below: inMenuBar, leftEdge: model.prefs.edge == "left"
+    ) { [weak self] in self?.expand(byHover: false, focus: true) }
+    callout = bubble
+    bubble.show()
   }
 
   // Re-applies settings that affect the windows whenever they change.
@@ -618,6 +633,8 @@ final class DrawerController {
     repairDesktops()
     openedByHover = byHover
     model.peek = nil
+    callout?.close()
+    callout = nil
     model.expanded = true
     slideIn(panel, to: panelFrame(on: screen))
     statusItem?.button?.highlight(true)

@@ -298,21 +298,24 @@ CRASH REPORTS  Send reports [Ask after a crash ▾] · How Margin works  Show
 
 ## 6. First launch
 
-A strip at the screen edge or a few dots in the menu bar are easy to miss, so the first time Margin runs it opens a **welcome window** in the middle of the screen (the only window it ever opens on its own; agreed with the owner 2026-11-21): the icon, "Welcome to Margin", one line on what it does, and **Where should it live?** with two picture tiles, **Screen edge** (default) and **Menu bar** (beside the notch), noting it can be changed in Settings. **Get started** (or closing the window) opens the drawer where Margin now lives, with the strip or menu bar item pulsing, and setup carries on inside it from step 2. People who finished setup before this existed never see it.
+A few dots in the menu bar or a strip at the screen edge are easy to miss, so the first time Margin runs it opens a **welcome window** in the middle of the screen (the only window it ever opens on its own; agreed with the owner 2026-11-21, reworked 2026-12-07): the icon, "Welcome to Margin", one line on what it does, and **Where should it live?** with two picture tiles, **Menu bar** (beside the notch; preselected and marked **Recommended** for new installs, since it's the easiest to find) and **Screen edge**, noting it can be changed in Settings. Under them, a note on why macOS may have asked about opening it (the beta isn't notarized yet; Margin is open source and asks before changing anything). People who finished setup before this existed never see it, and nobody's placement changes on update.
 
-The rest is shown inside the expanded drawer:
+**Get started** (or closing the window) doesn't open anything yet: a **callout** hangs under the menu bar item (or beside the strip, pointing at it) in the accent colour: "Margin lives up here. Click the dots to open it. Or press ⌥M from anywhere. Setup carries on inside." The item pulses once. It stays until the drawer opens (clicking the callout opens it too), so the first thing people do is find Margin where it'll be from then on.
+
+The rest is shown inside the expanded drawer, each page marked "Step n of 4":
 
 ```
-1. Welcome          2. Sign in                3. Connect tools           4. Add friends
-Margin shows what   Enter this code on        ☑ Claude Code              [ github handle ] [Send]
-your friends are    github.com/login/device   ☑ Codex
-building, right     ┌──────────┐              ☐ OpenCode (not found)     Skip for now
-here at the edge.   │ ABCD-1234│              ☐ Shell (zsh)
-[Get started]       └──────────┘              [Continue]
-                    (browser opens)
+1. How Margin works    2. Sign in             3. Connect tools        4. Add friends       You're set
+five short pages:      Enter this code on     ☑ Claude Code           [ github handle ]    ✓ where Margin lives
+where it lives,        github.com/login/      ☑ Codex                 [Send]               ⌥M from anywhere
+opening it, a          device                 ☐ OpenCode (not found)                       the gear is Settings
+friend's card,         ┌──────────┐           ☐ Shell (zsh)           [Continue]           opens at login
+talking, what          │ ABCD-1234│           [Continue]                                   [Start using Margin]
+friends see            └──────────┘
 ```
+- The guide (also in Settings any time) follows the placement: "In your menu bar" with a picture of the dots by the notch, or "On the edge of your screen" with the strip. Its pages: where Margin lives; opening it (click the dots, or hover over or click the strip; ⌥M; the keys); a friend's card (working in green, approval in amber, waiting in the accent, the project, tool, model, song and last 14 days); talking (chats and groups, end-to-end encrypted, nudges, Global); what friends see.
 - Tools that aren't installed are shown as "not found" and can't be enabled.
-- After step 4 the drawer collapses to the strip.
+- **You're set** says where Margin lives and how to open it, ⌥M, that the gear is Settings, and that Margin opens at login; **Start using Margin** ends setup on Friends.
 
 ## 7. States
 

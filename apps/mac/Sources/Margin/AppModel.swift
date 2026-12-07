@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 enum Tab { case friends, chats, global, add, settings }
-enum SetupStep { case welcome, guide, signIn, tools, addFriend }
+enum SetupStep { case welcome, guide, signIn, tools, addFriend, done }
 
 @Observable @MainActor
 final class AppModel {

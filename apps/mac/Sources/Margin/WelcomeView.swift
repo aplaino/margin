@@ -1,9 +1,10 @@
 import AppKit
 import SwiftUI
 
-// The one window Margin opens on its own, on first launch only: a strip at the screen edge or
-// a few dots in the menu bar are easy to miss, so this says where Margin lives and lets you
-// pick. Getting started (or closing it) opens the drawer right there, where setup carries on.
+// The one window Margin opens on its own, on first launch only: a few dots in the menu bar or a
+// strip at the screen edge are easy to miss, so this says where Margin lives (the menu bar
+// unless you pick the edge) and why macOS may have asked about opening it. Getting started (or
+// closing it) points at Margin with a bubble; opening it there carries on setup.
 @MainActor
 final class WelcomeWindow: NSObject, NSWindowDelegate {
   private let window: NSWindow
@@ -13,7 +14,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate {
   init(model: AppModel, onDone: @escaping () -> Void) {
     self.onDone = onDone
     window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 440, height: 470),
+      contentRect: NSRect(x: 0, y: 0, width: 440, height: 540),
       styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
     super.init()
     window.titlebarAppearsTransparent = true
@@ -53,12 +54,18 @@ struct WelcomeView: View {
 
       Text("Where should it live?").font(.system(size: 13, weight: .semibold)).padding(.top, 26)
       HStack(spacing: 14) {
+        place("Menu bar", "A few dots at the top right, beside the notch. Easiest to find.", menuBar: true)
         place("Screen edge", "A thin strip on the right edge. Drag it anywhere.", menuBar: false)
-        place("Menu bar", "A few dots beside the notch, at the top right.", menuBar: true)
       }
       .padding(.top, 10)
       Text("You can change this any time in Settings.").font(.system(size: 11)).foregroundStyle(.tertiary)
         .padding(.top, 10)
+      Text("If macOS asked whether to open Margin, that’s because this beta isn’t notarized by Apple yet. Margin is open source, and it asks before changing anything on your Mac.")
+        .font(.system(size: 11)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.4)))
+        .padding(.top, 16)
 
       Spacer(minLength: 18)
       Button(action: onStart) {
@@ -69,7 +76,7 @@ struct WelcomeView: View {
       .keyboardShortcut(.defaultAction)
     }
     .padding(.horizontal, 32).padding(.top, 38).padding(.bottom, 28)
-    .frame(width: 440, height: 470)
+    .frame(width: 440, height: 540)
   }
 
   private func place(_ title: LocalizedStringResource, _ detail: LocalizedStringResource, menuBar: Bool) -> some View {
@@ -79,7 +86,14 @@ struct WelcomeView: View {
     } label: {
       VStack(spacing: 8) {
         PlacementPicture(menuBar: menuBar).frame(height: 78)
-        Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.primary)
+        HStack(spacing: 5) {
+          Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.primary)
+          if menuBar {
+            Text("Recommended").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(theme.onAccent)
+              .padding(.horizontal, 5).padding(.vertical, 1.5)
+              .background(Capsule().fill(theme.accent))
+          }
+        }
         Text(detail).font(.system(size: 11)).foregroundStyle(.secondary).multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
       }
