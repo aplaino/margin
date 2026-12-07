@@ -895,3 +895,81 @@ describe('account', () => {
     expect((await api.user('maya')).handle).toBe('maya');
   });
 });
+
+describe('global', () => {
+  const said =
+    (text: string) =>
+    (f: ServerFrame): f is Frame<'global'> =>
+      f.t === 'global' && f.message.text === text;
+
+  test('a message reaches everyone online, friends or not, and stays in the history', async () => {
+    const maya = await api.user('maya', 'Maya Chen');
+    const stranger = await api.user('stranger');
+    const socket = await stranger.connect();
+    const own = await maya.connect();
+    const sent = await maya.call('/global', { body: { id: uuid(), text: 'hello everyone' } });
+    expect(sent.status).toBe(200);
+    expect(sent.body).toMatchObject({ from: 'maya', name: 'Maya Chen', text: 'hello everyone' });
+    expect((await socket.next(said('hello everyone'))).message.from).toBe('maya');
+    await own.next(said('hello everyone'));
+    const history = (await stranger.call('/global')).body.messages;
+    expect(history.map((m: { text: string }) => m.text)).toEqual(['hello everyone']);
+  });
+
+  test('slow mode: one message every 5 seconds', async () => {
+    const maya = await api.user('maya');
+    expect((await maya.call('/global', { body: { id: uuid(), text: 'one' } })).status).toBe(200);
+    const again = await maya.call('/global', { body: { id: uuid(), text: 'two' } });
+    expect(again.status).toBe(429);
+    expect(again.body.error).toBe('slow down');
+  });
+
+  test('one line of up to 500 characters', async () => {
+    const maya = await api.user('maya');
+    for (const text of ['', 'a\nb', 'x'.repeat(501), 'a‮b']) {
+      expect((await maya.call('/global', { body: { id: uuid(), text } })).status).toBe(400);
+    }
+  });
+
+  test('blocking hides messages both ways, live and in the history', async () => {
+    const maya = await api.user('maya');
+    const troll = await api.user('troll');
+    await maya.call('/blocks/troll', { method: 'POST' });
+    const mayaSocket = await maya.connect();
+    const trollSocket = await troll.connect();
+    await troll.call('/global', { body: { id: uuid(), text: 'from troll' } });
+    await maya.call('/global', { body: { id: uuid(), text: 'from maya' } });
+    expect(await mayaSocket.unexpected(said('from troll'))).toEqual([]);
+    expect(await trollSocket.unexpected(said('from maya'))).toEqual([]);
+    const texts = (who: typeof maya) =>
+      who.call('/global').then((r) => r.body.messages.map((m: { text: string }) => m.text));
+    expect(await texts(maya)).toEqual(['from maya']);
+    expect(await texts(troll)).toEqual(['from troll']);
+  });
+
+  test('only the newest 500 are kept', async () => {
+    const maya = await api.user('maya');
+    const account = (await api.sql`SELECT id FROM accounts WHERE handle = 'maya'`)[0].id;
+    for (let i = 0; i < 500; i++) {
+      await api.sql`INSERT INTO global_messages ${api.sql({ id: uuid(), account_id: account, text: `old ${i}`, sent_at: i + 1 })}`;
+    }
+    await maya.call('/global', { body: { id: uuid(), text: 'newest' } });
+    const messages = (await maya.call('/global')).body.messages;
+    expect(messages.length).toBe(500);
+    expect(messages[0].text).toBe('old 1');
+    expect(messages.at(-1).text).toBe('newest');
+  });
+
+  test('a report keeps the words; deleting your account deletes what you said', async () => {
+    const maya = await api.user('maya');
+    const leo = await api.user('leo');
+    const id = uuid();
+    await maya.call('/global', { body: { id, text: 'something rude' } });
+    expect((await leo.call('/global/reports', { body: { id } })).status).toBe(200);
+    expect((await leo.call('/global/reports', { body: { id: uuid() } })).status).toBe(404);
+    const [report] = await api.sql`SELECT reason FROM reports`;
+    expect(report.reason).toBe('Global message: something rude');
+    await maya.call('/me', { method: 'DELETE' });
+    expect((await leo.call('/global')).body.messages).toEqual([]);
+  });
+});

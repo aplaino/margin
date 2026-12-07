@@ -189,6 +189,8 @@ describe('two users, two daemons, one server', () => {
     }
 
     await maya.app.request({ op: 'friend.request', handle: 'leo' });
+    // Her own Add tab knows straight away, not only his.
+    await maya.app.until((p) => p.type === 'requests' && p.requests.outgoing.includes('leo'));
     await leo.app.until((p) => p.type === 'requests' && p.requests.incoming.includes('maya'));
     await leo.app.request({ op: 'friend.accept', handle: 'maya' });
     await maya.app.until(friendIn('leo', () => true));
@@ -883,6 +885,22 @@ describe('two users, two daemons, one server', () => {
     expect(await maya.app.request({ op: 'blocks' })).toEqual({ blocked: ['leo'] });
     expect(await maya.app.request({ op: 'unblock', handle: 'leo' })).toEqual({ blocked: [] });
     expect(await find(leo, 'maya')).toEqual(['maya']);
+  });
+
+  test('Global: a message reaches everyone, as text, with slow mode', async () => {
+    const arrived = leo.app.until(
+      (p) => p.type === 'global' && p.message.from === 'maya' && p.message.text === 'hi all',
+    );
+    const sent = (await maya.app.request({ op: 'global.send', text: 'hi all' })) as {
+      id: string;
+    };
+    await arrived;
+    expect(await failure(maya.app.request({ op: 'global.send', text: 'again' }))).toBe('slow down');
+    const history = (await leo.app.request({ op: 'global.history' })) as {
+      global: { text: string }[];
+    };
+    expect(history.global.map((m) => m.text)).toContain('hi all');
+    expect(await leo.app.request({ op: 'global.report', id: sent.id })).toBeDefined();
   });
 
   test('stop both', async () => {

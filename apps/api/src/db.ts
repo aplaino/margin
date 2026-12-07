@@ -82,6 +82,12 @@ const MIGRATIONS: string[][] = [
     `CREATE INDEX group_members_account ON group_members (account_id)`,
     `ALTER TABLE queued_messages ADD COLUMN group_id TEXT`,
   ],
+  // Global: the one public room, as text (it isn't end-to-end encrypted); the newest 500 stay.
+  [
+    `CREATE TABLE global_messages (
+      id TEXT PRIMARY KEY, account_id TEXT NOT NULL, text TEXT NOT NULL, sent_at BIGINT NOT NULL)`,
+    `CREATE INDEX global_messages_sent ON global_messages (sent_at)`,
+  ],
 ];
 
 export const TABLES = [
@@ -97,6 +103,7 @@ export const TABLES = [
   'queued_resets',
   'groups',
   'group_members',
+  'global_messages',
   'releases',
   'crash_reports',
   'schema_migrations',

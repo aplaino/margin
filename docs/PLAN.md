@@ -28,6 +28,8 @@ The rebuild runs in **phases**. Each phase ends with a review, and the next star
 - Stats on every online friend's card: tokens today and this week, time in a tool this week, active days of the last 14 (DESIGN.md, Friends tab). No rankings or streaks.
 - Profiles for friends and yourself: this week's tokens, prompts and time, tokens over 14 days, today and all-time totals, sessions, longest session, main tool and model, with GitHub pictures (DESIGN.md, Profile).
 
+**In v1 since 2026-12-07 (owner):** Global, one public room for everyone on Margin (DESIGN.md, Global tab).
+
 **Not in v1:** VS Code and Cursor as editor surfaces, Antigravity (until its hooks fire reliably), a TUI, the Claude Code status line, other surfaces (the menu bar is a placement of the drawer, not a surface); duels and goals, stuck/help requests, cosmetics, multi-device, Linux/Windows apps, tmux pane, terminal-native notifications, git push hook; GIFs and other attachments (owner's call 2026-11-22: Tenor's API is gone, GIPHY is paid, Klipy must be called from the app, and sending them privately needs encrypted attachments stored on the server).
 
 ## 2. Principles

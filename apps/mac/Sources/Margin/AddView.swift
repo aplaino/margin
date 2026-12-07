@@ -115,6 +115,8 @@ struct FindFriends: View {
   @Environment(AppModel.self) private var model
   @Environment(\.theme) private var theme
   @State private var query = ""
+  // Asked just now: shown as Requested at once, before margind answers.
+  @State private var asked: Set<String> = []
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -138,7 +140,7 @@ struct FindFriends: View {
           }
           Spacer()
           Group {
-            if person.requested {
+            if person.requested || asked.contains(person.handle) {
               Text("Requested").font(theme.caption).foregroundStyle(theme.tertiary)
             } else {
               Button("Add") { add(person) }.buttonStyle(.link)
@@ -146,7 +148,7 @@ struct FindFriends: View {
             }
           }
           .transition(.blurReplace)
-          .animation(.smooth(duration: 0.25), value: person.requested)
+          .animation(.smooth(duration: 0.25), value: person.requested || asked.contains(person.handle))
         }
       }
       Text("People appear here unless they’ve switched it off in Settings → Privacy.")
@@ -159,9 +161,14 @@ struct FindFriends: View {
       model.request("directory", ["query": query])
     }
     .onChange(of: model.requests.outgoing) { model.request("directory", ["query": query]) }
+    // A request that didn't go through goes back to Add.
+    .onChange(of: model.results["friend.request"]?.ok) { _, ok in
+      if ok == false { asked = [] }
+    }
   }
 
   private func add(_ person: Person) {
+    asked.insert(person.handle)
     model.request("friend.request", ["handle": person.handle])
   }
 }

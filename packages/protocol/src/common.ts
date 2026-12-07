@@ -117,6 +117,20 @@ export const Listening = v.object({
 });
 export type Listening = v.InferOutput<typeof Listening>;
 
+// Global: one public room for everyone on Margin. Not end-to-end encrypted; the server keeps
+// the last GLOBAL_KEEP messages. One line of up to 500 characters, at most one every 5 seconds.
+export const GLOBAL_KEEP = 500;
+export const GLOBAL_EVERY_MS = 5_000;
+export const GlobalText = v.pipe(v.string(), v.minLength(1), v.maxLength(500), NoControl);
+export const GlobalMessage = v.object({
+  id: v.pipe(v.string(), v.uuid()),
+  from: Handle,
+  name: v.optional(Name),
+  text: GlobalText,
+  sentAt: v.pipe(v.number(), v.integer(), v.minValue(0)),
+});
+export type GlobalMessage = v.InferOutput<typeof GlobalMessage>;
+
 // Recent totals, worked out on the sender's Mac by its local day. Each group follows its
 // sharing switch: tokens (today, week, daily), prompts, time (minutes, days, sessions,
 // longest), tool and model.

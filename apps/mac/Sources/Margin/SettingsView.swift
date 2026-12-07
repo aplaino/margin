@@ -283,6 +283,10 @@ struct SettingsView: View {
             .control("Relaunch") { Mover.relaunch() }
         }
       }
+      SettingsGroup {
+        switchRow("Show Global", $prefs.showGlobal, last: true)
+      }
+      note("Global is one public room for everyone on Margin, beside Chats. It never sends notifications.")
       SettingsGroup("Open Margin with") {
         switchRow("Hover", $prefs.openOnHover)
         switchRow("Click", $prefs.openOnClick)

@@ -2,6 +2,8 @@ import * as v from 'valibot';
 import {
   Ciphertext,
   Count,
+  GlobalMessage,
+  GlobalText,
   GROUP_MAX,
   GroupId,
   GroupName,
@@ -50,6 +52,14 @@ export const Directory = v.object({
 export type Directory = v.InferOutput<typeof Directory>;
 
 export const Findable = v.object({ findable: v.boolean() });
+
+// Global's history, oldest first, and a new message or a report of one.
+export const GlobalList = v.object({
+  messages: v.pipe(v.array(GlobalMessage), v.maxLength(500)),
+});
+export type GlobalList = v.InferOutput<typeof GlobalList>;
+export const GlobalPost = v.object({ id: v.pipe(v.string(), v.uuid()), text: GlobalText });
+export const GlobalReport = v.object({ id: v.pipe(v.string(), v.uuid()) });
 
 // The handles you've blocked, for unblocking.
 export const BlockList = v.object({ blocked: v.pipe(v.array(Handle), v.maxLength(10_000)) });
@@ -135,6 +145,8 @@ export const ServerFrame = v.variant('t', [
   // A friend couldn't read message `id`: start a new session with them and send it again.
   v.object({ t: v.literal('reset'), from: Handle, id: MessageId }),
   v.object({ t: v.literal('friends-changed') }),
+  // A new message in Global, sent to everyone online. A Margin too old to know it drops it.
+  v.object({ t: v.literal('global'), message: GlobalMessage }),
   // Someone joined or left one of your groups, or you were added or removed: fetch /groups.
   v.object({ t: v.literal('groups-changed') }),
   v.object({ t: v.literal('prekeys-low'), remaining: Count }),

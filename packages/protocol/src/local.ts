@@ -2,6 +2,8 @@ import * as v from 'valibot';
 import {
   BIG_NUDGE,
   Count,
+  GlobalMessage,
+  GlobalText,
   GROUP_MAX,
   GroupId,
   GroupName,
@@ -236,6 +238,10 @@ export const Request = v.variant('op', [
   }),
   // Private projects open now, to name them in Settings.
   v.object({ op: v.literal('projects') }),
+  // Global: its history (also brings its live messages), a message, and reporting one.
+  v.object({ op: v.literal('global.history') }),
+  v.object({ op: v.literal('global.send'), text: GlobalText }),
+  v.object({ op: v.literal('global.report'), id: v.pipe(v.string(), v.uuid()) }),
   v.object({ op: v.literal('tools.connect'), tool: Tool }),
   v.object({ op: v.literal('tools.disconnect'), tool: Tool }),
   v.object({ op: v.literal('account.export') }),
@@ -328,6 +334,8 @@ export const Push = v.variant('type', [
   }),
   v.object({ type: v.literal('roster'), friends: v.array(Friend) }),
   v.object({ type: v.literal('requests'), requests: Requests }),
+  // A new message in Global, unless it's from someone you've blocked.
+  v.object({ type: v.literal('global'), message: GlobalMessage }),
   v.object({ type: v.literal('message'), message: ChatMessage }),
   v.object({ type: v.literal('history'), with: ChatPeer, messages: v.array(ChatMessage) }),
   v.object({ type: v.literal('groups'), groups: v.array(GroupInfo) }),

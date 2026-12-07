@@ -55,6 +55,7 @@ struct PanelView: View {
           switch model.tab {
           case .friends: FriendsView()
           case .chats: ChatsView()
+          case .global: GlobalView()
           case .add: AddView()
           case .settings: SettingsView(onQuit: { NSApp.terminate(nil) })
           }
@@ -109,9 +110,10 @@ struct PanelView: View {
         Text(model.me?.handle.map { "@\($0)" } ?? "").font(theme.caption).foregroundStyle(theme.secondary)
           .lineLimit(1)
       }
-      HStack(spacing: 16) {
+      HStack(spacing: model.prefs.showGlobal ? 12 : 16) {
         tab("Friends", .friends)
         tab(model.unreadTotal == 0 ? "Chats" : "Chats (\(model.unreadTotal))", .chats)
+        if model.prefs.showGlobal { tab("Global", .global) }
         tab(model.requests.incoming.isEmpty ? "Add" : "Add (\(model.requests.incoming.count))", .add)
         Spacer()
         Button {

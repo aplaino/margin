@@ -3,6 +3,7 @@ import type { Server, SQL } from 'bun';
 import { accountRoutes } from './account';
 import { type CrashOptions, crashes } from './crashes';
 import { friendRoutes } from './friends';
+import { globalRoutes } from './global';
 import { groupRoutes } from './groups';
 import { HttpError, json, notFound } from './http';
 import { keyRoutes } from './keys';
@@ -36,6 +37,7 @@ export function createApp(sql: SQL, options: Options = {}) {
   const keys = keyRoutes(context);
   const friends = friendRoutes(context);
   const groups = groupRoutes(context);
+  const globalChat = globalRoutes(context);
   const live = realtime(context, {
     retentionMs: options.retentionMs,
     authenticate: account.authenticate,
@@ -67,7 +69,8 @@ export function createApp(sql: SQL, options: Options = {}) {
       (await account.signedIn(req, url, me, auth.tokenHash)) ??
       (await keys(req, url, me, auth)) ??
       (await friends(req, url, me)) ??
-      (await groups(req, url, me));
+      (await groups(req, url, me)) ??
+      (await globalChat(req, url, me));
     if (response) return response;
     throw notFound();
   }
