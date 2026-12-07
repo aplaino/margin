@@ -4,6 +4,7 @@ struct PanelView: View {
   var onClose: () -> Void
   @Environment(AppModel.self) private var model
   @Environment(\.theme) private var theme
+  @State private var meHover = false
 
   var body: some View {
     VStack(spacing: 0) {
@@ -84,10 +85,32 @@ struct PanelView: View {
       : UnevenRoundedRectangle(topLeadingRadius: theme.radius, bottomLeadingRadius: theme.radius)
   }
 
+  // Your picture and handle at the top right: the obvious way to your own profile.
+  private func me(_ handle: String) -> some View {
+    Button {
+      model.openProfile(handle)
+    } label: {
+      HStack(spacing: 6) {
+        Text(verbatim: "@\(handle)").font(theme.caption).lineLimit(1)
+          .foregroundStyle(meHover ? theme.text : theme.secondary)
+        AvatarWithDot(
+          handle: handle, name: model.me?.name ?? handle,
+          status: model.settings?.invisible == true ? "offline" : (model.me?.presence?.status ?? "online"), size: 22)
+      }
+      .padding(.leading, 8).padding(.trailing, 2).padding(.vertical, 2)
+      .background(Capsule().fill(meHover ? theme.hover : .clear))
+      .contentShape(Capsule())
+    }
+    .buttonStyle(.plain)
+    .onHover { meHover = $0 }
+    .help("View your profile")
+    .accessibilityLabel("Your profile, @\(handle)")
+  }
+
   private var header: some View {
     VStack(alignment: .leading, spacing: 10) {
       // Your all-time total, rolling up as tokens come in.
-      HStack(alignment: .firstTextBaseline, spacing: 6) {
+      HStack(alignment: .center, spacing: 6) {
         // Your total opens your profile, as friends see it.
         Button {
           if let handle = model.me?.handle { model.openProfile(handle) }
@@ -107,8 +130,7 @@ struct PanelView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Your profile")
         Spacer(minLength: 6)
-        Text(model.me?.handle.map { "@\($0)" } ?? "").font(theme.caption).foregroundStyle(theme.secondary)
-          .lineLimit(1)
+        if let handle = model.me?.handle { me(handle) }
       }
       HStack(spacing: model.prefs.showGlobal ? 12 : 16) {
         tab("Friends", .friends)
