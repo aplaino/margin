@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Margin — your friends, at the edge of your screen</title>
-<meta name="description" content="Margin is a Mac app that shows what your friends are building in Claude Code, Codex, Cursor, Gemini CLI and other AI coding tools, right at the edge of your screen. Private by design, end-to-end encrypted.">
+<meta name="description" content="Margin is a Mac app that shows what your friends are building in Claude Code, Codex, Cursor, Gemini CLI and other AI coding tools, right at the edge of your screen: whether their agent is working or waiting, their last 14 days, and what they're listening to. Private by design, end-to-end encrypted chat.">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
@@ -17,6 +17,8 @@
     <a class="wordmark" href="/"><img src="/favicon.svg" alt="" width="26" height="26">Margin</a>
     <nav aria-label="Sections">
       <a href="#overview">Overview</a>
+      <a href="#glance">At a glance</a>
+      <a href="#global">Global</a>
       <a href="#privacy">Privacy</a>
       <a href="#themes">Themes</a>
       <a href="#tools">Tools</a>
@@ -59,13 +61,13 @@ Done. Large photos now upload in under 2 seconds.
       <div class="drawer">
         <div class="drawer-head">
           <div class="tokens"><b>115.5M tokens</b><span>all time</span></div>
-          <div class="tabs"><b>Friends</b><span>Add (1)</span><span class="gear">⚙</span></div>
+          <div class="tabs"><b>Friends</b><span>Chats</span><span>Global</span><span>Add (1)</span><span class="gear">⚙</span></div>
         </div>
         <ul class="friends">
-          <li><i class="dot on"></i><div><p><b>Maya Chen</b><em>48.1M</em></p><p>Claude Code · maya-chen/tidepool-ui</p><p class="mono">claude-opus-5-5 · 3h 4m</p></div></li>
-          <li><i class="dot on"></i><div><p><b>Leo Park</b><em>21.7M</em><span class="badge">2</span></p><p>Codex · private project</p><p class="mono">gpt-6.1-sol · 47m</p></div></li>
-          <li><i class="dot on"></i><div><p><b>Nina Kowalski</b><em>33.6M</em></p><p>Cursor · nkowalski/quill</p><p class="mono">claude-sonnet-5-5 · 2h 12m</p></div></li>
-          <li><i class="dot idle"></i><div><p><b>Sam Rivera</b><em>12.9M</em></p><p>idle · OpenCode · samr/glyphs</p></div></li>
+          <li><span class="avatar a1">MC<i class="dot on"></i></span><div><p><b>Maya Chen</b><em>48.1M</em></p><p class="turn"><b class="st-work">editing</b> · maya-chen/tidepool-ui<time>47m</time></p><p class="mono">Claude Code · opus-5-5 · 2 agents</p><p>♪ Midnight City — M83</p><p class="glance"><span class="spark"><i style="height:4px"></i><i style="height:10px"></i><i class="off"></i><i style="height:6px"></i><i style="height:13px"></i><i style="height:5px"></i><i class="off"></i><i style="height:7px"></i><i style="height:11px"></i><i style="height:16px"></i><i style="height:8px"></i><i style="height:5px"></i><i style="height:12px"></i><i class="today" style="height:15px"></i></span>1.2M today · 2× usual</p></div></li>
+          <li><span class="avatar a2">LP<i class="dot on"></i></span><div><p><b>Leo Park</b><em>21.7M</em></p><p class="turn"><b class="st-ask">needs approval</b> · 🔒 School<time>1m</time></p><p class="mono">Codex · gpt-6.1-sol</p></div></li>
+          <li><span class="avatar a3">KT<i class="dot on"></i></span><div><p><b>Kai Tanaka</b><em>9.3M</em></p><p class="turn"><b class="st-wait">waiting on Kai</b> · kai-tanaka/notes<time>3m</time></p></div></li>
+          <li><span class="avatar a4">SR<i class="dot idle"></i></span><div><p><b>Sam Rivera</b><em>12.9M</em></p><p>idle · OpenCode · samr/glyphs</p></div></li>
         </ul>
         <p class="section">Offline</p>
         <p class="offline"><i class="dot off"></i>Jules Martin <span>6.8M · 4h ago</span></p>
@@ -77,7 +79,7 @@ Done. Large photos now upload in under 2 seconds.
 <!-- Statement -->
 <section class="dark statement" id="how">
   <h2>See what they’re building.<br><span class="soft">Not what they’re typing.</span></h2>
-  <p class="body">Margin lives in a thin strip on the edge of your screen: a dot for every friend who’s coding right now. Hover, click or press ⌥M and it slides open to show which tool they’re in, the model they’re using and how long they’ve been at it. Move the pointer away and it tucks back in. Or stay on the keyboard: arrow keys move through friends, messages and every setting, and Return opens them.</p>
+  <p class="body">Margin lives in a thin strip on the edge of your screen: a dot for every friend who’s coding right now. Hover, click or press ⌥M and it slides open to show whether their agent is working or waiting on them, in which tool and project, and how their day compares with their usual. Move the pointer away and it tucks back in. Or stay on the keyboard: arrow keys move through friends, messages and every setting, and Return opens them.</p>
 
   <div class="tiles">
     <article class="tile">
@@ -93,8 +95,45 @@ Done. Large photos now upload in under 2 seconds.
     <article class="tile">
       <div class="tile-art chat-art" aria-hidden="true"><span class="bubble in">shipped the new parser!</span><span class="bubble out">nice, how fast is it now?</span></div>
       <h3>Chat, right in the drawer.</h3>
-      <p>Click a friend to message them without leaving what you’re doing. Right-click a message to copy it. Every message is end-to-end encrypted.</p>
+      <p>Message a friend or a group without leaving what you’re doing. Send a nudge to shake their drawer, or hold the wave for a very large one. Every message is end-to-end encrypted.</p>
     </article>
+  </div>
+</section>
+
+<!-- At a glance -->
+<section class="glance-section" id="glance">
+  <p class="eyebrow">At a glance</p>
+  <h2>Know where their agent is.</h2>
+  <p class="body center">Each friend is a small card: what their agent is doing right now, the project, the tool and model, the song they’re playing, and their last two weeks in a line. Open their profile for the rest.</p>
+  <div class="tiles light">
+    <article class="tile">
+      <div class="tile-art states-art" aria-hidden="true"><span class="st-work">editing</span><span class="st-ask">needs approval</span><span class="st-wait">waiting on Kai</span><span class="st-open">online · 4 sessions open</span></div>
+      <h3>Working, waiting or stuck.</h3>
+      <p>See when a friend’s agent is editing, running commands or in the browser, when it’s asking for approval, and when it has finished and is waiting on them. After five minutes a session is just open, so a window left behind never looks busy.</p>
+    </article>
+    <article class="tile">
+      <div class="tile-art spark-art" aria-hidden="true"><span class="spark big"><i style="height:12px"></i><i style="height:30px"></i><i class="off"></i><i style="height:18px"></i><i style="height:40px"></i><i style="height:15px"></i><i class="off"></i><i style="height:22px"></i><i style="height:33px"></i><i style="height:48px"></i><i style="height:26px"></i><i style="height:15px"></i><i style="height:36px"></i><i class="today" style="height:45px"></i></span><b>1.2M today · 2× usual</b></div>
+      <h3>Their last 14 days, in a line.</h3>
+      <p>Tokens on each of the last two weeks, today in your accent colour, and how today compares with their usual day. Their profile has the week against the week before, time in tools and how they work. Only ever against their own past, never a leaderboard.</p>
+    </article>
+    <article class="tile">
+      <div class="tile-art song-art" aria-hidden="true"><span class="song"><b>♪ Dreams</b><i>Fleetwood Mac · Spotify</i></span></div>
+      <h3>What they’re listening to.</h3>
+      <p>The song playing in Spotify or Music, with a link to the track on Spotify. Choose which players to share, or switch it off; the foot of the drawer always shows exactly what friends see.</p>
+    </article>
+  </div>
+</section>
+
+<!-- Global -->
+<section class="dark global" id="global">
+  <p class="eyebrow">Global</p>
+  <h2>One room for everyone on Margin.</h2>
+  <p class="body center">A public chat beside your own, for asking what people are building, which model they’re on, or who’s up for pairing. One line at a time, one message every five seconds, plain text only. Right-click anyone to report or block them, or ask to be friends.</p>
+  <div class="global-art" aria-hidden="true">
+    <p class="public">🌐 Public: anyone on Margin can read this. It isn’t end-to-end encrypted.</p>
+    <p><b>Maya Chen</b><time>3:41 PM</time><br>anyone else on opus today?</p>
+    <p><b>Leo Park</b><time>3:42 PM</time><br>shipped the sync fix finally</p>
+    <p><b>Kai Tanaka</b><time>3:42 PM</time><br>what are people building this week?</p>
   </div>
 </section>
 
@@ -111,10 +150,10 @@ Done. Large photos now upload in under 2 seconds.
   <p class="eyebrow">Privacy</p>
   <h2>Private by design.</h2>
   <div class="grid">
-    <div class="cell"><h3>Your code stays on your Mac.</h3><p>Friends see the tool, the model, how long you’ve been working and your token total. Never your code, prompts, files, folders or branches. Your profile shows exactly what they see.</p></div>
-    <div class="cell"><h3>Private repos stay private.</h3><p>A project is named only when GitHub confirms it’s public. Everything else shows as “private project”.</p></div>
-    <div class="cell"><h3>End-to-end encrypted.</h3><p>Messages use the Signal protocol. The server only ever holds ciphertext it can’t read, and only until it’s delivered. Compare safety numbers with a friend to be sure nobody’s in between.</p></div>
-    <div class="cell"><h3>You decide what’s shared.</h3><p>Turn off the tool, model, repo, time or tokens. Share activity with close friends only. Hide a repo entirely. Crash reports are sent only if you say so, with paths, names and messages removed.</p></div>
+    <div class="cell"><h3>Your code stays on your Mac.</h3><p>Friends see the tool, the model, whether your agent is working or waiting, how long you’ve been at it and your token numbers. Never your code, prompts, files, folders, commands or branches. Your profile shows exactly what they see.</p></div>
+    <div class="cell"><h3>Private repos stay private.</h3><p>A project is named only when GitHub confirms it’s public. Everything else shows as “private project”, or a name you choose, like “School”. The folder or repo behind it never leaves your Mac.</p></div>
+    <div class="cell"><h3>End-to-end encrypted.</h3><p>Chats with friends and groups use the Signal protocol. The server only ever holds ciphertext it can’t read, and only until it’s delivered. Global, the public room, is the one exception, and says so at the top.</p></div>
+    <div class="cell"><h3>You decide what’s shared.</h3><p>Switch off the tool, model, repo, turn state, kind of work, time, tokens, prompts or music, each on its own. Share activity with close friends only. Hide a repo entirely. Crash reports are sent only if you say so, with paths, names and messages removed.</p></div>
     <div class="cell"><h3>Invisible, any time.</h3><p>One switch and you look exactly like you’re offline. Block anyone, and to them it looks as if you’re not on Margin at all.</p></div>
     <div class="cell"><h3>You choose your friends.</h3><p>Find people on Margin by handle or name, or add anyone by their GitHub handle. Nobody’s a friend until you accept, and you can stop being findable at any time.</p></div>
   </div>
@@ -124,7 +163,7 @@ Done. Large photos now upload in under 2 seconds.
 <section class="themes" id="themes">
   <p class="eyebrow">Themes</p>
   <h2>Make it yours.</h2>
-  <p class="body center">Five themes, each with its own fonts, colours and material — and each in light and dark. Pick an accent colour and it follows you through all of them.</p>
+  <p class="body center">Nine themes, each with one idea of its own: plain and solid, a night sky, frosted glass, today’s clear glass, a printed page, a phosphor screen, high contrast, ’90s platinum and Aqua gel. Most come in light and dark, and your accent colour follows you through all of them. Or make your own.</p>
   <fieldset class="switch">
     <legend class="visually-hidden">Show themes in</legend>
     <button type="button" class="on" data-mode="light">Light</button>
@@ -132,10 +171,14 @@ Done. Large photos now upload in under 2 seconds.
   </fieldset>
   <div class="theme-row" data-mode="light">
     <figure class="theme t-graphite"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>Maya Chen</p><p><i class="dot on"></i>Leo Park</p><p><i class="dot idle"></i>Sam Rivera</p></div><figcaption>Graphite</figcaption></figure>
+    <figure class="theme t-midnight"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>Maya Chen</p><p><i class="dot on"></i>Leo Park</p><p><i class="dot idle"></i>Sam Rivera</p></div><figcaption>Midnight</figcaption></figure>
     <figure class="theme t-glass"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>Maya Chen</p><p><i class="dot on"></i>Leo Park</p><p><i class="dot idle"></i>Sam Rivera</p></div><figcaption>Glass</figcaption></figure>
+    <figure class="theme t-modern"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>Maya Chen</p><p><i class="dot on"></i>Leo Park</p><p><i class="dot idle"></i>Sam Rivera</p></div><figcaption>Modern Glass</figcaption></figure>
     <figure class="theme t-paper"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>Maya Chen</p><p><i class="dot on"></i>Leo Park</p><p><i class="dot idle"></i>Sam Rivera</p></div><figcaption>Paper</figcaption></figure>
     <figure class="theme t-terminal"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>maya-chen</p><p><i class="dot on"></i>leo-park</p><p><i class="dot idle"></i>sam-rivera</p></div><figcaption>Terminal</figcaption></figure>
     <figure class="theme t-contrast"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>Maya Chen</p><p><i class="dot on"></i>Leo Park</p><p><i class="dot idle"></i>Sam Rivera</p></div><figcaption>High Contrast</figcaption></figure>
+    <figure class="theme t-classic"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>Maya Chen</p><p><i class="dot on"></i>Leo Park</p><p><i class="dot idle"></i>Sam Rivera</p></div><figcaption>Classic</figcaption></figure>
+    <figure class="theme t-gel"><div class="mini"><b>115.5M tokens</b><p><i class="dot on"></i>Maya Chen</p><p><i class="dot on"></i>Leo Park</p><p><i class="dot idle"></i>Sam Rivera</p></div><figcaption>Gel</figcaption></figure>
   </div>
 </section>
 
