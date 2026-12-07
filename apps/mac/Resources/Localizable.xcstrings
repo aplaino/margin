@@ -15,16 +15,16 @@
     },
     "%@ Click a friend for their profile, or Chats to talk. With the keyboard: ↑ and ↓ move, Return opens, Tab or ⌘1–5 switch tabs and Esc steps back. Margin never takes focus from your work unless you open it with ⌥M or start typing." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Κάνε κλικ σε έναν φίλο για το προφίλ του ή στις Συνομιλίες για να μιλήσεις. Με το πληκτρολόγιο: ↑ και ↓ για μετακίνηση, Return για άνοιγμα, Tab ή ⌘1–5 για καρτέλες και Esc για επιστροφή. Το Margin δεν παίρνει ποτέ την εστίαση από τη δουλειά σου, εκτός αν το ανοίξεις με ⌥M ή αρχίσεις να γράφεις."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ Haz clic en un amigo para ver su perfil, o en Chats para hablar. Con el teclado: ↑ y ↓ para moverte, Retorno para abrir, Tab o ⌘1–5 para cambiar de pestaña y Esc para volver. Margin nunca te quita el foco a menos que lo abras con ⌥M o empieces a escribir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 点击好友查看资料，或点“聊天”开始交谈。键盘操作：↑ 和 ↓ 移动，回车打开，Tab 或 ⌘1–5 切换标签，Esc 返回。除非你用 ⌥M 打开或开始输入，Margin 不会抢走你的焦点。"
           }
         },
         "ja" : {
@@ -33,10 +33,10 @@
             "value" : "%@ 友達をクリックするとプロフィール、チャットで会話できます。キーボードでは ↑ と ↓ で移動、Return で開く、Tab か ⌘1–5 でタブ切り替え、Esc で戻ります。⌥M で開くか入力を始めない限り、Margin が作業中のフォーカスを奪うことはありません。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Κάνε κλικ σε έναν φίλο για το προφίλ του ή στις Συνομιλίες για να μιλήσεις. Με το πληκτρολόγιο: ↑ και ↓ για μετακίνηση, Return για άνοιγμα, Tab ή ⌘1–5 για καρτέλες και Esc για επιστροφή. Το Margin δεν παίρνει ποτέ την εστίαση από τη δουλειά σου, εκτός αν το ανοίξεις με ⌥M ή αρχίσεις να γράφεις."
+            "value" : "%@ 点击好友查看资料，或点“聊天”开始交谈。键盘操作：↑ 和 ↓ 移动，回车打开，Tab 或 ⌘1–5 切换标签，Esc 返回。除非你用 ⌥M 打开或开始输入，Margin 不会抢走你的焦点。"
           }
         }
       }
@@ -1440,9 +1440,6 @@
     "9+" : {
       "shouldTranslate" : false
     },
-    "@%@" : {
-      "shouldTranslate" : false
-    },
     "@%@ · Margin account" : {
       "localizations" : {
         "el" : {
@@ -1502,16 +1499,16 @@
     },
     "A few dots at the top right, beside the notch. Easiest to find." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λίγες τελείες πάνω δεξιά, δίπλα στην εγκοπή. Το πιο εύκολο να το βρεις."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unos puntos arriba a la derecha, junto a la muesca. Lo más fácil de encontrar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右上角刘海旁的几个圆点。最容易找到。"
           }
         },
         "ja" : {
@@ -1520,10 +1517,10 @@
             "value" : "右上のノッチの横にある小さな点。いちばん見つけやすい場所です。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Λίγες τελείες πάνω δεξιά, δίπλα στην εγκοπή. Το πιο εύκολο να το βρεις."
+            "value" : "右上角刘海旁的几个圆点。最容易找到。"
           }
         }
       }
@@ -1559,16 +1556,16 @@
     },
     "A friend’s card" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η κάρτα ενός φίλου"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tarjeta de un amigo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好友卡片"
           }
         },
         "ja" : {
@@ -1577,10 +1574,10 @@
             "value" : "友達のカード"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η κάρτα ενός φίλου"
+            "value" : "好友卡片"
           }
         }
       }
@@ -2961,16 +2958,16 @@
     },
     "Chat with a friend or a group, end-to-end encrypted. Send a nudge with the wave, or hold it for a very large one. Global, beside Chats, is one public room for everyone on Margin." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνομίλησε με έναν φίλο ή μια ομάδα, με κρυπτογράφηση από άκρο σε άκρο. Στείλε ένα σκούντημα με το χέρι ή κράτησέ το για ένα πολύ μεγάλο. Η Παγκόσμια, δίπλα στις Συνομιλίες, είναι ένας δημόσιος χώρος για όλους στο Margin."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chatea con un amigo o un grupo, con cifrado de extremo a extremo. Envía un toque con la mano, o mantenla pulsada para uno muy grande. Global, junto a Chats, es una sala pública para todos en Margin."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "与好友或群组聊天，端到端加密。点挥手发送轻推，按住则是超大轻推。“聊天”旁的“全球”是 Margin 上所有人共用的公开聊天室。"
           }
         },
         "ja" : {
@@ -2979,10 +2976,10 @@
             "value" : "友達やグループとチャットできます。エンドツーエンドで暗号化されています。手を振るボタンで軽くつつき、長押しでとても大きくつつけます。チャットの隣のグローバルは、Margin の全員が使える公開ルームです。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Συνομίλησε με έναν φίλο ή μια ομάδα, με κρυπτογράφηση από άκρο σε άκρο. Στείλε ένα σκούντημα με το χέρι ή κράτησέ το για ένα πολύ μεγάλο. Η Παγκόσμια, δίπλα στις Συνομιλίες, είναι ένας δημόσιος χώρος για όλους στο Margin."
+            "value" : "与好友或群组聊天，端到端加密。点挥手发送轻推，按住则是超大轻推。“聊天”旁的“全球”是 Margin 上所有人共用的公开聊天室。"
           }
         }
       }
@@ -3213,16 +3210,16 @@
     },
     "Click the dots to open it." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάνε κλικ στις τελείες για να το ανοίξεις."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haz clic en los puntos para abrirlo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点击这些圆点即可打开。"
           }
         },
         "ja" : {
@@ -3231,10 +3228,10 @@
             "value" : "点をクリックすると開きます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κάνε κλικ στις τελείες για να το ανοίξεις."
+            "value" : "点击这些圆点即可打开。"
           }
         }
       }
@@ -5175,16 +5172,16 @@
     },
     "Friends see the tool and model, whether your agent is working or waiting, your token numbers, and the repo when it’s public. Never your code, prompts, files or branches." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι φίλοι βλέπουν το εργαλείο και το μοντέλο, αν ο πράκτοράς σου δουλεύει ή περιμένει, τα tokens σου και το αποθετήριο όταν είναι δημόσιο. Ποτέ τον κώδικα, τα prompt, τα αρχεία ή τους κλάδους σου."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus amigos ven la herramienta y el modelo, si tu agente está trabajando o esperando, tus cifras de tokens y el repositorio cuando es público. Nunca tu código, prompts, archivos ni ramas."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好友能看到工具和模型、你的智能体是在工作还是在等待、你的令牌数，以及公开时的仓库。永远看不到你的代码、提示、文件或分支。"
           }
         },
         "ja" : {
@@ -5193,10 +5190,10 @@
             "value" : "友達に見えるのは、ツールとモデル、エージェントが作業中か待機中か、トークン数、公開されているリポジトリだけです。コード、プロンプト、ファイル、ブランチは決して見えません。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Οι φίλοι βλέπουν το εργαλείο και το μοντέλο, αν ο πράκτοράς σου δουλεύει ή περιμένει, τα tokens σου και το αποθετήριο όταν είναι δημόσιο. Ποτέ τον κώδικα, τα prompt, τα αρχεία ή τους κλάδους σου."
+            "value" : "好友能看到工具和模型、你的智能体是在工作还是在等待、你的令牌数，以及公开时的仓库。永远看不到你的代码、提示、文件或分支。"
           }
         }
       }
@@ -5231,16 +5228,16 @@
     },
     "Friends show up once they accept. Margin opens at login, so it’s always there." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι φίλοι εμφανίζονται μόλις δεχτούν. Το Margin ανοίγει με τη σύνδεση, οπότε είναι πάντα εκεί."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus amigos aparecen cuando aceptan. Margin se abre al iniciar sesión, así que siempre está ahí."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好友接受后就会出现。Margin 会在登录时打开，所以它一直都在。"
           }
         },
         "ja" : {
@@ -5249,10 +5246,10 @@
             "value" : "友達は承認すると表示されます。Margin はログイン時に開くので、いつでもそこにあります。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Οι φίλοι εμφανίζονται μόλις δεχτούν. Το Margin ανοίγει με τη σύνδεση, οπότε είναι πάντα εκεί."
+            "value" : "好友接受后就会出现。Margin 会在登录时打开，所以它一直都在。"
           }
         }
       }
@@ -5959,16 +5956,16 @@
     },
     "Hover over or click the strip to open it." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πέρασε τον δείκτη ή κάνε κλικ στη λωρίδα για να το ανοίξεις."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasa el puntero o haz clic en la franja para abrirlo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将指针悬停在细条上或点击它即可打开。"
           }
         },
         "ja" : {
@@ -5977,10 +5974,10 @@
             "value" : "細いバーにポインタを合わせるかクリックすると開きます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πέρασε τον δείκτη ή κάνε κλικ στη λωρίδα για να το ανοίξεις."
+            "value" : "将指针悬停在细条上或点击它即可打开。"
           }
         }
       }
@@ -6127,16 +6124,16 @@
     },
     "If macOS asked whether to open Margin, that’s because this beta isn’t notarized by Apple yet. Margin is open source, and it asks before changing anything on your Mac." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν το macOS ρώτησε αν θέλεις να ανοίξεις το Margin, είναι επειδή αυτή η beta δεν έχει ακόμα επικυρωθεί από την Apple. Το Margin είναι ανοιχτού κώδικα και ρωτά πριν αλλάξει οτιδήποτε στο Mac σου."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si macOS te preguntó si querías abrir Margin, es porque esta beta aún no está notarizada por Apple. Margin es de código abierto y pide permiso antes de cambiar nada en tu Mac."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果 macOS 询问是否要打开 Margin，那是因为这个测试版还没有经过 Apple 公证。Margin 是开源的，在更改你 Mac 上的任何内容之前都会先询问。"
           }
         },
         "ja" : {
@@ -6145,10 +6142,10 @@
             "value" : "macOS が Margin を開くか確認してきたのは、このベータ版がまだ Apple の公証を受けていないためです。Margin はオープンソースで、Mac の設定を変える前に必ず確認します。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αν το macOS ρώτησε αν θέλεις να ανοίξεις το Margin, είναι επειδή αυτή η beta δεν έχει ακόμα επικυρωθεί από την Apple. Το Margin είναι ανοιχτού κώδικα και ρωτά πριν αλλάξει οτιδήποτε στο Mac σου."
+            "value" : "如果 macOS 询问是否要打开 Margin，那是因为这个测试版还没有经过 Apple 公证。Margin 是开源的，在更改你 Mac 上的任何内容之前都会先询问。"
           }
         }
       }
@@ -6211,16 +6208,16 @@
     },
     "In your menu bar" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στη γραμμή μενού σου"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "En tu barra de menús"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在你的菜单栏中"
           }
         },
         "ja" : {
@@ -6229,10 +6226,10 @@
             "value" : "メニューバーに"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Στη γραμμή μενού σου"
+            "value" : "在你的菜单栏中"
           }
         }
       }
@@ -6948,16 +6945,16 @@
     },
     "Margin is the few dots at the top right of your screen, beside the notch: one for each friend in a coding tool, half-filled when they’re idle, with your unread count beside them. Move it to the screen edge any time in Settings → Placement." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Margin είναι οι λίγες τελείες πάνω δεξιά στην οθόνη, δίπλα στην εγκοπή: μία για κάθε φίλο σε εργαλείο προγραμματισμού, μισογεμάτη όταν είναι σε αδράνεια, με τα μη αναγνωσμένα δίπλα τους. Μετακίνησέ το στην άκρη της οθόνης όποτε θέλεις από τις Ρυθμίσεις → Θέση."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin son los puntos de arriba a la derecha, junto a la muesca: uno por cada amigo en una herramienta de programación, medio lleno cuando está inactivo, con tus mensajes sin leer al lado. Muévelo al borde de la pantalla cuando quieras en Ajustes → Ubicación."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin 就是屏幕右上角刘海旁的几个圆点：每个正在使用编程工具的好友一个点，闲置时显示半满，旁边是你的未读数。随时可以在“设置 → 位置”中把它移到屏幕边缘。"
           }
         },
         "ja" : {
@@ -6966,26 +6963,26 @@
             "value" : "Margin は画面右上、ノッチの横にある小さな点です。コーディングツールを使っている友達ごとに1つ、アイドル中は半分塗り、その横に未読数が表示されます。設定 → 配置からいつでも画面の端に移せます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Margin είναι οι λίγες τελείες πάνω δεξιά στην οθόνη, δίπλα στην εγκοπή: μία για κάθε φίλο σε εργαλείο προγραμματισμού, μισογεμάτη όταν είναι σε αδράνεια, με τα μη αναγνωσμένα δίπλα τους. Μετακίνησέ το στην άκρη της οθόνης όποτε θέλεις από τις Ρυθμίσεις → Θέση."
+            "value" : "Margin 就是屏幕右上角刘海旁的几个圆点：每个正在使用编程工具的好友一个点，闲置时显示半满，旁边是你的未读数。随时可以在“设置 → 位置”中把它移到屏幕边缘。"
           }
         }
       }
     },
     "Margin is the thin strip on the edge of your screen: a dot for each friend in a coding tool, half-filled when they’re idle, with your unread count underneath. Drag it up or down, or across to the other edge; it stays on every Space." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Margin είναι η λεπτή λωρίδα στην άκρη της οθόνης σου: μια τελεία για κάθε φίλο σε εργαλείο προγραμματισμού, μισογεμάτη όταν είναι σε αδράνεια, με τα μη αναγνωσμένα από κάτω. Σύρε τη πάνω ή κάτω ή στην άλλη άκρη· μένει σε κάθε χώρο εργασίας."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin es la franja fina en el borde de tu pantalla: un punto por cada amigo en una herramienta de programación, medio lleno cuando está inactivo, con tus mensajes sin leer debajo. Arrástrala arriba o abajo, o al otro borde; aparece en todos los Espacios."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin 就是屏幕边缘的那条细条：每个正在使用编程工具的好友一个点，闲置时显示半满，下方是你的未读数。可以上下拖动，或拖到另一侧；它会出现在每个桌面空间。"
           }
         },
         "ja" : {
@@ -6994,10 +6991,10 @@
             "value" : "Margin は画面の端にある細いバーです。コーディングツールを使っている友達ごとに点が1つ、アイドル中は半分塗り、その下に未読数が表示されます。上下にドラッグしたり反対側の端へ移したりでき、どの操作スペースにも表示されます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Margin είναι η λεπτή λωρίδα στην άκρη της οθόνης σου: μια τελεία για κάθε φίλο σε εργαλείο προγραμματισμού, μισογεμάτη όταν είναι σε αδράνεια, με τα μη αναγνωσμένα από κάτω. Σύρε τη πάνω ή κάτω ή στην άλλη άκρη· μένει σε κάθε χώρο εργασίας."
+            "value" : "Margin 就是屏幕边缘的那条细条：每个正在使用编程工具的好友一个点，闲置时显示半满，下方是你的未读数。可以上下拖动，或拖到另一侧；它会出现在每个桌面空间。"
           }
         }
       }
@@ -7032,16 +7029,16 @@
     },
     "Margin lives in your menu bar, at the top right. Click its dots to open it." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Margin βρίσκεται στη γραμμή μενού σου, πάνω δεξιά. Κάνε κλικ στις τελείες του για να το ανοίξεις."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin está en tu barra de menús, arriba a la derecha. Haz clic en sus puntos para abrirlo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin 在你的菜单栏右上角。点击它的圆点即可打开。"
           }
         },
         "ja" : {
@@ -7050,26 +7047,26 @@
             "value" : "Margin はメニューバーの右上にあります。点をクリックすると開きます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Margin βρίσκεται στη γραμμή μενού σου, πάνω δεξιά. Κάνε κλικ στις τελείες του για να το ανοίξεις."
+            "value" : "Margin 在你的菜单栏右上角。点击它的圆点即可打开。"
           }
         }
       }
     },
     "Margin lives on the edge of your screen. Hover over or click the strip to open it." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Margin βρίσκεται στην άκρη της οθόνης σου. Πέρασε τον δείκτη ή κάνε κλικ στη λωρίδα για να το ανοίξεις."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin está en el borde de tu pantalla. Pasa el puntero o haz clic en la franja para abrirlo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin 在你的屏幕边缘。将指针悬停在细条上或点击它即可打开。"
           }
         },
         "ja" : {
@@ -7078,26 +7075,26 @@
             "value" : "Margin は画面の端にあります。細いバーにポインタを合わせるかクリックすると開きます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Margin βρίσκεται στην άκρη της οθόνης σου. Πέρασε τον δείκτη ή κάνε κλικ στη λωρίδα για να το ανοίξεις."
+            "value" : "Margin 在你的屏幕边缘。将指针悬停在细条上或点击它即可打开。"
           }
         }
       }
     },
     "Margin lives on this edge" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Margin είναι σε αυτή την άκρη"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin está en este borde"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin 就在这条边上"
           }
         },
         "ja" : {
@@ -7106,26 +7103,26 @@
             "value" : "Margin はこの端にあります"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Margin είναι σε αυτή την άκρη"
+            "value" : "Margin 就在这条边上"
           }
         }
       }
     },
     "Margin lives up here" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Margin είναι εδώ πάνω"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin está aquí arriba"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin 就在这里"
           }
         },
         "ja" : {
@@ -7134,10 +7131,10 @@
             "value" : "Margin はここにあります"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Margin είναι εδώ πάνω"
+            "value" : "Margin 就在这里"
           }
         }
       }
@@ -8777,16 +8774,16 @@
     },
     "On the edge of your screen" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στην άκρη της οθόνης σου"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "En el borde de tu pantalla"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在你的屏幕边缘"
           }
         },
         "ja" : {
@@ -8795,10 +8792,10 @@
             "value" : "画面の端に"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Στην άκρη της οθόνης σου"
+            "value" : "在你的屏幕边缘"
           }
         }
       }
@@ -9001,16 +8998,16 @@
     },
     "Opens Margin" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανοίγει το Margin"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Margin"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开 Margin"
           }
         },
         "ja" : {
@@ -9019,10 +9016,10 @@
             "value" : "Margin を開きます"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ανοίγει το Margin"
+            "value" : "打开 Margin"
           }
         }
       }
@@ -9057,16 +9054,16 @@
     },
     "Or press ⌥M from anywhere." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ή πάτησε ⌥M από οπουδήποτε."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O pulsa ⌥M desde cualquier sitio."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "或在任何地方按 ⌥M。"
           }
         },
         "ja" : {
@@ -9075,10 +9072,10 @@
             "value" : "またはどこからでも ⌥M を押します。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ή πάτησε ⌥M από οπουδήποτε."
+            "value" : "或在任何地方按 ⌥M。"
           }
         }
       }
@@ -9477,16 +9474,16 @@
     },
     "Press ⌥M from anywhere to open or close it." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάτησε ⌥M από οπουδήποτε για να το ανοίξεις ή να το κλείσεις."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulsa ⌥M desde cualquier sitio para abrirlo o cerrarlo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在任何地方按 ⌥M 即可打开或关闭。"
           }
         },
         "ja" : {
@@ -9495,10 +9492,10 @@
             "value" : "どこからでも ⌥M で開閉できます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πάτησε ⌥M από οπουδήποτε για να το ανοίξεις ή να το κλείσεις."
+            "value" : "在任何地方按 ⌥M 即可打开或关闭。"
           }
         }
       }
@@ -9984,16 +9981,16 @@
     },
     "Recommended" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προτείνεται"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recomendado"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推荐"
           }
         },
         "ja" : {
@@ -10002,10 +9999,10 @@
             "value" : "おすすめ"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Προτείνεται"
+            "value" : "推荐"
           }
         }
       }
@@ -11441,16 +11438,16 @@
     },
     "Settings, the gear at the top right, has your privacy, placement and themes." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι Ρυθμίσεις, το γρανάζι πάνω δεξιά, έχουν το απόρρητο, τη θέση και τα θέματα."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustes, el engranaje de arriba a la derecha, tiene tu privacidad, la ubicación y los temas."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右上角的齿轮是“设置”，里面有隐私、位置和主题。"
           }
         },
         "ja" : {
@@ -11459,26 +11456,26 @@
             "value" : "右上の歯車が設定です。プライバシー、配置、テーマがあります。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Οι Ρυθμίσεις, το γρανάζι πάνω δεξιά, έχουν το απόρρητο, τη θέση και τα θέματα."
+            "value" : "右上角的齿轮是“设置”，里面有隐私、位置和主题。"
           }
         }
       }
     },
     "Setup carries on inside." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ρύθμιση συνεχίζει μέσα."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La configuración continúa dentro."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置会在里面继续。"
           }
         },
         "ja" : {
@@ -11487,10 +11484,10 @@
             "value" : "設定は中で続きます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η ρύθμιση συνεχίζει μέσα."
+            "value" : "设置会在里面继续。"
           }
         }
       }
@@ -12197,16 +12194,16 @@
     },
     "Start using Margin" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ξεκίνα να χρησιμοποιείς το Margin"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar a usar Margin"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开始使用 Margin"
           }
         },
         "ja" : {
@@ -12215,10 +12212,10 @@
             "value" : "Margin を使い始める"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ξεκίνα να χρησιμοποιείς το Margin"
+            "value" : "开始使用 Margin"
           }
         }
       }
@@ -12309,16 +12306,16 @@
     },
     "Step %lld of 4" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βήμα %lld από 4"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paso %lld de 4"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %lld 步，共 4 步"
           }
         },
         "ja" : {
@@ -12327,26 +12324,26 @@
             "value" : "ステップ %lld / 4"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Βήμα %lld από 4"
+            "value" : "第 %lld 步，共 4 步"
           }
         }
       }
     },
     "Step %lld of 4 · How Margin works" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βήμα %lld από 4 · Πώς δουλεύει το Margin"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paso %lld de 4 · Cómo funciona Margin"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %lld 步，共 4 步 · Margin 如何运作"
           }
         },
         "ja" : {
@@ -12355,10 +12352,10 @@
             "value" : "ステップ %lld / 4 · Margin のしくみ"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Βήμα %lld από 4 · Πώς δουλεύει το Margin"
+            "value" : "第 %lld 步，共 4 步 · Margin 如何运作"
           }
         }
       }
@@ -12421,16 +12418,16 @@
     },
     "Talking" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συζήτηση"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hablar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聊天"
           }
         },
         "ja" : {
@@ -12439,10 +12436,10 @@
             "value" : "話す"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Συζήτηση"
+            "value" : "聊天"
           }
         }
       }
@@ -12590,16 +12587,16 @@
     },
     "The tool and model, whether your agent is working or waiting, how long you’ve been at it, your token numbers, the song you’re playing and the repo when it’s public (or a name you give a private one). Never your code, prompts, files or branches. Change any of it in Settings → Privacy, or go invisible." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το εργαλείο και το μοντέλο, αν ο πράκτοράς σου δουλεύει ή περιμένει, πόση ώρα είσαι σε αυτό, τα tokens σου, το τραγούδι που παίζει και το αποθετήριο όταν είναι δημόσιο (ή ένα όνομα που δίνεις σε ιδιωτικό). Ποτέ τον κώδικα, τα prompt, τα αρχεία ή τους κλάδους σου. Άλλαξε οτιδήποτε στις Ρυθμίσεις → Απόρρητο ή γίνε αόρατος."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La herramienta y el modelo, si tu agente está trabajando o esperando, cuánto tiempo llevas, tus cifras de tokens, la canción que suena y el repositorio cuando es público (o el nombre que le des a uno privado). Nunca tu código, prompts, archivos ni ramas. Cambia lo que quieras en Ajustes → Privacidad, o hazte invisible."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "工具和模型、你的智能体是在工作还是在等待、你已经忙了多久、你的令牌数、你正在播放的歌曲，以及公开时的仓库（或你给私人项目起的名字）。永远看不到你的代码、提示、文件或分支。可以在“设置 → 隐私”中更改任何一项，或隐身。"
           }
         },
         "ja" : {
@@ -12608,10 +12605,10 @@
             "value" : "ツールとモデル、エージェントが作業中か待機中か、どれくらい続けているか、トークン数、再生中の曲、公開リポジトリ（または非公開プロジェクトにつけた名前）。コード、プロンプト、ファイル、ブランチは決して見えません。設定 → プライバシーでどれでも変えられ、非表示にもできます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το εργαλείο και το μοντέλο, αν ο πράκτοράς σου δουλεύει ή περιμένει, πόση ώρα είσαι σε αυτό, τα tokens σου, το τραγούδι που παίζει και το αποθετήριο όταν είναι δημόσιο (ή ένα όνομα που δίνεις σε ιδιωτικό). Ποτέ τον κώδικα, τα prompt, τα αρχεία ή τους κλάδους σου. Άλλαξε οτιδήποτε στις Ρυθμίσεις → Απόρρητο ή γίνε αόρατος."
+            "value" : "工具和模型、你的智能体是在工作还是在等待、你已经忙了多久、你的令牌数、你正在播放的歌曲，以及公开时的仓库（或你给私人项目起的名字）。永远看不到你的代码、提示、文件或分支。可以在“设置 → 隐私”中更改任何一项，或隐身。"
           }
         }
       }
@@ -13486,6 +13483,34 @@
         }
       }
     },
+    "View your profile" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver tu perfil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看你的资料"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のプロフィールを見る"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προβολή του προφίλ σου"
+          }
+        }
+      }
+    },
     "Waiting for GitHub…" : {
       "localizations" : {
         "el" : {
@@ -13628,16 +13653,16 @@
     },
     "What their agent is doing, in colour: working in green, asking for approval in amber, waiting on them in your accent. Then the project, the tool and model, the song they’re playing, and their last 14 days in a line. Their profile has the rest." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τι κάνει ο πράκτοράς του, με χρώμα: δουλεύει σε πράσινο, ζητά έγκριση σε κεχριμπαρί, τον περιμένει στο χρώμα έμφασής σου. Μετά το έργο, το εργαλείο και το μοντέλο, το τραγούδι που παίζει και οι τελευταίες 14 ημέρες σε μια γραμμή. Το προφίλ του έχει τα υπόλοιπα."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que hace su agente, en color: trabajando en verde, pidiendo aprobación en ámbar, esperándole en tu color de acento. Después, el proyecto, la herramienta y el modelo, la canción que suena y sus últimos 14 días en una línea. Su perfil tiene el resto."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用颜色显示对方智能体在做什么：工作中为绿色，等待批准为琥珀色，等待对方为你的强调色。然后是项目、工具和模型、正在播放的歌曲，以及一行显示的最近 14 天。其余内容在对方的资料里。"
           }
         },
         "ja" : {
@@ -13646,10 +13671,10 @@
             "value" : "エージェントの状態を色で表示します。作業中は緑、承認待ちは琥珀色、本人待ちはアクセントカラー。その下にプロジェクト、ツールとモデル、再生中の曲、そして過去14日間が1行で並びます。詳しくはプロフィールにあります。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τι κάνει ο πράκτοράς του, με χρώμα: δουλεύει σε πράσινο, ζητά έγκριση σε κεχριμπαρί, τον περιμένει στο χρώμα έμφασής σου. Μετά το έργο, το εργαλείο και το μοντέλο, το τραγούδι που παίζει και οι τελευταίες 14 ημέρες σε μια γραμμή. Το προφίλ του έχει τα υπόλοιπα."
+            "value" : "用颜色显示对方智能体在做什么：工作中为绿色，等待批准为琥珀色，等待对方为你的强调色。然后是项目、工具和模型、正在播放的歌曲，以及一行显示的最近 14 天。其余内容在对方的资料里。"
           }
         }
       }
@@ -14411,6 +14436,34 @@
         }
       }
     },
+    "Your profile, @%@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu perfil, @%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的资料，@%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のプロフィール、@%@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το προφίλ σου, @%@"
+          }
+        }
+      }
+    },
     "Your reply to %@ wasn’t sent" : {
       "localizations" : {
         "el" : {
@@ -14553,16 +14606,16 @@
     },
     "You’re set" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Είσαι έτοιμος"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo listo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一切就绪"
           }
         },
         "ja" : {
@@ -14571,10 +14624,10 @@
             "value" : "準備完了"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Είσαι έτοιμος"
+            "value" : "一切就绪"
           }
         }
       }
@@ -14693,16 +14746,16 @@
     },
     "click the dots" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "κάνε κλικ στις τελείες"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "haz clic en los puntos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点击圆点"
           }
         },
         "ja" : {
@@ -14711,10 +14764,10 @@
             "value" : "点をクリック"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "κάνε κλικ στις τελείες"
+            "value" : "点击圆点"
           }
         }
       }
@@ -15085,16 +15138,16 @@
     },
     "nice!" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "τέλεια!"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡genial!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不错！"
           }
         },
         "ja" : {
@@ -15103,10 +15156,10 @@
             "value" : "いいね！"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "τέλεια!"
+            "value" : "不错！"
           }
         }
       }
@@ -15732,16 +15785,16 @@
     },
     "shipped the parser!" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "το parser βγήκε!"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡ya salió el parser!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "解析器上线了！"
           }
         },
         "ja" : {
@@ -15750,10 +15803,10 @@
             "value" : "パーサー出したよ！"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "το parser βγήκε!"
+            "value" : "解析器上线了！"
           }
         }
       }
@@ -15956,16 +16009,16 @@
     },
     "working or waiting" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "δουλεύει ή περιμένει"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "trabajando o esperando"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "工作中或等待中"
           }
         },
         "ja" : {
@@ -15974,10 +16027,10 @@
             "value" : "作業中か待機中か"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "δουλεύει ή περιμένει"
+            "value" : "工作中或等待中"
           }
         }
       }
