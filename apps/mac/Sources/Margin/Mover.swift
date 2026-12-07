@@ -45,12 +45,21 @@ enum Mover {
     if files.fileExists(atPath: destination.path), Bundle(url: destination)?.bundleIdentifier != Bundle.main.bundleIdentifier {
       throw Failure.copy("something else is already called Margin in Applications")
     }
+    // The new copy goes in beside the old one under a temporary name, then takes its place in
+    // one step. No Trash involved: trashing over an older Margin already in the Trash failed
+    // ("Margin 17-41-24-358 couldn't be opened"), leaving people stuck outside Applications.
+    let staging = destination.deletingLastPathComponent()
+      .appendingPathComponent(".Margin-\(UUID().uuidString).app")
     do {
-      // An older Margin already there goes to the Trash, so nothing is lost.
-      if files.fileExists(atPath: destination.path) { try files.trashItem(at: destination, resultingItemURL: nil) }
       // The copy keeps macOS's quarantine flag, so Gatekeeper checks it like any download.
-      try files.copyItem(at: running, to: destination)
+      try files.copyItem(at: running, to: staging)
+      if files.fileExists(atPath: destination.path) {
+        _ = try files.replaceItemAt(destination, withItemAt: staging)
+      } else {
+        try files.moveItem(at: staging, to: destination)
+      }
     } catch {
+      try? files.removeItem(at: staging)
       throw Failure.copy(error.localizedDescription)
     }
     // The download itself goes to the Trash (only from Downloads, never from anywhere else).
@@ -59,6 +68,14 @@ enum Mover {
       try? files.trashItem(at: source, resultingItemURL: nil)
     }
     relaunch(destination)
+  }
+
+  // When moving fails: Applications and this copy of Margin side by side in Finder, to drag.
+  @MainActor
+  static func showForDragging() {
+    let source = original(of: Bundle.main.bundleURL)
+    NSWorkspace.shared.open(destination.deletingLastPathComponent())
+    NSWorkspace.shared.activateFileViewerSelecting([source])
   }
 
   // Quits, then opens the app again once this copy (and its margind) have gone.

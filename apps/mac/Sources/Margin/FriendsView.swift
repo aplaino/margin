@@ -127,10 +127,18 @@ struct FriendRow: View {
               .fixedSize(horizontal: false, vertical: true)
           }
           if let stats = presence.stats, let daily = stats.daily, !daily.isEmpty {
-            HStack(alignment: .lastTextBaseline, spacing: 7) {
-              Sparkline(daily: daily)
-              metrics(stats, daily).font(theme.caption).foregroundStyle(theme.tertiary)
-                .fixedSize(horizontal: false, vertical: true)
+            // Beside the bars when it fits on one line, under them when it doesn't, so a
+            // verdict never breaks in the middle ("a / usual day").
+            let words = metrics(stats, daily).font(theme.caption).foregroundStyle(theme.tertiary)
+            ViewThatFits(in: .horizontal) {
+              HStack(alignment: .lastTextBaseline, spacing: 7) {
+                Sparkline(daily: daily)
+                words.fixedSize()
+              }
+              VStack(alignment: .leading, spacing: 3) {
+                Sparkline(daily: daily)
+                words.fixedSize(horizontal: false, vertical: true)
+              }
             }
             .padding(.top, 2)
           }

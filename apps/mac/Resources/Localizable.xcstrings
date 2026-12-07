@@ -3104,16 +3104,16 @@
     },
     "Choose which players share your song, and give a private project a name friends see instead of “private project”. Settings → Privacy & Security." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διάλεξε ποιες εφαρμογές μοιράζονται το τραγούδι σου και δώσε σε ένα ιδιωτικό έργο ένα όνομα που βλέπουν οι φίλοι αντί για «ιδιωτικό έργο». Ρυθμίσεις → Απόρρητο και ασφάλεια."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige qué reproductores comparten tu canción y ponle a un proyecto privado un nombre que vean tus amigos en lugar de «proyecto privado». Ajustes → Privacidad y seguridad."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择由哪些播放器分享你的歌曲，并给私人项目起一个好友能看到的名字，代替“私人项目”。设置 → 隐私与安全。"
           }
         },
         "ja" : {
@@ -3122,10 +3122,10 @@
             "value" : "曲を共有するプレーヤーを選べるようになり、非公開プロジェクトには「非公開プロジェクト」の代わりに友達に見える名前をつけられます。設定 → プライバシーとセキュリティ。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διάλεξε ποιες εφαρμογές μοιράζονται το τραγούδι σου και δώσε σε ένα ιδιωτικό έργο ένα όνομα που βλέπουν οι φίλοι αντί για «ιδιωτικό έργο». Ρυθμίσεις → Απόρρητο και ασφάλεια."
+            "value" : "选择由哪些播放器分享你的歌曲，并给私人项目起一个好友能看到的名字，代替“私人项目”。设置 → 隐私与安全。"
           }
         }
       }
@@ -5065,16 +5065,16 @@
     },
     "Friends as cards" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι φίλοι ως κάρτες"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amigos en tarjetas"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好友卡片"
           }
         },
         "ja" : {
@@ -5083,10 +5083,10 @@
             "value" : "友達をカードで"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Οι φίλοι ως κάρτες"
+            "value" : "好友卡片"
           }
         }
       }
@@ -6951,13 +6951,13 @@
     },
     "Margin %@" : {
       "localizations" : {
-        "es" : {
+        "el" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin %@"
           }
         },
-        "zh-Hans" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin %@"
@@ -6969,7 +6969,7 @@
             "value" : "Margin %@"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin %@"
@@ -6979,16 +6979,16 @@
     },
     "Margin %@ is ready" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Margin %@ είναι έτοιμο"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin %@ está listo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin %@ 已就绪"
           }
         },
         "ja" : {
@@ -6997,10 +6997,10 @@
             "value" : "Margin %@ の準備ができました"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Margin %@ είναι έτοιμο"
+            "value" : "Margin %@ 已就绪"
           }
         }
       }
@@ -7371,16 +7371,16 @@
     },
     "Margin restarts in a moment, right where it was" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Margin ξεκινά ξανά σε λίγο, εκεί που ήταν"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margin se reinicia en un momento, justo donde estaba"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin 马上会重新启动，回到原来的位置"
           }
         },
         "ja" : {
@@ -7389,10 +7389,10 @@
             "value" : "Margin はすぐに再起動し、元の場所に戻ります"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Margin ξεκινά ξανά σε λίγο, εκεί που ήταν"
+            "value" : "Margin 马上会重新启动，回到原来的位置"
           }
         }
       }
@@ -7742,16 +7742,16 @@
     },
     "Midnight is a night sky, Paper has grain, Terminal glows green and Modern Glass is real glass. Settings → Appearance." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Midnight είναι νυχτερινός ουρανός, το Paper έχει υφή, το Terminal λάμπει πράσινο και το Modern Glass είναι αληθινό γυαλί. Ρυθμίσεις → Εμφάνιση."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Midnight es un cielo nocturno, Paper tiene textura, Terminal brilla en verde y Modern Glass es cristal de verdad. Ajustes → Apariencia."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“午夜”是一片夜空，“纸张”有纸纹，“终端”泛着绿光，“现代玻璃”是真正的玻璃。设置 → 外观。"
           }
         },
         "ja" : {
@@ -7760,10 +7760,10 @@
             "value" : "ミッドナイトは夜空、ペーパーには紙の質感、ターミナルは緑に光り、モダングラスは本物のガラスになりました。設定 → 外観。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Midnight είναι νυχτερινός ουρανός, το Paper έχει υφή, το Terminal λάμπει πράσινο και το Modern Glass είναι αληθινό γυαλί. Ρυθμίσεις → Εμφάνιση."
+            "value" : "“午夜”是一片夜空，“纸张”有纸纹，“终端”泛着绿光，“现代玻璃”是真正的玻璃。设置 → 外观。"
           }
         }
       }
@@ -8023,16 +8023,16 @@
     },
     "Music and project names" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μουσική και ονόματα έργων"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Música y nombres de proyectos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音乐和项目名称"
           }
         },
         "ja" : {
@@ -8041,10 +8041,10 @@
             "value" : "音楽とプロジェクト名"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μουσική και ονόματα έργων"
+            "value" : "音乐和项目名称"
           }
         }
       }
@@ -9004,16 +9004,16 @@
     },
     "One public room for everyone on Margin, beside Chats. It says plainly that it’s public; your chats with friends stay end-to-end encrypted." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας δημόσιος χώρος για όλους στο Margin, δίπλα στις Συνομιλίες. Λέει καθαρά ότι είναι δημόσιος· οι συνομιλίες σου με φίλους μένουν κρυπτογραφημένες από άκρο σε άκρο."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una sala pública para todos en Margin, junto a Chats. Dice claramente que es pública; tus chats con amigos siguen cifrados de extremo a extremo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin 上所有人共用的公开聊天室，位于“聊天”旁边。它明确标示为公开；你和好友的聊天仍然是端到端加密的。"
           }
         },
         "ja" : {
@@ -9022,10 +9022,10 @@
             "value" : "Margin の全員が使える公開ルームが、チャットの隣にできました。公開であることがはっきり表示され、友達とのチャットは引き続きエンドツーエンドで暗号化されます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ένας δημόσιος χώρος για όλους στο Margin, δίπλα στις Συνομιλίες. Λέει καθαρά ότι είναι δημόσιος· οι συνομιλίες σου με φίλους μένουν κρυπτογραφημένες από άκρο σε άκρο."
+            "value" : "Margin 上所有人共用的公开聊天室，位于“聊天”旁边。它明确标示为公开；你和好友的聊天仍然是端到端加密的。"
           }
         }
       }
@@ -11331,16 +11331,16 @@
     },
     "See whether a friend’s agent is working, asking for approval or waiting on them, with how long. A session left alone for five minutes is just open. Under it, their last 14 days in a line." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δες αν ο πράκτορας ενός φίλου δουλεύει, ζητά έγκριση ή τον περιμένει, και πόση ώρα. Μια συνεδρία που μένει αχρησιμοποίητη πέντε λεπτά είναι απλώς ανοιχτή. Από κάτω, οι τελευταίες 14 ημέρες του σε μια γραμμή."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mira si el agente de un amigo está trabajando, pidiendo aprobación o esperándole, y desde hace cuánto. Una sesión que lleva cinco minutos sin uso solo está abierta. Debajo, sus últimos 14 días en una línea."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "看看好友的智能体是在工作、等待批准还是在等对方，以及持续了多久。闲置五分钟的会话只算“已打开”。下面一行是对方最近 14 天。"
           }
         },
         "ja" : {
@@ -11349,10 +11349,10 @@
             "value" : "友達のエージェントが作業中か、承認待ちか、本人待ちかが、経過時間と一緒にわかります。5分放置されたセッションは「開いたまま」になります。その下に過去14日間が1行で表示されます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δες αν ο πράκτορας ενός φίλου δουλεύει, ζητά έγκριση ή τον περιμένει, και πόση ώρα. Μια συνεδρία που μένει αχρησιμοποίητη πέντε λεπτά είναι απλώς ανοιχτή. Από κάτω, οι τελευταίες 14 ημέρες του σε μια γραμμή."
+            "value" : "看看好友的智能体是在工作、等待批准还是在等对方，以及持续了多久。闲置五分钟的会话只算“已打开”。下面一行是对方最近 14 天。"
           }
         }
       }
@@ -11998,6 +11998,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示 Margin"
+          }
+        }
+      }
+    },
+    "Show Margin and Applications in Finder" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Margin y Aplicaciones en el Finder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示 Margin 和“应用程序”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder で Margin とアプリケーションを表示"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εμφάνιση του Margin και των Εφαρμογών στο Finder"
           }
         }
       }
@@ -12930,16 +12958,16 @@
     },
     "Themes that look their names" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θέματα που μοιάζουν με το όνομά τους"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temas que hacen honor a su nombre"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名副其实的主题"
           }
         },
         "ja" : {
@@ -12948,10 +12976,10 @@
             "value" : "名前どおりのテーマ"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Θέματα που μοιάζουν με το όνομά τους"
+            "value" : "名副其实的主题"
           }
         }
       }
@@ -13715,16 +13743,16 @@
     },
     "Update Now" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενημέρωση τώρα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actualizar ahora"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "立即更新"
           }
         },
         "ja" : {
@@ -13733,10 +13761,10 @@
             "value" : "今すぐアップデート"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ενημέρωση τώρα"
+            "value" : "立即更新"
           }
         }
       }
@@ -14024,16 +14052,16 @@
     },
     "What’s New" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τι νέο υπάρχει"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novedades"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新功能"
           }
         },
         "ja" : {
@@ -14042,10 +14070,10 @@
             "value" : "新機能"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τι νέο υπάρχει"
+            "value" : "新功能"
           }
         }
       }
@@ -14752,16 +14780,16 @@
     },
     "Your picture at the top right opens your profile as friends see it, and a friend request shows as sent at once." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η φωτογραφία σου πάνω δεξιά ανοίγει το προφίλ σου όπως το βλέπουν οι φίλοι, και ένα αίτημα φιλίας εμφανίζεται αμέσως ως σταλμένο."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu foto arriba a la derecha abre tu perfil tal como lo ven tus amigos, y una solicitud de amistad aparece como enviada al instante."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右上角的头像会打开你的资料，就像好友看到的那样；发出的好友请求也会立刻显示为已发送。"
           }
         },
         "ja" : {
@@ -14770,10 +14798,10 @@
             "value" : "右上のアイコンから、友達に見えているとおりの自分のプロフィールを開けます。友達リクエストも送った瞬間に送信済みと表示されます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η φωτογραφία σου πάνω δεξιά ανοίγει το προφίλ σου όπως το βλέπουν οι φίλοι, και ένα αίτημα φιλίας εμφανίζεται αμέσως ως σταλμένο."
+            "value" : "右上角的头像会打开你的资料，就像好友看到的那样；发出的好友请求也会立刻显示为已发送。"
           }
         }
       }
@@ -14836,16 +14864,16 @@
     },
     "Your profile, one click away" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το προφίλ σου, ένα κλικ μακριά"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu perfil, a un clic"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的资料，一键即达"
           }
         },
         "ja" : {
@@ -14854,10 +14882,10 @@
             "value" : "自分のプロフィールへワンクリック"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το προφίλ σου, ένα κλικ μακριά"
+            "value" : "你的资料，一键即达"
           }
         }
       }

@@ -19,6 +19,8 @@ struct PanelView: View {
           .buttonStyle(.link)
           if let error = model.moveError {
             Text(error).font(theme.caption).foregroundStyle(theme.danger).fixedSize(horizontal: false, vertical: true)
+            Button("Show Margin and Applications in Finder") { Mover.showForDragging() }.buttonStyle(.link)
+              .font(theme.caption)
           }
         }
         .padding(14)
