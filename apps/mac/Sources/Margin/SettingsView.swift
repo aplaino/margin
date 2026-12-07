@@ -339,9 +339,13 @@ struct SettingsView: View {
       }
       note("A report has the app and macOS versions, what went wrong and recent background log lines, with paths, names, repos and messages removed.")
       SettingsGroup {
-        SettingsRow(label: "How Margin works", last: true) {
+        SettingsRow(label: "How Margin works") {
           Button("Show") { model.showGuide = true }.buttonStyle(.link)
             .control("How Margin works") { model.showGuide = true }
+        }
+        SettingsRow(label: "What’s New", last: true) {
+          Button("Show") { model.showWhatsNew = true }.buttonStyle(.link)
+            .control("What’s New") { model.showWhatsNew = true }
         }
       }
     }

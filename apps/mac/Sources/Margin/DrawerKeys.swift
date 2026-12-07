@@ -18,7 +18,7 @@ extension DrawerController {
         return true
       }
       // Search and New chat, as in Messages.
-      if key == "f" || key == "n", !model.needsSetup, !model.showGuide {
+      if key == "f" || key == "n", !model.needsSetup, !model.showGuide, !model.showWhatsNew {
         if key == "f" { model.searchChats() } else { model.startNewChat() }
         return true
       }
@@ -26,7 +26,7 @@ extension DrawerController {
       model.showTab(model.tabs[digit - 1])
       return true
     }
-    guard !model.needsSetup, !model.showGuide else { return false }
+    guard !model.needsSetup, !model.showGuide, !model.showWhatsNew else { return false }
     if model.chatWith != nil { return chatKey(event, field: field) }
     // On a profile, Return opens the chat; Tab still moves between tabs.
     if let profile = model.profileOf, field == nil {

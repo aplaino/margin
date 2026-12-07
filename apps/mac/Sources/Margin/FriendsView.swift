@@ -153,8 +153,9 @@ struct FriendRow: View {
   private func headline(_ activity: Activity, _ text: String) -> some View {
     var line = Text(text).font(theme.font(11.5, bold: true)).foregroundStyle(theme.turnColor(activity.state))
     if let project = Format.project(activity) {
-      line = line + Text(verbatim: " · ").foregroundStyle(theme.tertiary)
-        + ProjectText.text(project, named: activity.project?.name != nil).foregroundStyle(theme.secondary)
+      let dot = Text(verbatim: " · ").foregroundStyle(theme.tertiary)
+      let name = ProjectText.text(project, named: activity.project?.name != nil).foregroundStyle(theme.secondary)
+      line = Text("\(line)\(dot)\(name)")
     }
     return HStack(alignment: .firstTextBaseline, spacing: 0) {
       line.font(theme.small).tint(theme.secondary)
@@ -174,7 +175,8 @@ struct FriendRow: View {
       text = Text(String(localized: "\(Format.tokens(today)) today")).font(theme.mono).foregroundStyle(theme.secondary)
     }
     if let usual = Format.usual(daily) {
-      text = text + Text(verbatim: stats.today == nil ? "" : " · ") + Text(usual)
+      let dot = Text(verbatim: stats.today == nil ? "" : " · ")
+      text = Text("\(text)\(dot)\(Text(usual))")
     }
     return text
   }
@@ -190,7 +192,9 @@ struct FriendRow: View {
 // A private project's name has a small lock before it, so it never reads as a public repo.
 enum ProjectText {
   static func text(_ project: AttributedString, named: Bool) -> Text {
-    named ? Text(Image(systemName: "lock.fill")).font(.system(size: 8)) + Text(verbatim: " ") + Text(project) : Text(project)
+    guard named else { return Text(project) }
+    let lock = Text(Image(systemName: "lock.fill")).font(.system(size: 8))
+    return Text("\(lock) \(Text(project))")
   }
 }
 

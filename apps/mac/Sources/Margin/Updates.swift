@@ -31,8 +31,14 @@ final class Updates: NSObject, SPUUpdaterDelegate {
 
   // Called when the drawer closes, to install an update that arrived while it was open.
   func drawerClosed() {
+    installNow()
+  }
+
+  // Update Now: install the update that's waiting, relaunching Margin.
+  func installNow() {
     let install = pendingInstall
     pendingInstall = nil
+    model?.updateReady = nil
     install?()
   }
 
@@ -43,6 +49,7 @@ final class Updates: NSObject, SPUUpdaterDelegate {
     MainActor.assumeIsolated {
       if model?.expanded == true {
         pendingInstall = immediateInstallHandler
+        model?.updateReady = item.displayVersionString
       } else {
         immediateInstallHandler()
       }

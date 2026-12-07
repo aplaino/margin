@@ -57,6 +57,10 @@ final class AppModel {
   var moveError: String?
   // The how-it-works pages, opened again from Settings.
   var showGuide = false
+  // What's New, shown the next time the drawer opens after an update with a new edition.
+  var showWhatsNew = false
+  // The version of an update downloaded while the drawer was open, waiting for Update Now.
+  var updateReady: String?
   // Crash and error reports waiting on this Mac, and when the oldest was kept.
   var reports: (count: Int, crash: Bool, since: Date?) = (0, false, nil)
   // Errors (not crashes) waited long enough to ask about in the drawer, and what they'd send
@@ -250,6 +254,13 @@ final class AppModel {
   // Connects to margind and starts notifications. Separate from init, so a model made for
   // Xcode previews never touches a running Margin.
   func start() {
+    // After an update with something new, What's New opens with the drawer; a fresh install
+    // learns the same from setup, so it never sees this edition.
+    if !prefs.setupDone {
+      prefs.whatsNewSeen = WhatsNew.edition
+    } else if prefs.whatsNewSeen != WhatsNew.edition {
+      showWhatsNew = true
+    }
     client.start()
     notifier.start(self)
     nowPlaying.onChange = { [weak self] in

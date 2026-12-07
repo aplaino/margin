@@ -80,6 +80,8 @@ final class Prefs {
   let launchLanguage: String?
   static let languages = ["en", "es", "zh-Hans", "ja", "el"]
   var setupDone: Bool { didSet { defaults.set(setupDone, forKey: "setupDone") } }
+  // The What's New edition last shown (or skipped, on a fresh install).
+  var whatsNewSeen: String? { didSet { defaults.set(whatsNewSeen, forKey: "whatsNewSeen") } }
   // The first-launch welcome window has been seen.
   var welcomed: Bool { didSet { defaults.set(welcomed, forKey: "welcomed") } }
 
@@ -121,6 +123,7 @@ final class Prefs {
     self.language = language
     launchLanguage = language
     setupDone = defaults.bool(forKey: "setupDone")
+    whatsNewSeen = defaults.string(forKey: "whatsNewSeen")
     welcomed = defaults.bool(forKey: "welcomed")
   }
 

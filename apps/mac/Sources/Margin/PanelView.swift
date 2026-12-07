@@ -38,6 +38,11 @@ struct PanelView: View {
         SetupView()
       } else if model.showGuide {
         GuideView(onDone: { model.showGuide = false })
+      } else if model.showWhatsNew {
+        WhatsNewView(onDone: {
+          model.showWhatsNew = false
+          model.prefs.whatsNewSeen = WhatsNew.edition
+        })
       } else if model.showThemeEditor {
         CustomThemeView()
       } else if let handle = model.chatWith {
@@ -47,6 +52,7 @@ struct PanelView: View {
       } else {
         header
         Divider().overlay(theme.divider)
+        if let version = model.updateReady { UpdateReadyBar(version: version) }
         if model.me?.connection == "offline" || model.me?.connection == "connecting" {
           Text("Offline · reconnecting").font(theme.caption).foregroundStyle(theme.secondary)
             .frame(maxWidth: .infinity).padding(.vertical, 6).background(theme.surface)
