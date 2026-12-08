@@ -206,6 +206,26 @@ final class AppModel {
   }
 
   // In a tool first, then online, then idle; offline listed apart.
+  // The friends with a dot in the menu bar or on the strip, at most `limit`. When unread rings
+  // the sender's dot, whoever wrote comes first, so their ring is never past the "+N".
+  func dotFriends(limit: Int) -> [Friend] {
+    let online = onlineFriends
+    let ordered = prefs.unreadDots == "count" ? online : online.filter { $0.unread > 0 } + online.filter { $0.unread == 0 }
+    return Array(ordered.prefix(limit))
+  }
+
+  // Whether a dot carries the unread ring.
+  func ringed(_ friend: Friend) -> Bool { prefs.unreadDots != "count" && friend.unread > 0 }
+
+  // The unread count shows unless rings alone are chosen and every unread message is from
+  // someone with a ringed dot; anything else (a group, someone offline or past the limit) still
+  // shows the count, so nothing unread is ever invisible.
+  func showsUnreadCount(shown: [Friend]) -> Bool {
+    guard unreadTotal > 0 else { return false }
+    guard prefs.unreadDots == "ring" else { return true }
+    return shown.filter { $0.unread > 0 }.reduce(0) { $0 + $1.unread } < unreadTotal
+  }
+
   var onlineFriends: [Friend] {
     func rank(_ f: Friend) -> Int {
       if f.presence.status == "idle" { return 2 }

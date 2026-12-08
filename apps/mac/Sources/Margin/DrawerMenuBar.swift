@@ -73,7 +73,8 @@ extension DrawerController {
   func observeMenuBar() {
     withObservationTracking {
       _ = (
-        model.onlineFriends.map(\.presence.status), model.unreadTotal, model.signedIn, model.me?.connection,
+        model.onlineFriends.map(\.presence.status), model.friends.map(\.unread), model.unreadTotal, model.signedIn,
+        model.me?.connection, model.prefs.menuBarDots, model.prefs.dotCluster, model.prefs.unreadDots,
         model.prefs.style, model.prefs.accent, model.prefs.customTheme
       )
     } onChange: { [weak self] in
@@ -109,7 +110,8 @@ extension DrawerController {
     let dark = button.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
     let look = MenuBarLook(
       signedIn: model.signedIn, connected: model.me?.connection == "online",
-      statuses: model.onlineFriends.prefix(MenuBarView.maxDots).map(\.presence.status),
+      dots: model.dotFriends(limit: model.prefs.menuBarDots).map { "\($0.presence.status)\(model.ringed($0) ? "+" : "")" },
+      cluster: model.prefs.dotCluster, unreadStyle: model.prefs.unreadDots,
       online: model.onlineFriends.count, unread: model.unreadTotal, style: model.prefs.style.rawValue,
       accent: model.prefs.accent.rawValue, custom: model.prefs.customTheme, dark: dark, glow: glow,
       scale: button.window?.backingScaleFactor ?? 0)
@@ -143,7 +145,10 @@ extension DrawerController {
 struct MenuBarLook: Equatable {
   var signedIn: Bool
   var connected: Bool
-  var statuses: [String]
+  // Each dot's status, with "+" when it's ringed for unread.
+  var dots: [String]
+  var cluster: Bool
+  var unreadStyle: String
   var online: Int
   var unread: Int
   var style: String

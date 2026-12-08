@@ -489,6 +489,22 @@ struct DotPath: InsettableShape {
 
 // A friend's presence in the theme's dot shape and colours: filled in a tool, half-filled when
 // idle, hollow when offline. Idle differs in shape, so it never depends on colour alone.
+// A friend's dot on the strip or in the menu bar, ringed in the unread colour while they have
+// a message waiting (Settings → Placement → Unread).
+struct FriendDot: View {
+  var status: String
+  var size: CGFloat
+  var ringed: Bool
+  @Environment(\.theme) private var theme
+
+  var body: some View {
+    PresenceDot(status: status, size: size)
+      .padding(ringed ? 1.5 : 0)
+      .overlay { if ringed { Circle().strokeBorder(theme.unread, lineWidth: 1.2) } }
+      .padding(ringed ? 0 : 1.5)
+  }
+}
+
 struct PresenceDot: View {
   enum State { case tool, idle, offline }
   var state: State

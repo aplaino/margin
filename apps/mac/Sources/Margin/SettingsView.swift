@@ -436,7 +436,51 @@ struct SettingsView: View {
         }
         note(edgeNote)
       }
+      dots
     }
+  }
+
+  // How many dots, in a line or a cluster, and how unread shows on them.
+  private var dots: some View {
+    @Bindable var prefs = model.prefs
+    let count = prefs.menuBar ? $prefs.menuBarDots : $prefs.stripDots
+    let choices = prefs.menuBar ? Prefs.menuBarDotChoices : Prefs.stripDotChoices
+    return VStack(alignment: .leading, spacing: 4) {
+      SettingsGroup("Dots") {
+        SettingsRow(label: "Show up to") {
+          Picker("Show up to", selection: count) {
+            ForEach(choices, id: \.self) { Text(verbatim: "\($0)").tag($0) }
+          }
+          .labelsHidden().fixedSize()
+          .control("Show up to", choice: count, from: choices)
+        }
+        SettingsRow(label: "Layout") {
+          Picker("Layout", selection: $prefs.dotCluster) {
+            Text("Line").tag(false)
+            Text("Cluster").tag(true)
+          }
+          .labelsHidden().fixedSize()
+          .control("Layout", choice: $prefs.dotCluster, from: [false, true])
+        }
+        SettingsRow(label: "Unread", last: true) {
+          Picker("Unread", selection: $prefs.unreadDots) {
+            Text("Ring and count").tag("both")
+            Text("Ring the sender").tag("ring")
+            Text("Count").tag("count")
+          }
+          .labelsHidden().fixedSize()
+          .control("Unread", choice: $prefs.unreadDots, from: ["both", "ring", "count"])
+        }
+      }
+      note(dotsNote)
+    }
+  }
+
+  private var dotsNote: LocalizedStringResource {
+    if model.prefs.menuBar {
+      return "Past the limit, the rest show as +N. A cluster puts the dots in two rows, half as wide. A ring round a friend’s dot means they’ve written; with rings alone, the count still shows for anything a ring can’t (a group, or someone without a dot)."
+    }
+    return "Past the limit, the rest show as +N. A cluster puts the dots in two columns, so the strip is half as tall and twice as wide. A ring round a friend’s dot means they’ve written; with rings alone, the count still shows for anything a ring can’t (a group, or someone without a dot)."
   }
 
   private var edgeNote: LocalizedStringResource {

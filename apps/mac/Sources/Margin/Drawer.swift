@@ -323,10 +323,14 @@ final class DrawerController {
     }
   }
 
-  // The strip is as tall as its dots and counts: it grows as friends come online.
+  // The strip is as tall as its dots and counts (and as wide as a cluster): it grows as
+  // friends come online.
   func observeStrip() {
     withObservationTracking {
-      _ = (model.onlineFriends.count, model.unreadTotal, model.signedIn, model.prefs.style, model.prefs.customTheme)
+      _ = (
+        model.onlineFriends.count, model.unreadTotal, model.friends.map(\.unread), model.signedIn, model.prefs.style,
+        model.prefs.customTheme, model.prefs.stripDots, model.prefs.dotCluster, model.prefs.unreadDots
+      )
     } onChange: { [weak self] in
       DispatchQueue.main.async {
         MainActor.assumeIsolated {
@@ -338,22 +342,31 @@ final class DrawerController {
     resizeStrip()
   }
 
-  // Worked out from what the strip shows, with the same theme metrics it's drawn with.
-  func stripHeight() -> CGFloat {
+  // Worked out from what the strip shows, with the same theme metrics it's drawn with: a row
+  // per dot, or per pair of dots in a cluster (each dot has room for its unread ring).
+  func stripFrameSize() -> CGSize {
     let metrics = model.prefs.theme(dark: true)
-    guard model.signedIn else { return 32 }
+    guard model.signedIn else { return CGSize(width: metrics.stripWidth, height: 32) }
     let online = model.onlineFriends.count
-    var items = Array(repeating: metrics.dot, count: min(online, 12))
-    if online > 12 { items.append(metrics.stripLabel) }
-    if model.unreadTotal > 0 { items.append(metrics.stripLabel) }
-    let content = items.reduce(0, +) + metrics.stripSpacing * CGFloat(max(0, items.count - 1))
-    return max(32, content + metrics.stripPadding * 2)
+    let limit = model.prefs.stripDots
+    let shown = min(online, limit)
+    let cluster = model.prefs.dotCluster && shown > 1
+    let rows = cluster ? (shown + 1) / 2 : shown
+    let dot = metrics.dot + 3
+    let gap = metrics.stripSpacing - (cluster ? 2 : 3)
+    var content = CGFloat(rows) * dot + gap * CGFloat(max(0, rows - 1))
+    var labels = 0
+    if online > limit { labels += 1 }
+    if model.showsUnreadCount(shown: model.dotFriends(limit: limit)) { labels += 1 }
+    content += CGFloat(labels) * (metrics.stripLabel + metrics.stripSpacing)
+    let width = cluster ? metrics.stripWidth * 2 : metrics.stripWidth
+    return CGSize(width: width, height: max(32, content + metrics.stripPadding * 2))
   }
 
   func resizeStrip() {
-    let height = stripHeight()
-    guard height != stripSize.height else { return }
-    stripSize = CGSize(width: 8, height: height)
+    let size = stripFrameSize()
+    guard size != stripSize else { return }
+    stripSize = size
     place()
   }
 
