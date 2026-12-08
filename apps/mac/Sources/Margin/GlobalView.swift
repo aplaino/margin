@@ -1,12 +1,15 @@
 import SwiftUI
 
-// Global: one public room for everyone on Margin, beside Chats. It says plainly that it's
+// Global: one public room for everyone on Margin, beside Chats. Each person's name has a
+// colour of their own (the same on every Mac), so a conversation is easy to follow; yours is
+// your accent colour. It says plainly that it's
 // public and not end-to-end encrypted. One line of up to 500 characters, one message every 5
 // seconds; nothing here ever notifies. Right-click someone's message to report them, block
 // them (which hides them here too), message a friend or ask someone to be friends.
 struct GlobalView: View {
   @Environment(AppModel.self) private var model
   @Environment(\.theme) private var theme
+  @Environment(\.colorScheme) private var scheme
   @State private var draft = ""
   @State private var reported: Set<String> = []
   @FocusState private var focused: Bool
@@ -41,11 +44,12 @@ struct GlobalView: View {
   private func row(_ message: GlobalMessage) -> some View {
     let mine = message.from == model.me?.handle
     return HStack(alignment: .top, spacing: 8) {
-      Avatar(handle: message.from, name: message.displayName, size: 22)
+      let color = mine ? theme.accent : personColor(message.from)
+      Avatar(handle: message.from, name: message.displayName, size: 22, color: color)
       VStack(alignment: .leading, spacing: 2) {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
           Text(verbatim: message.displayName).font(theme.font(12, bold: true))
-            .foregroundStyle(mine ? theme.accent : theme.text).lineLimit(2)
+            .foregroundStyle(color).lineLimit(2)
           Text(Format.readTime(message.sentAt, in: model.timeZone)).font(theme.font(10)).foregroundStyle(theme.tertiary)
           Spacer(minLength: 0)
         }
@@ -61,6 +65,24 @@ struct GlobalView: View {
     .contentShape(Rectangle())
     .contextMenu { if !mine { menu(message) } }
     .accessibilityElement(children: .combine)
+  }
+
+  // Eight hues that stay readable on the panel: deeper in light mode, lighter in dark.
+  private static let palette: [(light: (Double, Double, Double), dark: (Double, Double, Double))] = [
+    ((0, 102, 204), (100, 170, 255)),
+    ((128, 64, 200), (190, 145, 255)),
+    ((196, 36, 116), (255, 125, 185)),
+    ((184, 86, 0), (255, 165, 85)),
+    ((0, 122, 122), (80, 210, 200)),
+    ((36, 128, 52), (110, 210, 125)),
+    ((70, 78, 196), (145, 155, 255)),
+    ((146, 106, 0), (232, 192, 82)),
+  ]
+
+  private func personColor(_ handle: String) -> Color {
+    let pair = Self.palette[Format.colorIndex(handle, count: Self.palette.count)]
+    let (r, g, b) = scheme == .dark ? pair.dark : pair.light
+    return Color(red: r / 255, green: g / 255, blue: b / 255)
   }
 
   @ViewBuilder private func menu(_ message: GlobalMessage) -> some View {

@@ -378,6 +378,8 @@ struct Avatar: View {
   var handle: String
   var name: String
   var size: CGFloat
+  // Behind the initials until the picture loads; the accent colour unless given.
+  var color: Color? = nil
   @Environment(AppModel.self) private var model
   @Environment(\.theme) private var theme
 
@@ -388,8 +390,8 @@ struct Avatar: View {
 
   var body: some View {
     ZStack {
-      Circle().fill(theme.accent)
-      Text(verbatim: initials).font(theme.font(size * 0.36, bold: true)).foregroundStyle(theme.onAccent)
+      Circle().fill(color ?? theme.accent)
+      Text(verbatim: initials).font(theme.font(size * 0.36, bold: true)).foregroundStyle(color == nil ? theme.onAccent : .white)
       if let image = model.avatars[handle] {
         Image(nsImage: image).resizable().scaledToFill()
       }
