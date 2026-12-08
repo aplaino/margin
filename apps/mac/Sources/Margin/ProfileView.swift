@@ -346,7 +346,7 @@ struct ProfileView: View {
       Text(verbatim: shared ? (value ?? "–") : String(localized: "Hidden"))
         .font(theme.mono).monospacedDigit()
         .foregroundStyle(shared && value != nil ? theme.text : theme.tertiary)
-        .lineLimit(1).truncationMode(.middle)
+        .lineLimit(2)
     }
     .font(theme.small)
   }

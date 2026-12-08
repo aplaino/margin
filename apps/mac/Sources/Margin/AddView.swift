@@ -133,9 +133,9 @@ struct FindFriends: View {
       ForEach(model.directory) { person in
         HStack(spacing: 8) {
           VStack(alignment: .leading, spacing: 1) {
-            Text(person.displayName).fontWeight(.medium).lineLimit(1)
+            Text(person.displayName).fontWeight(.medium).lineLimit(2)
             if person.name != nil {
-              Text(verbatim: "@\(person.handle)").font(theme.caption).foregroundStyle(theme.secondary).lineLimit(1)
+              Text(verbatim: "@\(person.handle)").font(theme.caption).foregroundStyle(theme.secondary).lineLimit(2)
             }
           }
           Spacer()

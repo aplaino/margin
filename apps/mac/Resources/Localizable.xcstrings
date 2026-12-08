@@ -875,6 +875,34 @@
         }
       }
     },
+    "%@, %lld new" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld nuevos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$lld 条新内容"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、新着 %2$lld 件"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld νέα"
+          }
+        }
+      }
+    },
     "%@." : {
       "localizations" : {
         "el" : {
@@ -1926,6 +1954,7 @@
       }
     },
     "Add (%lld)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
@@ -2991,6 +3020,7 @@
       }
     },
     "Chats" : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
@@ -3019,6 +3049,7 @@
       }
     },
     "Chats (%lld)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
@@ -11667,6 +11698,7 @@
       }
     },
     "Settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
@@ -12004,16 +12036,16 @@
     },
     "Show Margin and Applications in Finder" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εμφάνιση του Margin και των Εφαρμογών στο Finder"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar Margin y Aplicaciones en el Finder"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在访达中显示 Margin 和“应用程序”"
           }
         },
         "ja" : {
@@ -12022,10 +12054,10 @@
             "value" : "Finder で Margin とアプリケーションを表示"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εμφάνιση του Margin και των Εφαρμογών στο Finder"
+            "value" : "在访达中显示 Margin 和“应用程序”"
           }
         }
       }
@@ -14807,6 +14839,7 @@
       }
     },
     "Your profile" : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
@@ -14835,6 +14868,7 @@
       }
     },
     "Your profile, @%@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
@@ -14858,6 +14892,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的资料，@%@"
+          }
+        }
+      }
+    },
+    "Your profile, @%@, %@ tokens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu perfil, @%1$@, %2$@ tokens"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的资料，@%1$@，%2$@ 个令牌"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のプロフィール、@%1$@、%2$@ トークン"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το προφίλ σου, @%1$@, %2$@ tokens"
           }
         }
       }
@@ -16294,6 +16356,7 @@
       }
     },
     "tokens · all time" : {
+      "extractionState" : "stale",
       "localizations" : {
         "el" : {
           "stringUnit" : {
