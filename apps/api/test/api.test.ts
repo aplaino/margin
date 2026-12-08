@@ -929,6 +929,10 @@ describe('global', () => {
     for (const text of ['', 'a\nb', 'x'.repeat(501), 'a‮b']) {
       expect((await maya.call('/global', { body: { id: uuid(), text } })).status).toBe(400);
     }
+    // Emoji joined with a zero-width joiner are fine.
+    expect((await maya.call('/global', { body: { id: uuid(), text: '😵‍💫 ❤️‍🔥' } })).status).toBe(
+      200,
+    );
   });
 
   test('blocking hides messages both ways, live and in the history', async () => {
