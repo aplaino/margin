@@ -237,7 +237,7 @@ struct ChatRow: View {
         PresenceDot(status: friend.presence.status, size: theme.rowDot).padding(.top, 5)
         VStack(alignment: .leading, spacing: 2) {
           HStack(spacing: 6) {
-            Text(friend.displayName).font(theme.bodyBold).lineLimit(1)
+            Text(friend.displayName).font(theme.bodyBold).lineLimit(2)
             Spacer(minLength: 4)
             Text(Format.ago(last.sentAt, now: now)).font(theme.caption).foregroundStyle(theme.tertiary)
               .lineLimit(1).fixedSize()
@@ -249,7 +249,7 @@ struct ChatRow: View {
                 .accessibilityLabel("Not Delivered")
             }
             preview.font(theme.small).foregroundStyle(friend.unread > 0 ? theme.text : theme.secondary)
-              .lineLimit(1)
+              .lineLimit(2)
             Spacer(minLength: 4)
             if friend.unread > 0 {
               Text("\(friend.unread)").font(theme.font(10, bold: true))
@@ -303,9 +303,9 @@ struct FriendPickRow: View {
           PresenceDot(status: friend.presence.status, size: theme.rowDot)
         }
         VStack(alignment: .leading, spacing: 1) {
-          Text(friend.displayName).font(theme.bodyBold).lineLimit(1)
+          Text(friend.displayName).font(theme.bodyBold).lineLimit(2)
           if friend.name != nil {
-            Text(verbatim: "@\(friend.handle)").font(theme.caption).foregroundStyle(theme.secondary).lineLimit(1)
+            Text(verbatim: "@\(friend.handle)").font(theme.caption).foregroundStyle(theme.secondary).lineLimit(2)
           }
         }
         Spacer(minLength: 0)
@@ -337,7 +337,7 @@ struct GroupChatRow: View {
           .frame(width: theme.rowDot + 4).padding(.top, 4)
         VStack(alignment: .leading, spacing: 2) {
           HStack(spacing: 6) {
-            Text(verbatim: model.title(group)).font(theme.bodyBold).lineLimit(1)
+            Text(verbatim: model.title(group)).font(theme.bodyBold).lineLimit(2)
             Spacer(minLength: 4)
             Text(Format.ago(last.sentAt, now: now)).font(theme.caption).foregroundStyle(theme.tertiary)
               .lineLimit(1).fixedSize()
@@ -348,7 +348,7 @@ struct GroupChatRow: View {
                 .accessibilityLabel("Not Delivered")
             }
             Text(verbatim: Format.groupPreview(last, me: model.me?.handle, name: model.name))
-              .font(theme.small).foregroundStyle(group.unread > 0 ? theme.text : theme.secondary).lineLimit(1)
+              .font(theme.small).foregroundStyle(group.unread > 0 ? theme.text : theme.secondary).lineLimit(2)
             Spacer(minLength: 4)
             if group.unread > 0 {
               Text("\(group.unread)").font(theme.font(10, bold: true))
@@ -389,14 +389,14 @@ struct MessageResultRow: View {
         PresenceDot(status: friend?.presence.status ?? "offline", size: theme.rowDot).padding(.top, 5)
         VStack(alignment: .leading, spacing: 2) {
           HStack(spacing: 6) {
-            Text(verbatim: model.chatTitle(message.peer)).font(theme.bodyBold).lineLimit(1)
+            Text(verbatim: model.chatTitle(message.peer)).font(theme.bodyBold).lineLimit(2)
             Spacer(minLength: 4)
             Text(Format.ago(message.sentAt, now: now)).font(theme.caption).foregroundStyle(theme.tertiary)
               .lineLimit(1).fixedSize()
           }
           let snippet = Text(Format.snippet(message.text, matching: query))
           (message.incoming ? snippet : Text("You: \(snippet)"))
-            .font(theme.small).foregroundStyle(theme.secondary).lineLimit(1)
+            .font(theme.small).foregroundStyle(theme.secondary).lineLimit(2)
         }
       }
       .listRow(theme, highlighted: hovering || selected, outlined: selected)

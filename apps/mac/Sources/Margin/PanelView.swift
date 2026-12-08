@@ -93,93 +93,101 @@ struct PanelView: View {
       : UnevenRoundedRectangle(topLeadingRadius: theme.radius, bottomLeadingRadius: theme.radius)
   }
 
-  // Your picture and handle at the top right: the obvious way to your own profile.
-  private func me(_ handle: String) -> some View {
-    Button {
-      model.openProfile(handle)
-    } label: {
-      HStack(spacing: 6) {
-        Text(verbatim: "@\(handle)").font(theme.caption).lineLimit(1)
-          .foregroundStyle(meHover ? theme.text : theme.secondary)
-        AvatarWithDot(
-          handle: handle, name: model.me?.name ?? handle,
-          status: model.settings?.invisible == true ? "offline" : (model.me?.presence?.status ?? "online"), size: 22)
-      }
-      .padding(.leading, 8).padding(.trailing, 2).padding(.vertical, 2)
-      .background(Capsule().fill(meHover ? theme.hover : .clear))
-      .contentShape(Capsule())
-    }
-    .buttonStyle(.plain)
-    .onHover { meHover = $0 }
-    .help("View your profile")
-    .accessibilityLabel("Your profile, @\(handle)")
-  }
-
+  // You, at the top: your picture, all-time token total and handle, one button to your profile
+  // as friends see it. The number wraps rather than being cut off in a long notation.
   private var header: some View {
     VStack(alignment: .leading, spacing: 10) {
-      // Your all-time total, rolling up as tokens come in.
-      HStack(alignment: .center, spacing: 6) {
-        // Your total opens your profile, as friends see it.
+      if let handle = model.me?.handle {
         Button {
-          if let handle = model.me?.handle { model.openProfile(handle) }
+          model.openProfile(handle)
         } label: {
-          HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(model.prefs.tokenTotal(model.me?.tokens)).font(theme.bodyBold).monospacedDigit()
-              .lineLimit(1).layoutPriority(1)
-              .contentTransition(.numericText(value: model.me?.tokens ?? 0))
-              .animation(.smooth, value: model.me?.tokens)
-            // Another unit or notation can run long, so only the default keeps the label.
-            if model.prefs.defaultTokenFormat {
-              Text("tokens · all time").font(theme.caption).foregroundStyle(theme.tertiary).lineLimit(1)
+          HStack(spacing: 10) {
+            AvatarWithDot(
+              handle: handle, name: model.me?.name ?? handle,
+              status: model.settings?.invisible == true ? "offline" : (model.me?.presence?.status ?? "online"),
+              size: 30)
+            VStack(alignment: .leading, spacing: 1) {
+              HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(model.prefs.tokenTotal(model.me?.tokens)).font(theme.bodyBold).monospacedDigit()
+                  .fixedSize(horizontal: false, vertical: true)
+                  .contentTransition(.numericText(value: model.me?.tokens ?? 0))
+                  .animation(.smooth, value: model.me?.tokens)
+                // Another unit or notation can run long, so only the default keeps the word.
+                if model.prefs.defaultTokenFormat {
+                  Text("tokens").font(theme.caption).foregroundStyle(theme.tertiary)
+                }
+              }
+              Text(verbatim: "@\(handle)").font(theme.caption).foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(theme.font(10, bold: true))
+              .foregroundStyle(meHover ? theme.secondary : theme.tertiary)
           }
+          .padding(.horizontal, 6).padding(.vertical, 4)
+          .background(RoundedRectangle(cornerRadius: theme.nested(10)).fill(meHover ? theme.hover : .clear))
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Your profile")
-        Spacer(minLength: 6)
-        if let handle = model.me?.handle { me(handle) }
+        .onHover { meHover = $0 }
+        .help("View your profile")
+        .accessibilityLabel("Your profile, @\(handle), \(model.prefs.tokenTotal(model.me?.tokens)) tokens")
+        .padding(.horizontal, -6)
       }
-      HStack(spacing: model.prefs.showGlobal ? 12 : 16) {
-        tab("Friends", .friends)
-        tab(model.unreadTotal == 0 ? "Chats" : "Chats (\(model.unreadTotal))", .chats)
-        if model.prefs.showGlobal { tab("Global", .global) }
-        tab(model.requests.incoming.isEmpty ? "Add" : "Add (\(model.requests.incoming.count))", .add)
-        Spacer()
-        Button {
-          model.showTab(.settings)
-        } label: {
-          Image(systemName: "gearshape").font(theme.font(13))
-            .foregroundStyle(model.tab == .settings ? theme.text : theme.secondary)
-            .padding(.bottom, 8)
-            .overlay(alignment: .bottom) { underline(model.tab == .settings) }
+      // Equal tabs, each a symbol over a short label; counts are badges on the symbol, so
+      // nothing gets cut off however many there are or however long a language's words.
+      HStack(spacing: 0) {
+        ForEach(model.tabs, id: \.self) { tab in
+          tabButton(tab)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Settings")
       }
-      .font(theme.font(12))
+      .padding(.horizontal, -8)
     }
     .padding(.horizontal, 16)
-    .padding(.top, 14)
+    .padding(.top, 12).padding(.bottom, 6)
   }
 
-  private func tab(_ title: LocalizedStringResource, _ value: Tab) -> some View {
-    Button {
+  private func tabButton(_ value: Tab) -> some View {
+    let selected = model.tab == value
+    let (title, symbol, filled, count): (LocalizedStringResource, String, String, Int) =
+      switch value {
+      case .friends: ("Friends", "person.2", "person.2.fill", 0)
+      case .chats: ("Chats", "bubble.left.and.bubble.right", "bubble.left.and.bubble.right.fill", model.unreadTotal)
+      case .global: ("Global", "globe", "globe", 0)
+      case .add: ("Add", "person.badge.plus", "person.badge.plus.fill", model.requests.incoming.count)
+      case .settings: ("Settings", "gearshape", "gearshape.fill", 0)
+      }
+    return Button {
       model.showTab(value)
     } label: {
-      Text(title)
-        .lineLimit(1).minimumScaleFactor(0.8)
-        .fontWeight(model.tab == value ? .semibold : .regular)
-        .foregroundStyle(model.tab == value ? theme.text : theme.secondary)
-        .padding(.bottom, 8)
-        .overlay(alignment: .bottom) { underline(model.tab == value) }
+      VStack(spacing: 3) {
+        Image(systemName: selected ? filled : symbol)
+          .font(theme.font(14))
+          .frame(height: 18)
+          .overlay(alignment: .topTrailing) {
+            if count > 0 {
+              Text(verbatim: count > 99 ? "99+" : "\(count)")
+                .font(theme.font(9, bold: true)).monospacedDigit()
+                .foregroundStyle(theme.onUnread)
+                .padding(.horizontal, 4).frame(minWidth: 15, minHeight: 15)
+                .background(Capsule().fill(theme.unread))
+                .fixedSize()
+                .offset(x: 10, y: -6)
+            }
+          }
+        Text(title).font(theme.font(10, bold: selected))
+          .lineLimit(1).minimumScaleFactor(0.6)
+      }
+      .foregroundStyle(selected ? theme.accent : theme.secondary)
+      .frame(maxWidth: .infinity).padding(.vertical, 5)
+      .background(RoundedRectangle(cornerRadius: theme.nested(10)).fill(selected ? theme.accent.opacity(0.12) : .clear))
+      .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    .accessibilityLabel(count > 0 ? Text("\(String(localized: title)), \(count) new") : Text(title))
+    .accessibilityAddTraits(selected ? .isSelected : [])
   }
 
-  private func underline(_ selected: Bool) -> some View {
-    Rectangle().fill(selected ? theme.text : .clear).frame(height: 2)
-  }
 }
 
 // Errors Margin got past, asked about with the same choices as after a crash. Show lists

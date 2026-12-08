@@ -104,9 +104,9 @@ struct SettingsView: View {
             .frame(width: 36, height: 36)
             .background(Circle().fill(theme.accent))
           VStack(alignment: .leading, spacing: 1) {
-            Text(name).font(theme.bodyBold).lineLimit(1)
+            Text(name).font(theme.bodyBold).lineLimit(2)
             Text("@\(model.me?.handle ?? "") · Margin account").font(theme.caption).foregroundStyle(theme.secondary)
-              .lineLimit(1)
+              .lineLimit(2)
           }
           Spacer(minLength: 4)
           chevron

@@ -45,7 +45,7 @@ struct GlobalView: View {
       VStack(alignment: .leading, spacing: 2) {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
           Text(verbatim: message.displayName).font(theme.font(12, bold: true))
-            .foregroundStyle(mine ? theme.accent : theme.text).lineLimit(1)
+            .foregroundStyle(mine ? theme.accent : theme.text).lineLimit(2)
           Text(Format.readTime(message.sentAt, in: model.timeZone)).font(theme.font(10)).foregroundStyle(theme.tertiary)
           Spacer(minLength: 0)
         }

@@ -103,7 +103,7 @@ struct FriendRow: View {
         AvatarWithDot(handle: friend.handle, name: friend.displayName, status: presence.status, size: 28)
         VStack(alignment: .leading, spacing: 3) {
           HStack(spacing: 6) {
-            Text(friend.displayName).font(theme.bodyBold).lineLimit(1)
+            Text(friend.displayName).font(theme.bodyBold).lineLimit(2)
             Spacer(minLength: 4)
             if let tokens = presence.tokens {
               Text(Format.tokens(tokens)).font(theme.mono).foregroundStyle(theme.secondary)
@@ -259,7 +259,7 @@ struct OfflineRow: View {
     } label: {
       HStack(spacing: 9) {
         PresenceDot(.offline, size: theme.rowDot - 1)
-        Text(friend.displayName).lineLimit(1)
+        Text(friend.displayName).lineLimit(2)
         Spacer(minLength: 4)
         if let tokens = friend.presence.tokens {
           Text(Format.tokens(tokens)).font(theme.mono)
