@@ -121,7 +121,13 @@ export type Listening = v.InferOutput<typeof Listening>;
 // the last GLOBAL_KEEP messages. One line of up to 500 characters, at most one every 5 seconds.
 export const GLOBAL_KEEP = 500;
 export const GLOBAL_EVERY_MS = 5_000;
-export const GlobalText = v.pipe(v.string(), v.minLength(1), v.maxLength(500), NoControl);
+// One line, with the zero-width (non-)joiners that emoji like 😵‍💫 and some scripts need.
+export const GlobalText = v.pipe(
+  v.string(),
+  v.minLength(1),
+  v.maxLength(500),
+  v.regex(/^(?:[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|[\u200c\u200d])*$/u),
+);
 export const GlobalMessage = v.object({
   id: v.pipe(v.string(), v.uuid()),
   from: Handle,

@@ -164,7 +164,7 @@ struct ChatView: View {
     }
   }
 
-  // The field and the nudge button.
+  // The field, the emoji picker and the nudge button.
   private func compose(_ title: String) -> some View {
     HStack(alignment: .bottom, spacing: 6) {
       TextField("Message \(title)", text: $draft, axis: .vertical)
@@ -176,6 +176,7 @@ struct ChatView: View {
         .overlay(RoundedRectangle(cornerRadius: theme.nested(10)).strokeBorder(theme.border, lineWidth: theme.borderWidth))
         .onSubmit(send)
         .onAppear { focused = model.drawerFocused }
+      EmojiButton(text: $draft) { focused = true }
       NudgeButton(title: title) { big in model.nudge(handle, big: big) }
     }
     .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 6)

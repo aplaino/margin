@@ -3387,16 +3387,16 @@
     },
     "Cluster" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ομάδα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聚集"
           }
         },
         "ja" : {
@@ -3405,10 +3405,10 @@
             "value" : "まとめる"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ομάδα"
+            "value" : "聚集"
           }
         }
       }
@@ -3807,16 +3807,16 @@
     },
     "Count" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αριθμός"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Número"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "数字"
           }
         },
         "ja" : {
@@ -3825,10 +3825,10 @@
             "value" : "件数"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αριθμός"
+            "value" : "数字"
           }
         }
       }
@@ -5543,6 +5543,34 @@
         }
       }
     },
+    "Gestures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手势"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジェスチャー"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χειρονομίες"
+          }
+        }
+      }
+    },
     "Get started" : {
       "localizations" : {
         "el" : {
@@ -5875,6 +5903,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "群组名称（可选）"
+          }
+        }
+      }
+    },
+    "Hearts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corazones"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "爱心"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハート"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Καρδιές"
           }
         }
       }
@@ -6637,16 +6693,16 @@
     },
     "Layout" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διάταξη"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disposición"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "排列"
           }
         },
         "ja" : {
@@ -6655,10 +6711,10 @@
             "value" : "配置"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διάταξη"
+            "value" : "排列"
           }
         }
       }
@@ -6841,16 +6897,16 @@
     },
     "Line" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γραμμή"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Línea"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一行"
           }
         },
         "ja" : {
@@ -6859,10 +6915,10 @@
             "value" : "一列"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Γραμμή"
+            "value" : "一行"
           }
         }
       }
@@ -9567,16 +9623,16 @@
     },
     "Past the limit, the rest show as +N. A cluster puts the dots in two columns, so the strip is half as tall and twice as wide. A ring round a friend’s dot means they’ve written; with rings alone, the count still shows for anything a ring can’t (a group, or someone without a dot)." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πέρα από το όριο, οι υπόλοιποι εμφανίζονται ως +N. Σε ομάδα, οι τελείες μπαίνουν σε δύο στήλες, οπότε η λωρίδα γίνεται μισή σε ύψος και διπλή σε πλάτος. Ένα δαχτυλίδι γύρω από την τελεία ενός φίλου σημαίνει ότι σου έγραψε· μόνο με δαχτυλίδια, ο αριθμός εμφανίζεται ακόμα για ό,τι δεν μπορεί να δείξει ένα δαχτυλίδι (μια ομάδα ή κάποιος χωρίς τελεία)."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasado el límite, el resto aparece como +N. En grupo, los puntos van en dos columnas: la franja es la mitad de alta y el doble de ancha. Un anillo alrededor del punto de un amigo significa que te ha escrito; con solo anillos, el número sigue apareciendo para lo que un anillo no puede mostrar (un grupo, o alguien sin punto)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "超过上限的会显示为 +N。聚集时圆点排成两列，细条高度减半、宽度加倍。好友圆点外有圆环表示对方给你发了消息；只用圆环时，圆环无法表示的（群组或没有圆点的人）仍会显示数字。"
           }
         },
         "ja" : {
@@ -9585,26 +9641,26 @@
             "value" : "上限を超えた分は +N と表示されます。まとめると点が2列に並び、細いバーは高さが半分、幅が2倍になります。友達の点にリングがあるのはメッセージが届いた印です。リングだけにしても、リングで示せないもの（グループや点のない人）は件数で表示されます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πέρα από το όριο, οι υπόλοιποι εμφανίζονται ως +N. Σε ομάδα, οι τελείες μπαίνουν σε δύο στήλες, οπότε η λωρίδα γίνεται μισή σε ύψος και διπλή σε πλάτος. Ένα δαχτυλίδι γύρω από την τελεία ενός φίλου σημαίνει ότι σου έγραψε· μόνο με δαχτυλίδια, ο αριθμός εμφανίζεται ακόμα για ό,τι δεν μπορεί να δείξει ένα δαχτυλίδι (μια ομάδα ή κάποιος χωρίς τελεία)."
+            "value" : "超过上限的会显示为 +N。聚集时圆点排成两列，细条高度减半、宽度加倍。好友圆点外有圆环表示对方给你发了消息；只用圆环时，圆环无法表示的（群组或没有圆点的人）仍会显示数字。"
           }
         }
       }
     },
     "Past the limit, the rest show as +N. A cluster puts the dots in two rows, half as wide. A ring round a friend’s dot means they’ve written; with rings alone, the count still shows for anything a ring can’t (a group, or someone without a dot)." : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πέρα από το όριο, οι υπόλοιποι εμφανίζονται ως +N. Σε ομάδα, οι τελείες μπαίνουν σε δύο σειρές, στο μισό πλάτος. Ένα δαχτυλίδι γύρω από την τελεία ενός φίλου σημαίνει ότι σου έγραψε· μόνο με δαχτυλίδια, ο αριθμός εμφανίζεται ακόμα για ό,τι δεν μπορεί να δείξει ένα δαχτυλίδι (μια ομάδα ή κάποιος χωρίς τελεία)."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasado el límite, el resto aparece como +N. En grupo, los puntos van en dos filas, la mitad de ancho. Un anillo alrededor del punto de un amigo significa que te ha escrito; con solo anillos, el número sigue apareciendo para lo que un anillo no puede mostrar (un grupo, o alguien sin punto)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "超过上限的会显示为 +N。聚集时圆点排成两行，宽度减半。好友圆点外有圆环表示对方给你发了消息；只用圆环时，圆环无法表示的（群组或没有圆点的人）仍会显示数字。"
           }
         },
         "ja" : {
@@ -9613,10 +9669,10 @@
             "value" : "上限を超えた分は +N と表示されます。まとめると点が2行に並び、幅が半分になります。友達の点にリングがあるのはメッセージが届いた印です。リングだけにしても、リングで示せないもの（グループや点のない人）は件数で表示されます。"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πέρα από το όριο, οι υπόλοιποι εμφανίζονται ως +N. Σε ομάδα, οι τελείες μπαίνουν σε δύο σειρές, στο μισό πλάτος. Ένα δαχτυλίδι γύρω από την τελεία ενός φίλου σημαίνει ότι σου έγραψε· μόνο με δαχτυλίδια, ο αριθμός εμφανίζεται ακόμα για ό,τι δεν μπορεί να δείξει ένα δαχτυλίδι (μια ομάδα ή κάποιος χωρίς τελεία)."
+            "value" : "超过上限的会显示为 +N。聚集时圆点排成两行，宽度减半。好友圆点外有圆环表示对方给你发了消息；只用圆环时，圆环无法表示的（群组或没有圆点的人）仍会显示数字。"
           }
         }
       }
@@ -10408,6 +10464,34 @@
         }
       }
     },
+    "Recent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recientes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πρόσφατα"
+          }
+        }
+      }
+    },
     "Recommended" : {
       "localizations" : {
         "el" : {
@@ -11194,16 +11278,16 @@
     },
     "Ring and count" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δαχτυλίδι και αριθμός"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anillo y número"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圆环和数字"
           }
         },
         "ja" : {
@@ -11212,26 +11296,26 @@
             "value" : "リングと件数"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δαχτυλίδι και αριθμός"
+            "value" : "圆环和数字"
           }
         }
       }
     },
     "Ring the sender" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δαχτυλίδι στον αποστολέα"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anillo en quien escribe"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "给发送者加圆环"
           }
         },
         "ja" : {
@@ -11240,10 +11324,10 @@
             "value" : "送信者にリング"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δαχτυλίδι στον αποστολέα"
+            "value" : "给发送者加圆环"
           }
         }
       }
@@ -12316,16 +12400,16 @@
     },
     "Show up to" : {
       "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εμφάνιση έως"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar hasta"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最多显示"
           }
         },
         "ja" : {
@@ -12334,10 +12418,10 @@
             "value" : "表示する数"
           }
         },
-        "el" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εμφάνιση έως"
+            "value" : "最多显示"
           }
         }
       }
@@ -12674,6 +12758,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "慢速模式：%lld 秒后可再次发送"
+          }
+        }
+      }
+    },
+    "Smileys" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caras"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "笑脸"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スマイリー"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φατσούλες"
           }
         }
       }
@@ -13320,6 +13432,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对方将不再收到群消息。群组中的所有人都会看到是你移除了对方。"
+          }
+        }
+      }
+    },
+    "Things" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物品"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もの"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αντικείμενα"
           }
         }
       }

@@ -123,6 +123,7 @@ struct GlobalView: View {
               let line = draft.replacingOccurrences(of: "\n", with: " ")
               if line != draft || line.count > 500 { draft = String(line.prefix(500)) }
             }
+          EmojiButton(text: $draft) { focused = true }
         }
         if let wait {
           Text("Slow mode: you can send again in \(wait)s").font(theme.font(10.5)).foregroundStyle(theme.tertiary)
