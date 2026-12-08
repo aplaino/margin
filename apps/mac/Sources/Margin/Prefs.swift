@@ -59,6 +59,15 @@ final class Prefs {
   var reportsAnsweredAt: Date? { didSet { defaults.set(reportsAnsweredAt, forKey: "reportsAnsweredAt") } }
   // Thin the strip to a faint hairline while nobody's online and nothing is unread.
   var fadeWhenQuiet: Bool { didSet { defaults.set(fadeWhenQuiet, forKey: "fadeWhenQuiet") } }
+  // The dots: how many before "+N" in the menu bar and on the strip, in a line or a cluster
+  // (two rows in the menu bar, two columns on the strip), and how unread shows on them: the
+  // count, a ring on the sender's dot, or both.
+  var menuBarDots: Int { didSet { defaults.set(menuBarDots, forKey: "menuBarDots") } }
+  var stripDots: Int { didSet { defaults.set(stripDots, forKey: "stripDots") } }
+  var dotCluster: Bool { didSet { defaults.set(dotCluster, forKey: "dotCluster") } }
+  var unreadDots: String { didSet { defaults.set(unreadDots, forKey: "unreadDots") } }
+  static let menuBarDotChoices = [3, 6, 9, 12]
+  static let stripDotChoices = [6, 12, 18, 24]
   // Whether a friend's nudge shakes Margin ("shake") or only shows in the chat ("quiet").
   var nudges: String { didSet { defaults.set(nudges, forKey: "nudges") } }
   // A note beside the strip when a friend comes online: "off", "close" friends, or "everyone".
@@ -112,6 +121,10 @@ final class Prefs {
     crashReports = defaults.string(forKey: "crashReports") ?? "ask"
     reportsAnsweredAt = defaults.object(forKey: "reportsAnsweredAt") as? Date
     fadeWhenQuiet = defaults.bool(forKey: "fadeWhenQuiet")
+    menuBarDots = Prefs.menuBarDotChoices.contains(defaults.integer(forKey: "menuBarDots")) ? defaults.integer(forKey: "menuBarDots") : 6
+    stripDots = Prefs.stripDotChoices.contains(defaults.integer(forKey: "stripDots")) ? defaults.integer(forKey: "stripDots") : 12
+    dotCluster = defaults.bool(forKey: "dotCluster")
+    unreadDots = ["count", "ring", "both"].contains(defaults.string(forKey: "unreadDots") ?? "") ? defaults.string(forKey: "unreadDots")! : "both"
     hideInFullScreen = defaults.bool(forKey: "hideInFullScreen")
     friendsOnline = defaults.string(forKey: "friendsOnline") ?? "off"
     nudges = defaults.string(forKey: "nudges") ?? "shake"
