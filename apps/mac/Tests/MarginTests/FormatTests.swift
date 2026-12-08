@@ -103,6 +103,16 @@ import Testing
     #expect(Format.usual([]) == nil)
   }
 
+  // Global's name colours: the same for a handle every time, spread across the palette.
+  @Test func colorIndexIsStable() {
+    #expect(Format.colorIndex("maya-chen", count: 8) == Format.colorIndex("Maya-Chen", count: 8))
+    #expect(Format.colorIndex("maya-chen", count: 8) == 4)
+    let used = Set(["maya-chen", "leo-park", "kai-tanaka", "sam-rivera", "ana-ruiz", "jules-martin", "omar-haddad", "nina-k"]
+      .map { Format.colorIndex($0, count: 8) })
+    #expect(used.count >= 5)
+    #expect((0..<8).contains(Format.colorIndex("", count: 8)))
+  }
+
   @Test func weekdaysEndToday() {
     var calendar = Calendar(identifier: .gregorian)
     calendar.locale = Locale(identifier: "en_US")

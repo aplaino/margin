@@ -254,6 +254,16 @@ enum Format {
     return parts.joined(separator: " · ")
   }
 
+  // Which of `count` colours a handle gets in Global: the same on every Mac and every launch
+  // (FNV-1a over its letters; Swift's own hashes change from launch to launch).
+  static func colorIndex(_ handle: String, count: Int) -> Int {
+    var hash: UInt32 = 2_166_136_261
+    for byte in handle.lowercased().utf8 {
+      hash = (hash ^ UInt32(byte)) &* 16_777_619
+    }
+    return Int(hash % UInt32(max(count, 1)))
+  }
+
   // Their first name, for "waiting on Kai".
   static func firstName(_ name: String) -> String {
     String(name.split(separator: " ").first ?? Substring(name))
