@@ -74,6 +74,10 @@ final class DrawerController {
     panel.onEscape = { [weak self] in self?.escape() }
     panel.onKey = { [weak self] event in self?.key(event) ?? false }
     panel.onPointer = { [weak self] in self?.model.pointerUsed() }
+    panel.onSwipeBack = { [weak self] in
+      guard let self, !model.needsSetup, !model.showGuide, !model.showWhatsNew else { return }
+      _ = back()
+    }
 
     hotKey = HotKey { [weak self] in self?.hotKeyPressed() }
     observePrefs()

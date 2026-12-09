@@ -85,9 +85,14 @@ struct SetupView: View {
         .font(theme.small).foregroundStyle(theme.secondary).fixedSize(horizontal: false, vertical: true)
       HandleField()
       Spacer()
-      Button("Continue") { model.setupStep = .done }
-        .buttonStyle(.plain).frame(maxWidth: .infinity).padding(.vertical, 10)
-        .overlay(RoundedRectangle(cornerRadius: theme.controlRadius).strokeBorder(theme.border, lineWidth: theme.borderWidth))
+      Button {
+        model.setupStep = .done
+      } label: {
+        Text("Continue").frame(maxWidth: .infinity).padding(.vertical, 10)
+          .overlay(RoundedRectangle(cornerRadius: theme.controlRadius).strokeBorder(theme.border, lineWidth: theme.borderWidth))
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
     }
   }
 

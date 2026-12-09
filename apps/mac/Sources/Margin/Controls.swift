@@ -72,3 +72,29 @@ struct Check: View {
     Toggle(isOn: isOn) { Text(title) }.control(id ?? String(localized: title), toggle: isOn)
   }
 }
+
+// The chevron at the top left of a page. The whole square takes the click, not just the
+// glyph's pixels (all a plain button counts), and it lights up under the pointer.
+struct BackButton: View {
+  @Environment(\.theme) private var theme
+  @State private var hovering = false
+  var label: LocalizedStringResource
+  var action: () -> Void
+
+  init(_ label: LocalizedStringResource, action: @escaping () -> Void) {
+    self.label = label
+    self.action = action
+  }
+
+  var body: some View {
+    Button(action: action) {
+      Image(systemName: "chevron.left").font(theme.font(13, bold: true)).foregroundStyle(theme.secondary)
+        .frame(width: 30, height: 30)
+        .background(RoundedRectangle(cornerRadius: theme.nested(8)).fill(hovering ? theme.hover : .clear))
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .onHover { hovering = $0 }
+    .accessibilityLabel(Text(label))
+  }
+}

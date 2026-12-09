@@ -37,12 +37,14 @@ struct GuideView: View {
         if page > 0 {
           Button("Back") { page -= 1 }.buttonStyle(.plain).foregroundStyle(theme.secondary)
         }
-        Button(page == pages - 1 ? "Got it" : "Next") {
+        Button {
           if page == pages - 1 { onDone() } else { page += 1 }
+        } label: {
+          Text(page == pages - 1 ? "Got it" : "Next").fontWeight(.semibold).foregroundStyle(theme.onAccent)
+            .padding(.horizontal, 14).padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
         }
-        .buttonStyle(.plain).fontWeight(.semibold).foregroundStyle(theme.onAccent)
-        .padding(.horizontal, 14).padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
+        .buttonStyle(.plain)
       }
     }
     .padding(.horizontal, 20).padding(.vertical, 22)

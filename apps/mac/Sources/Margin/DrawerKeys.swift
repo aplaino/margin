@@ -137,6 +137,11 @@ extension DrawerController {
   }
 
   func escape() {
+    if !back(), model.tab != .chats || !model.leaveChatsMode() { collapse() }
+  }
+
+  // One page back, what the chevron at the top left does; false on a tab's first page.
+  func back() -> Bool {
     if model.chatWith != nil {
       model.chatWith = nil
     } else if model.profileOf != nil {
@@ -145,8 +150,11 @@ extension DrawerController {
       model.showThemeEditor = false
     } else if model.tab == .settings, model.settingsPage != nil {
       model.settingsPage = nil
-    } else if model.tab != .chats || !model.leaveChatsMode() {
-      collapse()
+    } else if model.tab == .chats, model.newChat || model.newGroup {
+      return model.leaveChatsMode()
+    } else {
+      return false
     }
+    return true
   }
 }

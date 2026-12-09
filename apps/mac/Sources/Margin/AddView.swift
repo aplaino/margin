@@ -33,6 +33,7 @@ struct AddView: View {
                 Image(systemName: "xmark").font(theme.font(11, bold: true))
                   .frame(width: 30, height: 30).foregroundStyle(theme.secondary)
                   .overlay(RoundedRectangle(cornerRadius: theme.controlRadius).strokeBorder(theme.border, lineWidth: theme.borderWidth))
+                  .contentShape(Rectangle())
               }
               .buttonStyle(.plain).accessibilityLabel("Decline \(handle)")
               .control("decline:\(handle)") { model.request("friend.decline", ["handle": handle]) }
@@ -78,11 +79,13 @@ struct HandleField: View {
           .focused($focused)
           .onSubmit(send)
           .control("handle") { focused = true }
-        Button("Send", action: send)
-          .buttonStyle(.plain).fontWeight(.semibold).foregroundStyle(theme.onAccent)
-          .padding(.horizontal, 12).padding(.vertical, 7)
-          .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
-          .control("send", press: send)
+        Button(action: send) {
+          Text("Send").fontWeight(.semibold).foregroundStyle(theme.onAccent)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
+        }
+        .buttonStyle(.plain)
+        .control("send", press: send)
       }
       if let sent, let result = model.results["friend.request"] {
         Group {
