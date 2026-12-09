@@ -11,11 +11,33 @@ final class DrawerPanel: NSPanel {
   var onKey: ((NSEvent) -> Bool)?
   // The pointer moved, clicked or scrolled inside the drawer.
   var onPointer: (() -> Void)?
+  // Two fingers swiped right on the trackpad, as for Back in Safari.
+  var onSwipeBack: (() -> Void)?
+  // How far the fingers have moved in this swipe; nil once it has gone back, until the next.
+  private var swipe: CGPoint?
 
   override func sendEvent(_ event: NSEvent) {
     if event.type == .keyDown, onKey?(event) == true { return }
     if [.mouseMoved, .leftMouseDown, .rightMouseDown, .scrollWheel].contains(event.type) { onPointer?() }
+    if event.type == .scrollWheel { trackSwipe(event) }
     super.sendEvent(event)
+  }
+
+  // Only the fingers' own movement counts (not momentum after they lift), mostly sideways, and
+  // only when System Settings has "Swipe between pages" on.
+  private func trackSwipe(_ event: NSEvent) {
+    guard event.momentumPhase.isEmpty, NSEvent.isSwipeTrackingFromScrollEventsEnabled else { return }
+    if event.phase == .began { swipe = .zero }
+    guard var moved = swipe, event.phase == .changed else { return }
+    // With natural scrolling the deltas follow the fingers; without, they're reversed.
+    let flip: CGFloat = event.isDirectionInvertedFromDevice ? 1 : -1
+    moved.x += event.scrollingDeltaX * flip
+    moved.y += abs(event.scrollingDeltaY)
+    swipe = moved
+    if moved.x > 60, moved.x > moved.y * 2 {
+      swipe = nil
+      onSwipeBack?()
+    }
   }
 
   init(content: NSView) {

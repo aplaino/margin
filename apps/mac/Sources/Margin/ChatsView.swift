@@ -122,14 +122,7 @@ struct NewChatView: View {
     let friends = model.newChatFriends
     VStack(spacing: 0) {
       HStack(spacing: 8) {
-        Button {
-          model.newChat = false
-        } label: {
-          Image(systemName: "chevron.left").font(theme.font(13, bold: true))
-            .foregroundStyle(theme.secondary).frame(width: 22, height: 28)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Back to chats")
+        BackButton("Back to chats") { model.newChat = false }
         Text(model.newGroup ? "New Group" : "New Chat").font(theme.bodyBold)
         Spacer()
         if model.newGroup {

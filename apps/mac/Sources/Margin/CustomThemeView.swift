@@ -14,14 +14,7 @@ struct CustomThemeView: View {
     @Bindable var prefs = model.prefs
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 8) {
-        Button {
-          model.showThemeEditor = false
-        } label: {
-          Image(systemName: "chevron.left").font(theme.font(13, bold: true))
-            .foregroundStyle(theme.secondary).frame(width: 22, height: 28)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Back")
+        BackButton("Back") { model.showThemeEditor = false }
         Text("Custom theme").font(theme.bodyBold)
         Spacer()
         Button("Reset") { prefs.customTheme = CustomTheme(base: prefs.customTheme.base) }.buttonStyle(.link)

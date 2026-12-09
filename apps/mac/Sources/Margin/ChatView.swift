@@ -24,14 +24,7 @@ struct ChatView: View {
     let messages = model.conversations[handle] ?? []
     VStack(spacing: 0) {
       HStack(alignment: .center, spacing: 8) {
-        Button {
-          model.chatWith = nil
-        } label: {
-          Image(systemName: "chevron.left").font(theme.font(13, bold: true))
-            .foregroundStyle(theme.secondary).frame(width: 22, height: 28)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Back to friends")
+        BackButton("Back to friends") { model.chatWith = nil }
         VStack(alignment: .leading, spacing: 2) {
           Button {
             if group != nil { showingMembers.toggle() } else { model.openProfile(handle) }

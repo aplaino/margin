@@ -19,14 +19,7 @@ struct ProfileView: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack {
-        Button {
-          model.profileOf = nil
-        } label: {
-          Image(systemName: "chevron.left").font(theme.font(13, bold: true))
-            .foregroundStyle(theme.secondary).frame(width: 22, height: 28)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Back")
+        BackButton("Back") { model.profileOf = nil }
         Spacer()
       }
       .padding(.horizontal, 10).padding(.top, 8)

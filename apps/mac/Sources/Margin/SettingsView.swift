@@ -167,14 +167,7 @@ struct SettingsView: View {
 
   private func pageHeader(_ page: SettingsPage) -> some View {
     HStack(spacing: 6) {
-      Button {
-        model.settingsPage = nil
-      } label: {
-        Image(systemName: "chevron.left").font(theme.font(13, bold: true)).foregroundStyle(theme.secondary)
-          .frame(width: 22, height: 24)
-      }
-      .buttonStyle(.plain)
-      .accessibilityLabel("Back to Settings")
+      BackButton("Back to Settings") { model.settingsPage = nil }
       Text(page.title).font(theme.title)
       Spacer()
     }
