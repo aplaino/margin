@@ -3,7 +3,8 @@
 # there's a Developer ID). The server and GitHub app it uses are fixed at build time:
 #   MARGIN_SERVER              default http://127.0.0.1:8787 (bun run dev)
 #   MARGIN_GITHUB_CLIENT_ID    default none (only dev sign-in works)
-#   MARGIN_VERSION, MARGIN_BUILD  set by scripts/release.sh
+#   MARGIN_VERSION, MARGIN_BUILD, MARGIN_NOTES  set by scripts/release.sh (NOTES: the release
+#     notes What's New shows, from scripts/release-notes.ts)
 # Builds for an https:// server also get automatic updates from that server's feed.
 set -eu
 server=${MARGIN_SERVER:-http://127.0.0.1:8787}
@@ -32,6 +33,7 @@ app="$mac/build/Margin.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
 cp "$mac/Resources/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
+if [ -n "${MARGIN_NOTES:-}" ]; then cp "$MARGIN_NOTES" "$app/Contents/Resources/ReleaseNotes.json"; fi
 # Translations: <language>.lproj/Localizable.strings(dict), picked by the Mac's language.
 xcrun xcstringstool compile "$mac/Resources/Localizable.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
 cp "$binary" "$app/Contents/MacOS/Margin"

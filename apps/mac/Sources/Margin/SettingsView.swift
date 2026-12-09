@@ -344,8 +344,8 @@ struct SettingsView: View {
             .control("How Margin works") { model.showGuide = true }
         }
         SettingsRow(label: "What’s New", last: true) {
-          Button("Show") { model.showWhatsNew = true }.buttonStyle(.link)
-            .control("What’s New") { model.showWhatsNew = true }
+          Button("Show") { model.showAllWhatsNew() }.buttonStyle(.link)
+            .control("What’s New") { model.showAllWhatsNew() }
         }
       }
     }

@@ -91,6 +91,8 @@ final class Prefs {
   var setupDone: Bool { didSet { defaults.set(setupDone, forKey: "setupDone") } }
   // The What's New edition last shown (or skipped, on a fresh install).
   var whatsNewSeen: String? { didSet { defaults.set(whatsNewSeen, forKey: "whatsNewSeen") } }
+  // The last build whose What's New was shown (or that was installed fresh).
+  var lastBuildSeen: Int? { didSet { defaults.set(lastBuildSeen, forKey: "lastBuildSeen") } }
   // The first-launch welcome window has been seen.
   var welcomed: Bool { didSet { defaults.set(welcomed, forKey: "welcomed") } }
 
@@ -137,6 +139,7 @@ final class Prefs {
     launchLanguage = language
     setupDone = defaults.bool(forKey: "setupDone")
     whatsNewSeen = defaults.string(forKey: "whatsNewSeen")
+    lastBuildSeen = defaults.object(forKey: "lastBuildSeen") as? Int
     welcomed = defaults.bool(forKey: "welcomed")
   }
 

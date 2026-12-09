@@ -32,6 +32,11 @@ if [ -n "$(git -C "$root" status --porcelain)" ]; then
 fi
 export MARGIN_BUILD=$(git -C "$root" rev-list --count HEAD)
 export MARGIN_VERSION=0.1.$MARGIN_BUILD
+# What's New inside the app: this release's changes and the 14 before, from the release tags.
+git -C "$root" fetch -q origin --tags
+mkdir -p "$root/apps/mac/build"
+export MARGIN_NOTES="$root/apps/mac/build/ReleaseNotes.json"
+(cd "$root" && bun scripts/release-notes.ts "$MARGIN_VERSION" "$MARGIN_BUILD") > "$MARGIN_NOTES"
 
 zip=$("$root/scripts/package.sh")
 signature=$("$root/apps/mac/.build/artifacts/sparkle/Sparkle/bin/sign_update" --account margin -p "$zip")

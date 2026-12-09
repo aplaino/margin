@@ -29,6 +29,14 @@ final class Updates: NSObject, SPUUpdaterDelegate {
     controller?.updater.checkForUpdatesInBackground()
   }
 
+  // Opening the drawer checks too (at most every 5 minutes), so an update shows in its band
+  // while you're looking rather than only on the hourly check.
+  func drawerOpened() {
+    guard let updater = controller?.updater, !updater.sessionInProgress else { return }
+    if let last = updater.lastUpdateCheckDate, Date.now.timeIntervalSince(last) < 5 * 60 { return }
+    updater.checkForUpdatesInBackground()
+  }
+
   // Called when the drawer closes, to install an update that arrived while it was open.
   func drawerClosed() {
     installNow()
@@ -39,7 +47,25 @@ final class Updates: NSObject, SPUUpdaterDelegate {
     let install = pendingInstall
     pendingInstall = nil
     model?.updateReady = nil
+    model?.updateFound = nil
     install?()
+  }
+
+  // Found: it downloads on its own; the band says so meanwhile.
+  nonisolated func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
+    let version = item.displayVersionString
+    MainActor.assumeIsolated { model?.updateFound = version }
+  }
+
+  nonisolated func updaterDidNotFindUpdate(_ updater: SPUUpdater) {
+    MainActor.assumeIsolated { model?.updateFound = nil }
+  }
+
+  nonisolated func updater(_ updater: SPUUpdater, didAbortWithError error: any Error) {
+    MainActor.assumeIsolated {
+      model?.updateFound = nil
+      model?.updateReady = nil
+    }
   }
 
   nonisolated func updater(
