@@ -112,7 +112,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
   ) {
     let handle = notification.request.content.threadIdentifier
     Task { @MainActor in
-      let reading = model.map { $0.expanded && $0.chatWith == handle } ?? false
+      let reading = model.map { $0.chatOnScreen == handle } ?? false
       completionHandler(reading ? [] : [.banner, .list, .sound])
     }
   }

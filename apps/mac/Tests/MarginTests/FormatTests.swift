@@ -113,6 +113,16 @@ import Testing
     #expect((0..<8).contains(Format.colorIndex("", count: 8)))
   }
 
+  // The emoji picker: nine groups, nothing twice in one, and every one a single character.
+  @Test func emojiGroups() {
+    #expect(EmojiGrid.groups.count == 9)
+    for group in EmojiGrid.groups {
+      #expect(Set(group.emoji).count == group.emoji.count)
+      #expect(group.emoji.allSatisfy { $0.count == 1 })
+    }
+    #expect(EmojiGrid.groups.reduce(0) { $0 + $1.emoji.count } > 1000)
+  }
+
   @Test func weekdaysEndToday() {
     var calendar = Calendar(identifier: .gregorian)
     calendar.locale = Locale(identifier: "en_US")

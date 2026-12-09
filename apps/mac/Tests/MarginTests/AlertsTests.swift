@@ -257,4 +257,17 @@ import Testing
       expanded: false, lastAlert: now.addingTimeInterval(-5), now: now)
     #expect(quiet == .quiet)
   }
+
+  // Reported 2026-12-08: messages read, with no alert, before the chat was opened. A chat only
+  // counts as on screen when the drawer is open on it, settled (a moment after opening by hover),
+  // and nothing (What's New, the guide, the theme editor, an error) is in front of it.
+  @MainActor @Test func chatOnScreenOnlyWhenSeen() {
+    #expect(AppModel.chatOnScreen("maya", expanded: true, settled: true, covered: false) == "maya")
+    // Brushing the strip: open, but not yet settled.
+    #expect(AppModel.chatOnScreen("maya", expanded: true, settled: false, covered: false) == nil)
+    // What's New in front of the chat.
+    #expect(AppModel.chatOnScreen("maya", expanded: true, settled: true, covered: true) == nil)
+    #expect(AppModel.chatOnScreen("maya", expanded: false, settled: true, covered: false) == nil)
+    #expect(AppModel.chatOnScreen(nil, expanded: true, settled: true, covered: false) == nil)
+  }
 }
