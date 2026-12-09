@@ -649,6 +649,7 @@ final class DrawerController {
     model.peek = nil
     callout?.close()
     callout = nil
+    model.updates.drawerOpened()
     // Unread messages are most likely what you opened it for: show where they are.
     if model.unreadTotal > 0, model.chatWith == nil, model.profileOf == nil, model.tab == .friends || model.tab == .global {
       model.tab = .chats

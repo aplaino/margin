@@ -59,8 +59,26 @@ final class AppModel {
   var showGuide = false { didSet { readOpenChat() } }
   // What's New, shown the next time the drawer opens after an update with a new edition.
   var showWhatsNew = false { didSet { readOpenChat() } }
-  // The version of an update downloaded while the drawer was open, waiting for Update Now.
+  // What it shows: the highlights while their edition is new, and the releases since you last looked.
+  var whatsNewHighlights = false
+  var whatsNewReleases: [WhatsNew.Release] = []
+
+  // What's New with everything in it, from Settings.
+  func showAllWhatsNew() {
+    whatsNewHighlights = true
+    whatsNewReleases = WhatsNew.releases
+    showWhatsNew = true
+  }
+
+  func whatsNewSeen() {
+    showWhatsNew = false
+    prefs.whatsNewSeen = WhatsNew.edition
+    prefs.lastBuildSeen = WhatsNew.currentBuild
+  }
+  // The version of an update downloaded while the drawer was open, waiting for Update Now; and
+  // one found and still downloading.
   var updateReady: String?
+  var updateFound: String?
   // Crash and error reports waiting on this Mac, and when the oldest was kept.
   var reports: (count: Int, crash: Bool, since: Date?) = (0, false, nil)
   // Errors (not crashes) waited long enough to ask about in the drawer, and what they'd send
@@ -303,10 +321,14 @@ final class AppModel {
   func start() {
     // After an update with something new, What's New opens with the drawer; a fresh install
     // learns the same from setup, so it never sees this edition.
+    let current = WhatsNew.currentBuild
     if !prefs.setupDone {
       prefs.whatsNewSeen = WhatsNew.edition
-    } else if prefs.whatsNewSeen != WhatsNew.edition {
-      showWhatsNew = true
+      prefs.lastBuildSeen = current
+    } else if current > 0 {
+      whatsNewHighlights = prefs.whatsNewSeen != WhatsNew.edition
+      whatsNewReleases = WhatsNew.unseen(WhatsNew.releases, lastSeen: prefs.lastBuildSeen, current: current)
+      showWhatsNew = whatsNewHighlights || !whatsNewReleases.isEmpty
     }
     client.start()
     notifier.start(self)

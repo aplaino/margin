@@ -123,6 +123,16 @@ import Testing
     #expect(EmojiGrid.groups.reduce(0) { $0 + $1.emoji.count } > 1000)
   }
 
+  // What's New after an update: every release since the last one seen; with no record (before
+  // this existed), just this one.
+  @Test func unseenReleases() {
+    let releases = [204, 202, 200, 198].map { WhatsNew.Release(version: "0.1.\($0)", build: $0, date: "2026-12-08", changes: ["x"]) }
+    #expect(WhatsNew.unseen(releases, lastSeen: 198, current: 204).map(\.build) == [204, 202, 200])
+    #expect(WhatsNew.unseen(releases, lastSeen: 204, current: 204).isEmpty)
+    #expect(WhatsNew.unseen(releases, lastSeen: nil, current: 204).map(\.build) == [204])
+    #expect(WhatsNew.unseen(releases, lastSeen: 198, current: 202).map(\.build) == [202, 200])
+  }
+
   @Test func weekdaysEndToday() {
     var calendar = Calendar(identifier: .gregorian)
     calendar.locale = Locale(identifier: "en_US")

@@ -41,10 +41,7 @@ struct PanelView: View {
       } else if model.showGuide {
         GuideView(onDone: { model.showGuide = false })
       } else if model.showWhatsNew {
-        WhatsNewView(onDone: {
-          model.showWhatsNew = false
-          model.prefs.whatsNewSeen = WhatsNew.edition
-        })
+        WhatsNewView(highlights: model.whatsNewHighlights, releases: model.whatsNewReleases) { model.whatsNewSeen() }
       } else if model.showThemeEditor {
         CustomThemeView()
       } else if let handle = model.chatWith {
@@ -54,7 +51,11 @@ struct PanelView: View {
       } else {
         header
         Divider().overlay(theme.divider)
-        if let version = model.updateReady { UpdateReadyBar(version: version) }
+        if let version = model.updateReady {
+          UpdateReadyBar(version: version, ready: true)
+        } else if let version = model.updateFound {
+          UpdateReadyBar(version: version, ready: false)
+        }
         if model.me?.connection == "offline" || model.me?.connection == "connecting" {
           Text("Offline · reconnecting").font(theme.caption).foregroundStyle(theme.secondary)
             .frame(maxWidth: .infinity).padding(.vertical, 6).background(theme.surface)
