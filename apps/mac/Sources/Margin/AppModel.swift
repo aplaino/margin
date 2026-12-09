@@ -56,9 +56,9 @@ final class AppModel {
   @ObservationIgnored private var arriving: [String] = []
   var moveError: String?
   // The how-it-works pages, opened again from Settings.
-  var showGuide = false
+  var showGuide = false { didSet { readOpenChat() } }
   // What's New, shown the next time the drawer opens after an update with a new edition.
-  var showWhatsNew = false
+  var showWhatsNew = false { didSet { readOpenChat() } }
   // The version of an update downloaded while the drawer was open, waiting for Update Now.
   var updateReady: String?
   // Crash and error reports waiting on this Mac, and when the oldest was kept.
@@ -71,18 +71,45 @@ final class AppModel {
   var directory: [Person] = []
   var blocked: [String] = []
   var safety: [String: String] = [:]
-  var showThemeEditor = false
+  var showThemeEditor = false { didSet { readOpenChat() } }
   // The Settings page open, or the list of them.
   var settingsPage: SettingsPage? { didSet { cursor = nil } }
   private var askingAboutReports = false
 
   var expanded = false {
     didSet {
-      if expanded {
-        checkWaitingErrors()
+      settled = false
+      guard expanded else { return }
+      checkWaitingErrors()
+      // Opened on purpose, it's read at once; opened by the pointer passing over the strip, only
+      // once it has stayed open a moment, so brushing the edge doesn't read anything.
+      if openedByHover {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+          guard let self, self.expanded, !self.settled else { return }
+          self.settled = true
+          self.readOpenChat()
+        }
+      } else {
+        settled = true
         readOpenChat()
       }
     }
+  }
+  // Set by the drawer just before it opens.
+  var openedByHover = false
+  private var settled = false
+
+  // The chat you can actually see: the drawer open (and, if hover opened it, open for a moment)
+  // on it, with nothing in front (setup, the guide, What's New, the theme editor, an error).
+  // Only then does a message there count as read, and only then is its alert held back.
+  var chatOnScreen: String? {
+    let covered =
+      !daemonUp || needsSetup || showGuide || showWhatsNew || showThemeEditor || me?.connection == "update-required"
+    return Self.chatOnScreen(chatWith, expanded: expanded, settled: settled, covered: covered)
+  }
+
+  static func chatOnScreen(_ chat: String?, expanded: Bool, settled: Bool, covered: Bool) -> String? {
+    expanded && settled && !covered ? chat : nil
   }
   var stripHovered = false
   // Where the drawer is showing right now: under the menu bar item, or at a screen edge
@@ -463,7 +490,7 @@ final class AppModel {
     let alert = Alerts.decide(
       message, from: friend(message.from ?? message.peer), title: title, mode: prefs.alerts, content: prefs.alert,
       allowed: notificationAccess == .allowed, paused: prefs.alertsPaused,
-      reading: expanded && chatWith == message.peer, expanded: expanded, lastAlert: lastAlert[message.peer], now: now)
+      reading: chatOnScreen == message.peer, expanded: expanded, lastAlert: lastAlert[message.peer], now: now)
     if alert.loud { lastAlert[message.peer] = now }
     // A nudge shakes Margin, even with their chat open.
     if Alerts.shakes(message, setting: prefs.nudges, paused: prefs.alertsPaused, lastShake: lastShake[message.peer], now: now) {
@@ -592,8 +619,8 @@ final class AppModel {
   // A chat on screen leaves nothing in it unread: when a message arrives in it, and when the
   // drawer opens back onto it after messages came while it was closed (it stays on that chat).
   private func readOpenChat() {
-    guard expanded, let chatWith, unread(chatWith) > 0 else { return }
-    markRead(chatWith)
+    guard let chat = chatOnScreen, unread(chat) > 0 else { return }
+    markRead(chat)
   }
 
   // ↑/↓ through the list on screen: friends, or chats.

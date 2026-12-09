@@ -645,6 +645,7 @@ final class DrawerController {
     keepOnThisDesktop()
     repairDesktops()
     openedByHover = byHover
+    model.openedByHover = byHover
     model.peek = nil
     callout?.close()
     callout = nil
