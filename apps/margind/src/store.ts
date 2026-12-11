@@ -52,6 +52,12 @@ const MIGRATIONS = [
    ALTER TABLE messages ADD COLUMN sender TEXT;
    ALTER TABLE messages ADD COLUMN kind TEXT;
    ALTER TABLE outbox ADD COLUMN message_id TEXT;`,
+  // Reactions, one per person on each message. A reaction taken back stays as a row with no
+  // emoji, so an older change arriving late can't bring it back. `seen` is 0 for one on your
+  // message that you haven't seen yet, which counts as unread.
+  `CREATE TABLE reactions (
+     message_id TEXT NOT NULL, handle TEXT NOT NULL, emoji BLOB, at INTEGER NOT NULL,
+     seen INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (message_id, handle));`,
 ];
 
 // `by`: who made the latest change, to settle two changes made at once.
@@ -66,6 +72,7 @@ export type OutboxKind =
   | 'read'
   | 'preview'
   | 'unsend'
+  | 'react'
   | 'group';
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -470,6 +477,31 @@ export class Store {
     this.db
       .query("UPDATE messages SET state = 'unsent', body = ?, preview = NULL WHERE id = ?")
       .run(this.seal(''), id);
+    this.db.query('DELETE FROM reactions WHERE message_id = ?').run(id);
+  }
+
+  // `handle`'s reaction to message `id` as of `at` (null: taken back), unless a later change
+  // is already here. `unseen` makes it count as unread. True if that changed anything.
+  react(id: string, handle: string, emoji: string | null, at: number, unseen = false) {
+    return (
+      this.db
+        .query(
+          `INSERT INTO reactions (message_id, handle, emoji, at, seen) VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT (message_id, handle) DO UPDATE
+             SET emoji = excluded.emoji, at = excluded.at, seen = excluded.seen
+             WHERE excluded.at >= reactions.at`,
+        )
+        .run(id, handle, emoji ? this.seal(emoji) : null, at, unseen && emoji ? 0 : 1).changes > 0
+    );
+  }
+
+  private reactions(id: string): { by: string; emoji: string }[] {
+    return this.db
+      .query<{ handle: string; emoji: Uint8Array }, [string]>(
+        'SELECT handle, emoji FROM reactions WHERE message_id = ? AND emoji IS NOT NULL ORDER BY at',
+      )
+      .all(id)
+      .map((r) => ({ by: r.handle, emoji: this.open(r.emoji).toString() }));
   }
 
   setPreview(id: string, preview: LinkPreview) {
@@ -480,10 +512,14 @@ export class Store {
 
   deleteMessage(id: string) {
     this.db.query('DELETE FROM messages WHERE id = ?').run(id);
+    this.db.query('DELETE FROM reactions WHERE message_id = ?').run(id);
   }
 
   // The whole conversation, from this Mac. The friend keeps theirs.
   deleteChat(peer: string) {
+    this.db
+      .query('DELETE FROM reactions WHERE message_id IN (SELECT id FROM messages WHERE peer = ?)')
+      .run(peer);
     this.db.query('DELETE FROM messages WHERE peer = ?').run(peer);
     this.db.query('DELETE FROM reads WHERE peer = ?').run(peer);
   }
@@ -558,6 +594,7 @@ export class Store {
   private toMessage(r: MessageRow): ChatMessage {
     const text = this.open(r.body).toString();
     const group = r.peer.startsWith('g:');
+    const reactions = this.reactions(r.id);
     return {
       id: r.id,
       peer: r.peer,
@@ -573,17 +610,21 @@ export class Store {
       ...(r.state ? { state: r.state } : {}),
       ...(r.read_at ? { readAt: r.read_at } : {}),
       ...(r.preview ? { preview: JSON.parse(this.open(r.preview).toString()) } : {}),
+      ...(reactions.length ? { reactions } : {}),
     };
   }
 
+  // Messages received since the chat was read, and reactions to yours not yet seen.
   unread(peer: string): number {
     const row = this.db
-      .query<{ n: number }, [string, string]>(
-        `SELECT COUNT(*) AS n FROM messages WHERE peer = ? AND direction = 'in'
+      .query<{ n: number }, [string, string, string]>(
+        `SELECT (SELECT COUNT(*) FROM messages WHERE peer = ? AND direction = 'in'
            AND state IS NOT 'unsent' AND kind IS NOT 'event'
-           AND sent_at > COALESCE((SELECT at FROM reads WHERE peer = ?), 0)`,
+           AND sent_at > COALESCE((SELECT at FROM reads WHERE peer = ?), 0))
+         + (SELECT COUNT(*) FROM reactions r JOIN messages m ON m.id = r.message_id
+           WHERE m.peer = ? AND r.seen = 0) AS n`,
       )
-      .get(peer, peer);
+      .get(peer, peer, peer);
     return row?.n ?? 0;
   }
 
@@ -595,9 +636,15 @@ export class Store {
     );
   }
 
-  // Everything received from this friend so far counts as read. Returns the newest message
-  // if that's newly read, for a read receipt.
+  // Everything received from this friend so far counts as read, and reactions as seen.
+  // Returns the newest message if that's newly read, for a read receipt.
   markRead(peer: string): string | undefined {
+    this.db
+      .query(
+        `UPDATE reactions SET seen = 1
+         WHERE seen = 0 AND message_id IN (SELECT id FROM messages WHERE peer = ?)`,
+      )
+      .run(peer);
     const row = this.db
       .query<{ id: string; sent_at: number; before: number | null }, [string, string]>(
         `SELECT id, sent_at, (SELECT at FROM reads WHERE peer = ?) AS before FROM messages

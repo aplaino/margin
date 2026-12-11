@@ -16,6 +16,8 @@ struct ChatView: View {
   private static let end = "end"
   // Whether the bottom of the chat is in view (or nearly), as you last scrolled.
   @State private var atBottom = true
+  // The message whose More… emoji grid is open, to react with any emoji.
+  @State private var reactingTo: String?
 
   var body: some View {
     let friend = model.friend(handle)
@@ -125,6 +127,9 @@ struct ChatView: View {
         .onChange(of: messages.last?.preview?.url) {
           if atBottom { proxy.scrollTo(ChatView.end, anchor: .bottom) }
         }
+        .onChange(of: messages.last?.reactions) {
+          if atBottom { proxy.scrollTo(ChatView.end, anchor: .bottom) }
+        }
         .onChange(of: model.cursor) {
           if let cursor = model.cursor { proxy.scrollTo(cursor) }
         }
@@ -139,6 +144,10 @@ struct ChatView: View {
       }
       if let error = model.results["unsend"], !error.ok {
         (error.message.map { Text(verbatim: $0) } ?? Text("Couldn’t unsend")).font(theme.caption).foregroundStyle(theme.danger)
+          .padding(.bottom, 4)
+      }
+      if let error = model.results["react"], !error.ok {
+        (error.message.map { Text(verbatim: $0) } ?? Text("Couldn’t react")).font(theme.caption).foregroundStyle(theme.danger)
           .padding(.bottom, 4)
       }
       if let error = model.results["retry"], !error.ok {
@@ -500,6 +509,11 @@ struct ChatView: View {
         if message.failed { notDelivered(message) }
         textBubble(message)
       }
+      if let reactions = message.reactions, !reactions.isEmpty {
+        ReactionChips(
+          reactions: reactions, me: model.me?.handle, name: { model.name($0) },
+          toggle: canReact(message) ? { model.react(message, $0) } : nil)
+      }
       if let status = status(message) {
         Text(status).font(theme.font(10)).foregroundStyle(message.failed ? theme.danger : theme.tertiary)
           .id(message.state)
@@ -508,8 +522,16 @@ struct ChatView: View {
       }
     }
     .animation(.smooth(duration: 0.2), value: message.state)
+    .animation(.smooth(duration: 0.2), value: message.reactions)
     .frame(maxWidth: 190, alignment: message.incoming ? .leading : .trailing)
     .frame(maxWidth: .infinity, alignment: message.incoming ? .leading : .trailing)
+  }
+
+  // A friend's chat, or a group you're still in.
+  private func canReact(_ message: ChatMessage) -> Bool {
+    guard message.canReact else { return false }
+    if let group = model.group(handle) { return group.active }
+    return model.friend(handle) != nil
   }
 
   private func textBubble(_ message: ChatMessage) -> some View {
@@ -532,7 +554,24 @@ struct ChatView: View {
           .strokeBorder(model.keyboardNav && model.cursor == message.id || found == message.id ? theme.accent : .clear, lineWidth: 1.5)
           .padding(-3)
       }
+      .simultaneousGesture(
+        TapGesture(count: 2).onEnded { if canReact(message) { model.react(message, Reactions.doubleClick) } })
+      .popover(
+        isPresented: Binding(get: { reactingTo == message.id }, set: { if !$0 { reactingTo = nil } }), arrowEdge: .top
+      ) {
+        EmojiGrid { emoji in
+          EmojiGrid.used(emoji)
+          model.react(message, emoji)
+          reactingTo = nil
+        }
+      }
       .contextMenu {
+        if canReact(message) {
+          ReactMenu(
+            mine: message.reactions?.first { $0.by == model.me?.handle }?.emoji,
+            pick: { model.react(message, $0) }, more: { reactingTo = message.id })
+          Divider()
+        }
         Button("Copy") { model.copy(message) }
         if message.failed {
           Button("Try Again") { model.tryAgain(message) }

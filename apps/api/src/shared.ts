@@ -47,6 +47,8 @@ export function rateLimits() {
     // Global's slow mode: one message every 5 seconds, and at most 120 an hour.
     global: limiter(1, GLOBAL_EVERY_MS),
     globalHour: limiter(120, 60 * 60_000),
+    // Each reaction goes to everyone online.
+    globalReact: limiter(30, 60_000),
   };
 }
 export type Limits = ReturnType<typeof rateLimits>;

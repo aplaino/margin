@@ -353,6 +353,22 @@ final class AppModel {
     request("global.send", ["text": text])
   }
 
+  // One reaction each: the same emoji again takes yours back, another replaces it. Shown
+  // straight away; the server sends it to everyone else.
+  func reactGlobal(_ message: GlobalMessage, _ emoji: String) {
+    guard let handle = me?.handle else { return }
+    let next = message.reactions?.first { $0.by == handle }?.emoji == emoji ? nil : emoji
+    setGlobalReaction(message.id, by: handle, emoji: next)
+    request("global.react", ["id": message.id, "emoji": next ?? NSNull()])
+  }
+
+  private func setGlobalReaction(_ id: String, by: String, emoji: String?) {
+    guard let index = globalMessages.firstIndex(where: { $0.id == id }) else { return }
+    var list = (globalMessages[index].reactions ?? []).filter { $0.by != by }
+    if let emoji { list.append(Reaction(by: by, emoji: emoji)) }
+    globalMessages[index].reactions = list.isEmpty ? nil : list
+  }
+
   private func receiveGlobal(_ message: GlobalMessage) {
     guard !globalMessages.contains(where: { $0.id == message.id }) else { return }
     globalMessages.append(message)
@@ -426,6 +442,8 @@ final class AppModel {
       readOpenChat()
     case .requests(let r): requests = r
     case .global(let message): receiveGlobal(message)
+    case .globalReaction(let id, let by, let emoji): setGlobalReaction(id, by: by, emoji: emoji)
+    case .reacted(let message, let reaction): received(message, reaction: reaction)
     case .message(let message):
       var list = conversations[message.peer] ?? []
       if let index = list.firstIndex(where: { $0.id == message.id }) {
@@ -468,6 +486,8 @@ final class AppModel {
       if ok, op == "projects" { projects = data?.projects ?? [] }
       if ok, op == "global.history" { globalMessages = Array((data?.global ?? []).suffix(500)) }
       if !ok, op == "global.send" { globalSentAt = nil }
+      // A reaction the server turned away: back to what it has.
+      if !ok, op == "global.react" { request("global.history") }
       // Only the answer to what's in the field now; an older search can answer late.
       if ok, op == "search", let query = data?.query, query == searchQuery {
         searchResults = data?.messages ?? []
@@ -498,19 +518,26 @@ final class AppModel {
     }
   }
 
-  private func received(_ message: ChatMessage) {
+  // A new message, or someone's `reaction` to yours.
+  private func received(_ message: ChatMessage, reaction: Reaction? = nil) {
     // Whether macOS still allows notifications decides which kind this is.
-    if prefs.alerts == "macos" { notifier.refresh { [weak self] in self?.alert(message) } } else { alert(message) }
+    if prefs.alerts == "macos" {
+      notifier.refresh { [weak self] in self?.alert(message, reaction: reaction) }
+    } else {
+      alert(message, reaction: reaction)
+    }
   }
 
   // Paused, a burst from the same friend, or the chat open: it still counts as unread, it just
   // doesn't call for attention.
-  private func alert(_ message: ChatMessage) {
+  private func alert(_ message: ChatMessage, reaction: Reaction? = nil) {
     let now = Date.now
+    let from = reaction?.by ?? message.from
     // In a group: "Maya in Weekend hack".
-    let title = group(message.peer).map { String(localized: "\(name(message.from ?? "")) in \(title($0))") }
+    let title = group(message.peer).map { String(localized: "\(name(from ?? "")) in \(title($0))") }
     let alert = Alerts.decide(
-      message, from: friend(message.from ?? message.peer), title: title, mode: prefs.alerts, content: prefs.alert,
+      message, reaction: reaction?.emoji, from: friend(from ?? message.peer), title: title, mode: prefs.alerts,
+      content: prefs.alert,
       allowed: notificationAccess == .allowed, paused: prefs.alertsPaused,
       reading: chatOnScreen == message.peer, expanded: expanded, lastAlert: lastAlert[message.peer], now: now)
     if alert.loud { lastAlert[message.peer] = now }
@@ -694,6 +721,12 @@ final class AppModel {
     if cursor == message.id { cursor = nil }
     request("delete", ["id": message.id])
     notifier.remove([message.id])
+  }
+
+  // One reaction each: the same emoji again takes yours back, another replaces it.
+  func react(_ message: ChatMessage, _ emoji: String) {
+    let mine = message.reactions?.first { $0.by == me?.handle }?.emoji
+    request("react", ["id": message.id, "emoji": mine == emoji ? NSNull() : emoji])
   }
 
   func undoSend(_ message: ChatMessage) {

@@ -976,4 +976,52 @@ describe('global', () => {
     await maya.call('/me', { method: 'DELETE' });
     expect((await leo.call('/global')).body.messages).toEqual([]);
   });
+
+  test('reactions: one each, live to everyone, kept in the history, hidden by a block', async () => {
+    const maya = await api.user('maya');
+    const leo = await api.user('leo');
+    const troll = await api.user('troll');
+    const id = uuid();
+    await maya.call('/global', { body: { id, text: 'shipped it' } });
+    const socket = await maya.connect();
+    const reacted =
+      (emoji: string | null) =>
+      (f: ServerFrame): f is Frame<'global-reaction'> =>
+        f.t === 'global-reaction' && f.id === id && f.emoji === emoji;
+    const react = (who: typeof maya, emoji: string | null) =>
+      who.call('/global/reactions', { body: { id, emoji } });
+
+    expect((await react(leo, '🔥')).status).toBe(200);
+    expect((await socket.next(reacted('🔥'))).by).toBe('leo');
+    // Another replaces it; the same person never has two.
+    await react(leo, '👍🏽');
+    await socket.next(reacted('👍🏽'));
+    await react(troll, '❤️');
+    const reactions = async (who: typeof maya) =>
+      (await who.call('/global')).body.messages.find((m: { id: string }) => m.id === id).reactions;
+    expect(await reactions(maya)).toEqual([
+      { by: 'leo', emoji: '👍🏽' },
+      { by: 'troll', emoji: '❤️' },
+    ]);
+    // Taken back.
+    await react(leo, null);
+    await socket.next(reacted(null));
+    expect(await reactions(maya)).toEqual([{ by: 'troll', emoji: '❤️' }]);
+
+    // Only one emoji, and only on a message that's there.
+    for (const emoji of ['ok', '🔥🔥', '']) expect((await react(leo, emoji)).status).toBe(400);
+    expect(
+      (await leo.call('/global/reactions', { body: { id: uuid(), emoji: '🔥' } })).status,
+    ).toBe(404);
+
+    // Blocked: their reaction is gone from your history, and you can't react to their messages.
+    await maya.call('/blocks/troll', { method: 'POST' });
+    expect(await reactions(maya)).toBeUndefined();
+    expect((await react(troll, '😂')).status).toBe(404);
+
+    // They go with the account that made them.
+    await react(leo, '😮');
+    await leo.call('/me', { method: 'DELETE' });
+    expect(await reactions(maya)).toBeUndefined();
+  });
 });

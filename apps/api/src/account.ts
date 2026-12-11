@@ -135,6 +135,9 @@ export function accountRoutes(
         text: r.text,
         sentAt: Number(r.sent_at),
       })),
+      globalReactions: (
+        await sql`SELECT emoji, at FROM global_reactions WHERE account_id = ${me.id} ORDER BY at`
+      ).map((r: { emoji: string; at: number }) => ({ emoji: r.emoji, at: Number(r.at) })),
       // Public keys only; private keys never leave the device.
       keys: keys ? { updatedAt: Number(keys.updated_at), oneTimePrekeys: Number(prekeys.n) } : null,
       sessions: Number(sessions.n),
@@ -150,6 +153,8 @@ export function accountRoutes(
       await tx`DELETE FROM friend_requests WHERE from_id = ${id} OR to_id = ${id}`;
       await tx`DELETE FROM blocks WHERE blocker_id = ${id} OR blocked_id = ${id}`;
       await tx`DELETE FROM reports WHERE reporter_id = ${id}`;
+      await tx`DELETE FROM global_reactions WHERE account_id = ${id}
+        OR message_id IN (SELECT id FROM global_messages WHERE account_id = ${id})`;
       await tx`DELETE FROM global_messages WHERE account_id = ${id}`;
       await tx`DELETE FROM group_members WHERE account_id = ${id}`;
       await tx`DELETE FROM groups WHERE NOT EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = groups.id)`;

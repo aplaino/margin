@@ -35,6 +35,11 @@ const PREVIEW_MS = 10 * 60_000;
 // that adds them arrives. Kept in memory only, a few per group.
 const WAITING_PER_GROUP = 50;
 
+// Text that's still there takes reactions; nudges, lines about the group, unsent messages and
+// ones the server refused don't.
+export const reactable = (m: ChatMessage) =>
+  !m.kind && m.state !== 'unsent' && m.state !== 'failed';
+
 type Frame = Extract<ServerFrame, { t: 'control' }>;
 
 export type GroupsDeps = {
@@ -287,6 +292,25 @@ export function createGroups({
     chatChanged(message.peer, id);
   }
 
+  async function react(message: ChatMessage, emoji: string | null) {
+    const group = activeGroup(message.peer.slice(2));
+    store.react(message.id, me(), emoji, Date.now());
+    await fanOut(group.id, group.members, { t: 'react', id: message.id, emoji });
+    chatChanged(message.peer, message.id);
+  }
+
+  // Someone's reaction to a message in their chat or a group you share, as of the server's
+  // `at`. One on your message counts as unread and alerts, as a message does.
+  function onReaction(original: ChatMessage, from: string, emoji: string | null, at: number) {
+    if (!reactable(original)) return;
+    const mine = original.direction === 'out';
+    if (!store.react(original.id, from, emoji, at, mine)) return;
+    chatChanged(original.peer, original.id);
+    if (original.peer.startsWith('g:')) pushGroups();
+    const message = store.message(original.id);
+    if (mine && emoji && message) push({ type: 'reacted', message, by: from, emoji });
+  }
+
   async function attachPreview(id: string, messageId: string, preview: LinkPreview) {
     const group = activeGroup(id);
     store.setPreview(messageId, preview);
@@ -387,6 +411,7 @@ export function createGroups({
     }
     const original = store.message(message.id);
     if (original?.peer !== peer) return;
+    if (message.t === 'react') return onReaction(original, frame.from, message.emoji, frame.sentAt);
     if (message.t === 'delivered' || message.t === 'read') {
       if (original.direction !== 'out') return;
       const changed =
@@ -475,6 +500,8 @@ export function createGroups({
     send,
     retry,
     unsend,
+    react,
+    onReaction,
     attachPreview,
     markRead,
     onFrame,

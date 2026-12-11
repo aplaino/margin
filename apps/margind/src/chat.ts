@@ -16,7 +16,7 @@ import * as v from 'valibot';
 import type { Api } from './api';
 import type { Connection } from './connection';
 import { DaemonError, log } from './errors';
-import { createGroups } from './groups';
+import { createGroups, reactable } from './groups';
 import { changedKey, healable, type Signal } from './signal';
 import type { OutboxKind, Store } from './store';
 
@@ -44,6 +44,7 @@ const REFUSED: Record<OutboxKind | 'unknown', string> = {
   read: 'a read receipt',
   preview: 'a link preview',
   unsend: 'an Undo Send',
+  react: 'a reaction',
   group: 'a copy of a group message',
   unknown: 'something no longer in the outbox',
 };
@@ -248,6 +249,13 @@ export function createChat({
       if (store.readUpTo(frame.from, control.id, frame.sentAt)) chatChanged(frame.from);
       return ack();
     }
+    if (control.t === 'react') {
+      const original = store.message(control.id);
+      if (original?.peer === frame.from) {
+        groups.onReaction(original, frame.from, control.emoji, frame.sentAt);
+      }
+      return ack();
+    }
     const original = store.message(control.id);
     if (
       original?.peer === frame.from &&
@@ -375,6 +383,20 @@ export function createChat({
     chatChanged(to, id);
   }
 
+  // Your reaction (null: take it back); one each, so another replaces it.
+  async function react(id: string, emoji: string | null) {
+    const message = store.message(id);
+    const me = store.account()?.handle;
+    if (!message || !me || !reactable(message) || !inChats(message.peer)) {
+      throw new DaemonError('You can’t react to that message');
+    }
+    if (message.peer.startsWith('g:')) return groups.react(message, emoji);
+    await sendControl(message.peer, { t: 'react', id, emoji }, () =>
+      store.react(id, me, emoji, Date.now()),
+    );
+    chatChanged(message.peer, id);
+  }
+
   // At most 20 resend requests a minute to each friend.
   const resendAsks = new Map<string, number[]>();
   function askToResend(from: string, id: string) {
@@ -498,6 +520,7 @@ export function createChat({
     sendReceipt,
     attachPreview,
     unsend,
+    react,
     chatChanged,
     stop() {
       clearTimeout(retryTimer);

@@ -128,12 +128,26 @@ export const GlobalText = v.pipe(
   v.maxLength(500),
   v.regex(/^(?:[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|[\u200c\u200d])*$/u),
 );
+// A reaction: one emoji (skin tones and joined ones like 🧑‍💻 included), one per person on
+// each message; picking another replaces it.
+export const Emoji = v.pipe(
+  v.string(),
+  v.minLength(1),
+  v.maxLength(32),
+  v.emoji(),
+  v.maxGraphemes(1),
+);
+export const Reaction = v.object({ by: Handle, emoji: Emoji });
+export type Reaction = v.InferOutput<typeof Reaction>;
+export const Reactions = v.pipe(v.array(Reaction), v.maxLength(1000));
+
 export const GlobalMessage = v.object({
   id: v.pipe(v.string(), v.uuid()),
   from: Handle,
   name: v.optional(Name),
   text: GlobalText,
   sentAt: v.pipe(v.number(), v.integer(), v.minValue(0)),
+  reactions: v.optional(Reactions),
 });
 export type GlobalMessage = v.InferOutput<typeof GlobalMessage>;
 

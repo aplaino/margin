@@ -32,6 +32,21 @@ import Testing
     #expect(decide(long) == .peek(Peek(id: "m1", handle: "maya", name: "Maya Chen", preview: String(repeating: "a", count: 60) + "…")))
   }
 
+  @Test func reactionToYourMessage() {
+    let mine = ChatMessage(id: "m1", peer: "maya", direction: "out", text: "tests pass\nall green", sentAt: 0)
+    let alert = { (mode: String, content: String) in
+      Alerts.decide(
+        mine, reaction: "🔥", from: maya, mode: mode, content: content, allowed: true, paused: false, reading: false,
+        expanded: false, lastAlert: nil, now: now)
+    }
+    #expect(
+      alert("margin", "preview")
+        == .peek(Peek(id: "m1.🔥", handle: "maya", name: "Maya Chen", preview: "reacted 🔥 to “tests pass”")))
+    guard case .notify(let content) = alert("macos", "name") else { Issue.record("no notification"); return }
+    #expect(content.body == "Reacted to your message")
+    #expect(content.id == "m1.🔥")
+  }
+
   @Test func marginNameAndGlow() {
     #expect(decide(content: "name") == .peek(Peek(id: "m1", handle: "maya", name: "Maya Chen", preview: nil)))
     #expect(decide(content: "glow") == .pulse)
