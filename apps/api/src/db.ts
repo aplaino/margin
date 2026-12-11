@@ -88,6 +88,12 @@ const MIGRATIONS: string[][] = [
       id TEXT PRIMARY KEY, account_id TEXT NOT NULL, text TEXT NOT NULL, sent_at BIGINT NOT NULL)`,
     `CREATE INDEX global_messages_sent ON global_messages (sent_at)`,
   ],
+  // Reactions in Global, one per person on each message; they go with their message.
+  [
+    `CREATE TABLE global_reactions (
+      message_id TEXT NOT NULL, account_id TEXT NOT NULL, emoji TEXT NOT NULL, at BIGINT NOT NULL,
+      PRIMARY KEY (message_id, account_id))`,
+  ],
 ];
 
 export const TABLES = [
@@ -104,6 +110,7 @@ export const TABLES = [
   'groups',
   'group_members',
   'global_messages',
+  'global_reactions',
   'releases',
   'crash_reports',
   'schema_migrations',

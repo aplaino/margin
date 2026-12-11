@@ -12,6 +12,8 @@ struct GlobalView: View {
   @Environment(\.colorScheme) private var scheme
   @State private var draft = ""
   @State private var reported: Set<String> = []
+  // The message whose More… emoji grid is open, to react with any emoji.
+  @State private var reactingTo: String?
   @FocusState private var focused: Bool
 
   var body: some View {
@@ -57,14 +59,38 @@ struct GlobalView: View {
         Text(verbatim: message.text).font(theme.small)
           .fixedSize(horizontal: false, vertical: true)
           .textSelection(.enabled)
+          .popover(
+            isPresented: Binding(get: { reactingTo == message.id }, set: { if !$0 { reactingTo = nil } }), arrowEdge: .top
+          ) {
+            EmojiGrid { emoji in
+              EmojiGrid.used(emoji)
+              model.reactGlobal(message, emoji)
+              reactingTo = nil
+            }
+          }
+        if let reactions = message.reactions, !reactions.isEmpty {
+          ReactionChips(
+            reactions: reactions, me: model.me?.handle, name: { model.name($0) },
+            toggle: { model.reactGlobal(message, $0) })
+            .padding(.top, 2)
+        }
         if reported.contains(message.id) {
           Text("Reported. Thank you.").font(theme.font(10)).foregroundStyle(theme.tertiary)
         }
       }
     }
     .contentShape(Rectangle())
-    .contextMenu { if !mine { menu(message) } }
-    .accessibilityElement(children: .combine)
+    .simultaneousGesture(TapGesture(count: 2).onEnded { model.reactGlobal(message, Reactions.doubleClick) })
+    .contextMenu {
+      ReactMenu(
+        mine: message.reactions?.first { $0.by == model.me?.handle }?.emoji,
+        pick: { model.reactGlobal(message, $0) }, more: { reactingTo = message.id })
+      if !mine {
+        Divider()
+        menu(message)
+      }
+    }
+    .accessibilityElement(children: .contain)
   }
 
   // Eight hues that stay readable on the panel: deeper in light mode, lighter in dark.

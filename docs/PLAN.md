@@ -30,6 +30,8 @@ The rebuild runs in **phases**. Each phase ends with a review, and the next star
 
 **In v1 since 2026-12-07 (owner):** Global, one public room for everyone on Margin (DESIGN.md, Global tab).
 
+**In v1 since 2026-12-11 (owner):** reactions on messages in chats, groups and Global (DESIGN.md, Chat → Reactions).
+
 **Not in v1:** VS Code and Cursor as editor surfaces, Antigravity (until its hooks fire reliably), a TUI, the Claude Code status line, other surfaces (the menu bar is a placement of the drawer, not a surface); duels and goals, stuck/help requests, cosmetics, multi-device, Linux/Windows apps, tmux pane, terminal-native notifications, git push hook; GIFs and other attachments (owner's call 2026-11-22: Tenor's API is gone, GIPHY is paid, Klipy must be called from the app, and sending them privately needs encrypted attachments stored on the server).
 
 ## 2. Principles

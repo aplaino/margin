@@ -68,6 +68,12 @@ struct Friend: Codable, Equatable, Identifiable {
   var isOnline: Bool { presence.status != "offline" }
 }
 
+// Someone's reaction to a message: one emoji each.
+struct Reaction: Codable, Equatable {
+  var by: String
+  var emoji: String
+}
+
 struct ChatMessage: Codable, Equatable, Identifiable {
   var id: String
   var peer: String
@@ -85,6 +91,8 @@ struct ChatMessage: Codable, Equatable, Identifiable {
   var from: String?
   var event: GroupEvent?
   var readBy: [String]?
+  // Who reacted with what, yours included, oldest first.
+  var reactions: [Reaction]?
   var incoming: Bool { direction == "in" }
   var isEvent: Bool { kind == "event" }
   var inGroup: Bool { peer.hasPrefix("g:") }
@@ -95,6 +103,8 @@ struct ChatMessage: Codable, Equatable, Identifiable {
   var failed: Bool { state == "failed" }
   // Your own, delivered to the server, not yet unsent, and sent within the last day.
   var canUndoSend: Bool { !incoming && !unsent && !failed && Date.now.timeIntervalSince1970 * 1000 - sentAt < 24 * 3600 * 1000 }
+  // Text that's still there; nudges and lines about a group take no reactions.
+  var canReact: Bool { kind == nil && !unsent && !failed }
 }
 
 // A line in a group's chat about the group itself.
@@ -188,6 +198,7 @@ struct GlobalMessage: Codable, Equatable, Identifiable {
   var name: String?
   var text: String
   var sentAt: Double
+  var reactions: [Reaction]?
   var displayName: String { name ?? from }
 }
 
@@ -249,7 +260,11 @@ enum Push {
   case roster([Friend])
   case requests(Requests)
   case global(GlobalMessage)
+  // Someone's reaction to a Global message changed (nil: taken back).
+  case globalReaction(id: String, by: String, emoji: String?)
   case message(ChatMessage)
+  // Someone reacted to your message: alerts like a message.
+  case reacted(ChatMessage, Reaction)
   case history(with: String, messages: [ChatMessage])
   // The newest message in each chat, most recent first.
   case chats([ChatMessage])
@@ -278,6 +293,16 @@ enum Push {
   private struct RequestsPayload: Decodable { var requests: Requests }
   private struct GlobalPayload: Decodable { var message: GlobalMessage }
   private struct MessagePayload: Decodable { var message: ChatMessage }
+  private struct ReactedPayload: Decodable {
+    var message: ChatMessage
+    var by: String
+    var emoji: String
+  }
+  private struct GlobalReactionPayload: Decodable {
+    var id: String
+    var by: String
+    var emoji: String?
+  }
   private struct ChatsPayload: Decodable { var chats: [ChatMessage] }
   private struct GroupsPayload: Decodable { var groups: [GroupInfo] }
   private struct HistoryPayload: Decodable {
@@ -312,7 +337,10 @@ enum Push {
     case "roster": return payload(RosterPayload.self).map { .roster($0.friends) }
     case "requests": return payload(RequestsPayload.self).map { .requests($0.requests) }
     case "global": return payload(GlobalPayload.self).map { .global($0.message) }
+    case "global.reaction":
+      return payload(GlobalReactionPayload.self).map { .globalReaction(id: $0.id, by: $0.by, emoji: $0.emoji) }
     case "message": return payload(MessagePayload.self).map { .message($0.message) }
+    case "reacted": return payload(ReactedPayload.self).map { .reacted($0.message, Reaction(by: $0.by, emoji: $0.emoji)) }
     case "history": return payload(HistoryPayload.self).map { .history(with: $0.with, messages: $0.messages) }
     case "chats": return payload(ChatsPayload.self).map { .chats($0.chats) }
     case "groups": return payload(GroupsPayload.self).map { .groups($0.groups) }

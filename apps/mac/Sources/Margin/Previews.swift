@@ -18,12 +18,14 @@
         ChatMessage(
           id: "e1", peer: group.peer, direction: "in", text: "", sentAt: now - 3_600_000, kind: "event",
           event: GroupEvent(t: "created", by: "maya-chen")),
-        ChatMessage(id: "m1", peer: group.peer, direction: "in", text: "who’s around saturday?", sentAt: now - 600_000, from: "maya-chen"),
+        ChatMessage(
+          id: "m1", peer: group.peer, direction: "in", text: "who’s around saturday?", sentAt: now - 600_000, from: "maya-chen",
+          reactions: [Reaction(by: "sam-q", emoji: "👍"), Reaction(by: "leo-park", emoji: "👍"), Reaction(by: "me", emoji: "🔥")]),
         ChatMessage(id: "m2", peer: group.peer, direction: "in", text: "me, after lunch", sentAt: now - 540_000, from: "sam-q"),
         ChatMessage(id: "m3", peer: group.peer, direction: "in", text: "same", sentAt: now - 530_000, from: "sam-q"),
         ChatMessage(
           id: "m4", peer: group.peer, direction: "out", text: "I’ll bring the board", sentAt: now - 60_000, state: "delivered",
-          readBy: ["maya-chen", "sam-q"]),
+          readBy: ["maya-chen", "sam-q"], reactions: [Reaction(by: "maya-chen", emoji: "❤️")]),
       ]
       model.conversations[group.peer] = chat
       model.latest[group.peer] = chat.last

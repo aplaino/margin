@@ -49,23 +49,26 @@ enum Alerts {
 
   // `mode` is Settings → Notifications' choice ("margin" or "macos"), `content` what alerts
   // show ("preview", "name" or "glow"). macOS notifications that aren't allowed fall back to
-  // Margin's own alerts. `lastAlert` is the last loud one from this friend.
+  // Margin's own alerts. `lastAlert` is the last loud one from this friend. With `reaction`,
+  // it's their reaction to your `message`.
   static func decide(
-    _ message: ChatMessage, from friend: Friend?, title: String? = nil, mode: String, content: String, allowed: Bool,
-    paused: Bool, reading: Bool, expanded: Bool, lastAlert: Date?, now: Date
+    _ message: ChatMessage, reaction: String? = nil, from friend: Friend?, title: String? = nil, mode: String,
+    content: String, allowed: Bool, paused: Bool, reading: Bool, expanded: Bool, lastAlert: Date?, now: Date
   ) -> MessageAlert {
     if paused || reading { return .quiet }
     // A very large nudge always gets through (margind keeps one every 2 minutes at most).
     let inBurst = !message.bigNudge && (lastAlert.map { now.timeIntervalSince($0) < burst } ?? false)
     let name = title ?? friend?.displayName ?? message.peer
-    let text = message.nudge ? nudgeText(message) : message.text
+    let text = reaction.map { reactionText($0, to: message) } ?? (message.nudge ? nudgeText(message) : message.text)
+    let id = reaction.map { "\(message.id).\($0)" } ?? message.id
     // Every message gets one, so the friend's thread holds the whole conversation.
     if mode == "macos", allowed {
       let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      let hidden = reaction == nil ? String(localized: "New message") : String(localized: "Reacted to your message")
       return .notify(
         NotificationContent(
-          id: message.id, thread: message.peer, title: name, subtitle: friend.map { doing($0.presence, who: Format.firstName($0.displayName)) } ?? "",
-          body: content == "preview" && !words.isEmpty ? clip(words, 300) : String(localized: "New message"),
+          id: id, thread: message.peer, title: name, subtitle: friend.map { doing($0.presence, who: Format.firstName($0.displayName)) } ?? "",
+          body: content == "preview" && !words.isEmpty ? clip(words, 300) : hidden,
           sound: !inBurst))
     }
     if inBurst { return .quiet }
@@ -73,7 +76,7 @@ enum Alerts {
     let line = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
     let words = line.trimmingCharacters(in: .whitespaces)
     return .peek(
-      Peek(id: message.id, handle: message.peer, name: name, preview: content == "preview" && !words.isEmpty ? clip(words, 60) : nil))
+      Peek(id: id, handle: message.peer, name: name, preview: content == "preview" && !words.isEmpty ? clip(words, 60) : nil))
   }
 
   // What they're doing, as they share it with you; nothing when it would only say online or idle.
@@ -92,6 +95,12 @@ enum Alerts {
     case (true, false): String(localized: "nudged the group")
     case (true, true): String(localized: "sent the group a very large nudge")
     }
+  }
+
+  // After the reactor's name: "reacted 🔥 to “tests pass”", with the first line of yours.
+  private static func reactionText(_ emoji: String, to message: ChatMessage) -> String {
+    let line = message.text.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
+    return String(localized: "reacted \(emoji) to “\(clip(line.trimmingCharacters(in: .whitespaces), 40))”")
   }
 
   private static func clip(_ text: String, _ length: Int) -> String {

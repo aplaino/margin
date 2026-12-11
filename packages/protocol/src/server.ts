@@ -2,6 +2,7 @@ import * as v from 'valibot';
 import {
   Ciphertext,
   Count,
+  Emoji,
   GlobalMessage,
   GlobalText,
   GROUP_MAX,
@@ -60,6 +61,8 @@ export const GlobalList = v.object({
 export type GlobalList = v.InferOutput<typeof GlobalList>;
 export const GlobalPost = v.object({ id: v.pipe(v.string(), v.uuid()), text: GlobalText });
 export const GlobalReport = v.object({ id: v.pipe(v.string(), v.uuid()) });
+// Your reaction to a Global message, or null to take it back.
+export const GlobalReact = v.object({ id: v.pipe(v.string(), v.uuid()), emoji: v.nullable(Emoji) });
 
 // The handles you've blocked, for unblocking.
 export const BlockList = v.object({ blocked: v.pipe(v.array(Handle), v.maxLength(10_000)) });
@@ -147,6 +150,13 @@ export const ServerFrame = v.variant('t', [
   v.object({ t: v.literal('friends-changed') }),
   // A new message in Global, sent to everyone online. A Margin too old to know it drops it.
   v.object({ t: v.literal('global'), message: GlobalMessage }),
+  // Someone's reaction to a Global message changed (null: taken back).
+  v.object({
+    t: v.literal('global-reaction'),
+    id: v.pipe(v.string(), v.uuid()),
+    by: Handle,
+    emoji: v.nullable(Emoji),
+  }),
   // Someone joined or left one of your groups, or you were added or removed: fetch /groups.
   v.object({ t: v.literal('groups-changed') }),
   v.object({ t: v.literal('prekeys-low'), remaining: Count }),
@@ -170,6 +180,7 @@ export const GroupMessage = v.variant('t', [
   v.object({ t: v.literal('delivered'), id: MessageId }),
   v.object({ t: v.literal('read'), id: MessageId }),
   v.object({ t: v.literal('preview'), id: MessageId, preview: LinkPreview }),
+  v.object({ t: v.literal('react'), id: MessageId, emoji: v.nullable(Emoji) }),
 ]);
 export type GroupMessage = v.InferOutput<typeof GroupMessage>;
 
@@ -193,5 +204,7 @@ export const Control = v.variant('t', [
   v.object({ t: v.literal('read'), id: MessageId }),
   // The preview for a link in your message `id`.
   v.object({ t: v.literal('preview'), id: MessageId, preview: LinkPreview }),
+  // Your reaction to message `id` (theirs or yours), or null to take it back.
+  v.object({ t: v.literal('react'), id: MessageId, emoji: v.nullable(Emoji) }),
 ]);
 export type Control = v.InferOutput<typeof Control>;

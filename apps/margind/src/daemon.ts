@@ -231,6 +231,8 @@ export async function startDaemon(options: DaemonOptions) {
           return syncFriends();
         case 'global':
           return push({ type: 'global', message: frame.message });
+        case 'global-reaction':
+          return push({ type: 'global.reaction', id: frame.id, by: frame.by, emoji: frame.emoji });
         case 'groups-changed':
           return groups.sync();
         case 'prekeys-low':
@@ -474,6 +476,8 @@ export async function startDaemon(options: DaemonOptions) {
         return chat.attachPreview(request.to, request.preview);
       case 'unsend':
         return chat.unsend(request.id);
+      case 'react':
+        return chat.react(request.id, request.emoji);
       case 'retry':
         return chat.retry(request.id);
       case 'chat.delete':
@@ -526,6 +530,11 @@ export async function startDaemon(options: DaemonOptions) {
         });
       case 'global.report':
         return api().call(null, 'POST', '/global/reports', { id: request.id });
+      case 'global.react':
+        return api().call(null, 'POST', '/global/reactions', {
+          id: request.id,
+          emoji: request.emoji,
+        });
       case 'directory':
         return api().call(
           Directory,

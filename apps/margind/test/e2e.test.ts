@@ -683,6 +683,73 @@ describe('two users, two daemons, one server', () => {
     expect(maya.daemon.store.history('leo').length).toBeGreaterThan(0);
   });
 
+  test('reactions: one each, on both Macs; one on your message is unread and alerts', async () => {
+    const sent = (await maya.app.request({ op: 'send', to: 'leo', text: 'tests pass' })) as {
+      id: string;
+    };
+    await leo.app.until((p) => p.type === 'message' && p.message.id === sent.id);
+    for (const [u, other] of [
+      [leo, 'maya'],
+      [maya, 'leo'],
+    ] as const) {
+      await u.app.request({ op: 'read', handle: other });
+    }
+    const alerted = maya.app.until<Extract<Push, { type: 'reacted' }>>(
+      (p) => p.type === 'reacted' && p.message.id === sent.id,
+    );
+    await leo.app.request({ op: 'react', id: sent.id, emoji: '🎉' });
+    expect(await alerted).toMatchObject({ by: 'leo', emoji: '🎉' });
+    expect(maya.daemon.store.message(sent.id)?.reactions).toEqual([{ by: 'leo', emoji: '🎉' }]);
+    expect(leo.daemon.store.message(sent.id)?.reactions).toEqual([{ by: 'leo', emoji: '🎉' }]);
+    expect(maya.daemon.store.unread('leo')).toBe(1);
+    await maya.app.request({ op: 'read', handle: 'leo' });
+    expect(maya.daemon.store.unread('leo')).toBe(0);
+
+    // Maya reacts to her own message too; Leo's replaced by another, then taken back.
+    await maya.app.request({ op: 'react', id: sent.id, emoji: '❤️' });
+    await leo.app.until(
+      (p) => p.type === 'message' && p.message.id === sent.id && p.message.reactions?.length === 2,
+    );
+    await leo.app.request({ op: 'react', id: sent.id, emoji: '🔥' });
+    await maya.app.until((p) => p.type === 'reacted' && p.emoji === '🔥');
+    const takenBack = maya.app.next(
+      (p) =>
+        p.type === 'message' &&
+        p.message.id === sent.id &&
+        !p.message.reactions?.some((r) => r.by === 'leo'),
+    );
+    await leo.app.request({ op: 'react', id: sent.id, emoji: null });
+    await takenBack;
+    expect(maya.daemon.store.message(sent.id)?.reactions).toEqual([{ by: 'maya', emoji: '❤️' }]);
+    // Taken back before she looked: nothing left unread.
+    expect(maya.daemon.store.unread('leo')).toBe(0);
+
+    // A reaction on Leo's message to Maya shows, but isn't unread for anyone.
+    const reply = (await leo.app.request({ op: 'send', to: 'maya', text: 'nice' })) as {
+      id: string;
+    };
+    await maya.app.until((p) => p.type === 'message' && p.message.id === reply.id);
+    await maya.app.request({ op: 'read', handle: 'leo' });
+    await maya.app.request({ op: 'react', id: reply.id, emoji: '👍' });
+    await leo.app.until(
+      (p) => p.type === 'message' && p.message.id === reply.id && !!p.message.reactions,
+    );
+    expect(maya.daemon.store.unread('leo')).toBe(0);
+    expect(
+      await failure(maya.app.request({ op: 'react', id: reply.id, emoji: 'ok' })),
+    ).toBeTruthy();
+
+    // Undo Send takes its reactions with it.
+    await maya.app.request({ op: 'unsend', id: sent.id });
+    await leo.app.until(
+      (p) => p.type === 'message' && p.message.id === sent.id && p.message.state === 'unsent',
+    );
+    expect(leo.daemon.store.message(sent.id)?.reactions).toBeUndefined();
+    expect(await failure(leo.app.request({ op: 'react', id: sent.id, emoji: '😂' }))).toContain(
+      'can’t react',
+    );
+  }, 20_000);
+
   test('read receipts: delivered, then read once they open the chat, unless they turn them off', async () => {
     const sent = (await maya.app.request({
       op: 'send',
@@ -998,6 +1065,19 @@ describe('group chat across friends who aren’t all friends', () => {
     const got = await messageIn(ana, (m) => m.id === ben1.id);
     expect(got.message).toMatchObject({ from: 'ben', kind: 'nudge' });
     expect(got.message.big).toBeUndefined();
+  });
+
+  test('a reaction reaches every member; only the author is alerted', async () => {
+    const sent = (await cy.app.request({ op: 'send', to: peer(), text: 'demo at 5' })) as {
+      id: string;
+    };
+    await messageIn(ben, (m) => m.id === sent.id);
+    const alerted = cy.app.until((p) => p.type === 'reacted' && p.message.id === sent.id);
+    await ben.app.request({ op: 'react', id: sent.id, emoji: '👍' });
+    expect(await alerted).toMatchObject({ by: 'ben', emoji: '👍' });
+    await messageIn(ana, (m) => m.id === sent.id && m.reactions?.[0]?.by === 'ben');
+    expect(cy.daemon.store.unread(peer())).toBeGreaterThan(0);
+    expect(ana.daemon.store.message(sent.id)?.reactions).toEqual([{ by: 'ben', emoji: '👍' }]);
   });
 
   test('Ben removes Cy: everyone sees it, and Cy can no longer send', async () => {

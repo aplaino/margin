@@ -2,6 +2,7 @@ import * as v from 'valibot';
 import {
   BIG_NUDGE,
   Count,
+  Emoji,
   GlobalMessage,
   GlobalText,
   GROUP_MAX,
@@ -17,6 +18,7 @@ import {
   NUDGE,
   ProjectName,
   PublicPresence,
+  Reactions,
   Repo,
   Timestamp,
   Tool,
@@ -181,6 +183,8 @@ export const Request = v.variant('op', [
   // delete a whole conversation from this Mac.
   v.object({ op: v.literal('delete'), id: MessageId }),
   v.object({ op: v.literal('unsend'), id: MessageId }),
+  // Your reaction to a message, or null to take it back.
+  v.object({ op: v.literal('react'), id: MessageId, emoji: v.nullable(Emoji) }),
   // Try Again on a message the server refused.
   v.object({ op: v.literal('retry'), id: MessageId }),
   // The preview the app fetched for a link in a message you just sent `to` someone.
@@ -242,6 +246,11 @@ export const Request = v.variant('op', [
   v.object({ op: v.literal('global.history') }),
   v.object({ op: v.literal('global.send'), text: GlobalText }),
   v.object({ op: v.literal('global.report'), id: v.pipe(v.string(), v.uuid()) }),
+  v.object({
+    op: v.literal('global.react'),
+    id: v.pipe(v.string(), v.uuid()),
+    emoji: v.nullable(Emoji),
+  }),
   v.object({ op: v.literal('tools.connect'), tool: Tool }),
   v.object({ op: v.literal('tools.disconnect'), tool: Tool }),
   v.object({ op: v.literal('account.export') }),
@@ -280,6 +289,8 @@ export const ChatMessage = v.object({
   event: v.optional(GroupEvent),
   // Your message in a group: who has read it so far.
   readBy: v.optional(v.array(Handle)),
+  // Who reacted with what, yours included, oldest first.
+  reactions: v.optional(Reactions),
 });
 export type ChatMessage = v.InferOutput<typeof ChatMessage>;
 
@@ -336,7 +347,16 @@ export const Push = v.variant('type', [
   v.object({ type: v.literal('requests'), requests: Requests }),
   // A new message in Global, unless it's from someone you've blocked.
   v.object({ type: v.literal('global'), message: GlobalMessage }),
+  // Someone's reaction to a Global message changed (null: taken back).
+  v.object({
+    type: v.literal('global.reaction'),
+    id: v.pipe(v.string(), v.uuid()),
+    by: Handle,
+    emoji: v.nullable(Emoji),
+  }),
   v.object({ type: v.literal('message'), message: ChatMessage }),
+  // Someone reacted to your message `message`: alerts like a message does.
+  v.object({ type: v.literal('reacted'), message: ChatMessage, by: Handle, emoji: Emoji }),
   v.object({ type: v.literal('history'), with: ChatPeer, messages: v.array(ChatMessage) }),
   v.object({ type: v.literal('groups'), groups: v.array(GroupInfo) }),
   // The newest message in each chat, most recent first.
