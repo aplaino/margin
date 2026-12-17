@@ -109,7 +109,7 @@ struct WhatsNewView: View {
           .frame(maxWidth: .infinity).padding(.vertical, 9)
           .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.hoverLift)
       .keyboardShortcut(.defaultAction)
       .padding(.horizontal, 20).padding(.bottom, 18).padding(.top, 6)
     }
@@ -176,7 +176,7 @@ struct UpdateReadyBar: View {
         .padding(.horizontal, 9).padding(.vertical, 3)
         .background(Capsule().fill(theme.accent))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverLift)
     .help("Margin restarts in a moment, right where it was")
   }
 }

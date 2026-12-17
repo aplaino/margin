@@ -98,3 +98,114 @@ struct BackButton: View {
     .accessibilityLabel(Text(label))
   }
 }
+
+// Hover for every button, in the theme's own colours. A button with no fill of its own (an
+// icon, plain text, a row) gets a soft rounded fill in the hover colour; one that has its own
+// (an accent button, a card, a swatch) lifts instead: lighter in a dark theme, darker in a
+// light one. Pressing deepens either. Rows that draw their own hover keep `.plain`.
+struct HoverStyle: ButtonStyle {
+  enum Kind { case fill, lift }
+  var kind: Kind
+  // How far the fill reaches past a label with no padding of its own (plain text).
+  var bleed: CGFloat = 0
+
+  func makeBody(configuration: Configuration) -> some View {
+    HoverBody(label: configuration.label, pressed: configuration.isPressed, kind: kind, bleed: bleed)
+  }
+
+  private struct HoverBody<Label: View>: View {
+    let label: Label
+    let pressed: Bool
+    let kind: Kind
+    let bleed: CGFloat
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovering = false
+
+    var body: some View {
+      Group {
+        switch kind {
+        case .fill: label.hoverFill(hovering && enabled, pressed: pressed, bleed: bleed)
+        case .lift: label.hoverLift(hovering && enabled, pressed: pressed)
+        }
+      }
+      .onHover { hovering = $0 }
+    }
+  }
+}
+
+// Text actions: the theme's accent, underlined under the pointer, dimmed while pressed.
+struct HoverLinkStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    LinkBody(label: configuration.label, pressed: configuration.isPressed)
+  }
+
+  private struct LinkBody<Label: View>: View {
+    let label: Label
+    let pressed: Bool
+    @Environment(\.theme) private var theme
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovering = false
+
+    var body: some View {
+      label
+        .foregroundStyle(enabled ? theme.accent : theme.tertiary)
+        .underline(hovering && enabled)
+        .opacity(pressed ? 0.6 : 1)
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+    }
+  }
+}
+
+extension ButtonStyle where Self == HoverStyle {
+  static var hoverFill: HoverStyle { HoverStyle(kind: .fill) }
+  static func hoverFill(bleed: CGFloat) -> HoverStyle { HoverStyle(kind: .fill, bleed: bleed) }
+  static var hoverLift: HoverStyle { HoverStyle(kind: .lift) }
+}
+
+extension ButtonStyle where Self == HoverLinkStyle {
+  static var hoverLink: HoverLinkStyle { HoverLinkStyle() }
+}
+
+// The same two looks for controls that aren't Buttons (the nudge wave's press and hold).
+private struct HoverFill: ViewModifier {
+  var on: Bool
+  var pressed: Bool
+  var bleed: CGFloat
+  @Environment(\.theme) private var theme
+
+  func body(content: Content) -> some View {
+    content.background {
+      let shape = RoundedRectangle(cornerRadius: theme.nested(8))
+      ZStack {
+        if on || pressed { shape.fill(theme.hover) }
+        if pressed { shape.fill(theme.hover) }
+      }
+      .padding(.horizontal, -bleed).padding(.vertical, -bleed / 3)
+      .animation(.easeOut(duration: 0.12), value: on)
+    }
+  }
+}
+
+private struct HoverLift: ViewModifier {
+  var on: Bool
+  var pressed: Bool
+  @Environment(\.colorScheme) private var scheme
+
+  func body(content: Content) -> some View {
+    let step = scheme == .dark ? 0.07 : -0.05
+    content
+      .brightness(pressed ? step * 2 : on ? step : 0)
+      .animation(.easeOut(duration: 0.12), value: on)
+  }
+}
+
+extension View {
+  func hoverFill(_ on: Bool, pressed: Bool = false, bleed: CGFloat = 0) -> some View {
+    modifier(HoverFill(on: on, pressed: pressed, bleed: bleed))
+  }
+
+  func hoverLift(_ on: Bool, pressed: Bool = false) -> some View {
+    modifier(HoverLift(on: on, pressed: pressed))
+  }
+}

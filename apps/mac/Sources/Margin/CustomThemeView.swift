@@ -17,7 +17,7 @@ struct CustomThemeView: View {
         BackButton("Back") { model.showThemeEditor = false }
         Text("Custom theme").font(theme.bodyBold)
         Spacer()
-        Button("Reset") { prefs.customTheme = CustomTheme(base: prefs.customTheme.base) }.buttonStyle(.link)
+        Button("Reset") { prefs.customTheme = CustomTheme(base: prefs.customTheme.base) }.buttonStyle(.hoverLink)
       }
       .padding(.horizontal, 10).padding(.vertical, 12)
       Divider().overlay(theme.divider)

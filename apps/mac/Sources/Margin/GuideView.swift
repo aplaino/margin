@@ -21,7 +21,7 @@ struct GuideView: View {
           Text("How Margin works").font(theme.caption).foregroundStyle(theme.tertiary)
         }
         Spacer()
-        Button("Skip", action: onDone).buttonStyle(.plain).font(theme.caption).foregroundStyle(theme.secondary)
+        Button("Skip", action: onDone).buttonStyle(.hoverFill(bleed: 6)).font(theme.caption).foregroundStyle(theme.secondary)
       }
       illustration
         .frame(maxWidth: .infinity, minHeight: 130)
@@ -35,7 +35,7 @@ struct GuideView: View {
         }
         Spacer()
         if page > 0 {
-          Button("Back") { page -= 1 }.buttonStyle(.plain).foregroundStyle(theme.secondary)
+          Button("Back") { page -= 1 }.buttonStyle(.hoverFill(bleed: 6)).foregroundStyle(theme.secondary)
         }
         Button {
           if page == pages - 1 { onDone() } else { page += 1 }
@@ -44,7 +44,7 @@ struct GuideView: View {
             .padding(.horizontal, 14).padding(.vertical, 7)
             .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverLift)
       }
     }
     .padding(.horizontal, 20).padding(.vertical, 22)

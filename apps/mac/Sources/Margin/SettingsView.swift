@@ -115,7 +115,7 @@ struct SettingsView: View {
         .background(RoundedRectangle(cornerRadius: theme.nested(14)).fill(theme.surface))
         .contentShape(Rectangle())
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.hoverLift)
       .control("page:account") { model.settingsPage = .account }
 
       SettingsGroup {
@@ -133,7 +133,7 @@ struct SettingsView: View {
           Text("Quit Margin").foregroundStyle(theme.danger).frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 7).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverFill(bleed: 6))
         .control("Quit Margin", press: onQuit)
       }
     }
@@ -155,7 +155,7 @@ struct SettingsView: View {
         .padding(.vertical, 6)
         .contentShape(Rectangle())
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.hoverFill(bleed: 6))
       .control("page:\(page.rawValue)") { model.settingsPage = page }
       if !last { Divider().overlay(theme.divider).padding(.leading, 31) }
     }
@@ -231,11 +231,11 @@ struct SettingsView: View {
       }
       SettingsGroup("Your data") {
         SettingsRow(label: "Export your data") {
-          Button("Export…") { model.request("account.export") }.buttonStyle(.link)
+          Button("Export…") { model.request("account.export") }.buttonStyle(.hoverLink)
             .control("Export data") { model.request("account.export") }
         }
         SettingsRow(label: "Sign out", last: true) {
-          Button("Sign Out") { model.request("logout") }.buttonStyle(.link)
+          Button("Sign Out") { model.request("logout") }.buttonStyle(.hoverLink)
             .control("Sign out") { model.request("logout") }
         }
       }
@@ -244,7 +244,7 @@ struct SettingsView: View {
           Text("Delete Account…").foregroundStyle(theme.danger).frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 7).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverFill(bleed: 6))
         .control("Delete account", press: confirmDelete)
       }
       note("Deleting removes your friends, keys and anything waiting on the server. Chat history on this Mac stays until you remove Margin.")
@@ -272,7 +272,7 @@ struct SettingsView: View {
       if prefs.language != prefs.launchLanguage {
         HStack(spacing: 6) {
           note("Margin will use this the next time it opens.")
-          Button("Relaunch Now") { Mover.relaunch() }.buttonStyle(.link).font(theme.caption)
+          Button("Relaunch Now") { Mover.relaunch() }.buttonStyle(.hoverLink).font(theme.caption)
             .control("Relaunch") { Mover.relaunch() }
         }
       }
@@ -304,7 +304,7 @@ struct SettingsView: View {
           last: !model.updates.enabled)
         if model.updates.enabled {
           SettingsRow(label: "Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")", last: true) {
-            Button("Check for Updates") { model.updates.checkNow() }.buttonStyle(.link)
+            Button("Check for Updates") { model.updates.checkNow() }.buttonStyle(.hoverLink)
               .control("Check for updates") { model.updates.checkNow() }
           }
         }
@@ -322,9 +322,9 @@ struct SettingsView: View {
         if model.reports.count > 0 {
           SettingsRow(label: "\(model.reports.count) waiting", last: true) {
             HStack(spacing: 10) {
-              Button("Send") { model.request("reports.send") }.buttonStyle(.link)
+              Button("Send") { model.request("reports.send") }.buttonStyle(.hoverLink)
                 .control("Send reports") { model.request("reports.send") }
-              Button("Discard") { model.request("reports.discard") }.buttonStyle(.link)
+              Button("Discard") { model.request("reports.discard") }.buttonStyle(.hoverLink)
                 .control("Discard reports") { model.request("reports.discard") }
             }
           }
@@ -333,11 +333,11 @@ struct SettingsView: View {
       note("A report has the app and macOS versions, what went wrong and recent background log lines, with paths, names, repos and messages removed.")
       SettingsGroup {
         SettingsRow(label: "How Margin works") {
-          Button("Show") { model.showGuide = true }.buttonStyle(.link)
+          Button("Show") { model.showGuide = true }.buttonStyle(.hoverLink)
             .control("How Margin works") { model.showGuide = true }
         }
         SettingsRow(label: "What’s New", last: true) {
-          Button("Show") { model.showAllWhatsNew() }.buttonStyle(.link)
+          Button("Show") { model.showAllWhatsNew() }.buttonStyle(.hoverLink)
             .control("What’s New") { model.showAllWhatsNew() }
         }
       }
@@ -363,7 +363,7 @@ struct SettingsView: View {
         .padding(.vertical, 8)
         if prefs.style == .custom {
           Divider().overlay(theme.divider)
-          Button("Edit custom theme…") { model.showThemeEditor = true }.buttonStyle(.link)
+          Button("Edit custom theme…") { model.showThemeEditor = true }.buttonStyle(.hoverLink)
             .control("Edit custom theme") { model.showThemeEditor = true }
             .padding(.vertical, 6)
         }
@@ -422,7 +422,7 @@ struct SettingsView: View {
           switchRow("Hide in full-screen apps", $prefs.hideInFullScreen, last: !(prefs.position != nil || prefs.edge != "right"))
           if prefs.position != nil || prefs.edge != "right" {
             SettingsRow(label: "Position", last: true) {
-              Button("Reset") { prefs.resetPosition() }.buttonStyle(.link)
+              Button("Reset") { prefs.resetPosition() }.buttonStyle(.hoverLink)
                 .control("Reset position") { prefs.resetPosition() }
             }
           }
@@ -514,7 +514,7 @@ struct SettingsView: View {
       }
       if macos, model.notificationAccess == .off {
         note("macOS notifications are off for Margin, so it uses its own alerts until you allow them.")
-        Button("Open System Settings") { model.notifier.openSettings() }.buttonStyle(.link).font(theme.caption)
+        Button("Open System Settings") { model.notifier.openSettings() }.buttonStyle(.hoverLink).font(theme.caption)
           .padding(.horizontal, 2)
           .control("Open System Settings") { model.notifier.openSettings() }
       } else if prefs.alert == "preview" {
@@ -566,7 +566,7 @@ struct SettingsView: View {
           HStack(spacing: 8) {
             Text("Until \(Self.pauseEnd(until))").foregroundStyle(theme.secondary)
               .lineLimit(1)
-            Button("Resume") { prefs.alertsPausedUntil = nil }.buttonStyle(.link)
+            Button("Resume") { prefs.alertsPausedUntil = nil }.buttonStyle(.hoverLink)
           }
         } else {
           Picker("Pause alerts", selection: pause) {
@@ -677,7 +677,7 @@ struct SettingsView: View {
       SettingsGroup("Blocked") {
         ForEach(Array(model.blocked.enumerated()), id: \.element) { index, handle in
           SettingsRow(label: .verbatim(handle), last: index == model.blocked.count - 1) {
-            Button("Unblock") { model.request("unblock", ["handle": handle]) }.buttonStyle(.link)
+            Button("Unblock") { model.request("unblock", ["handle": handle]) }.buttonStyle(.hoverLink)
               .control("unblock:\(handle)") { model.request("unblock", ["handle": handle]) }
           }
         }
@@ -693,7 +693,7 @@ struct SettingsView: View {
             } label: {
               Image(systemName: "minus.circle.fill").foregroundStyle(theme.tertiary)
             }
-            .buttonStyle(.plain).accessibilityLabel("Remove override for \(repo)")
+            .buttonStyle(.hoverFill(bleed: 3)).accessibilityLabel("Remove override for \(repo)")
             .control("repo:\(repo)") { model.updateSettings { $0.repos[repo] = nil } }
           }
         }
@@ -842,7 +842,7 @@ struct ThemeTile: View {
           .minimumScaleFactor(0.8)
       }
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverLift)
     .accessibilityLabel("\(String(localized: style.name)) theme")
     .accessibilityAddTraits(selected ? .isSelected : [])
   }
