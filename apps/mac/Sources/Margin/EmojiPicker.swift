@@ -19,7 +19,7 @@ struct EmojiButton: View {
         .foregroundStyle(open ? theme.accent : theme.secondary)
         .frame(width: 24, height: 32).contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverFill)
     .help("Emoji")
     .accessibilityLabel("Emoji")
     .popover(isPresented: $open, arrowEdge: .top) {
@@ -259,7 +259,7 @@ struct ReactionChips: View {
       .overlay(Capsule().strokeBorder(mine ? theme.accent : theme.border, lineWidth: 1))
       .contentShape(Capsule())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverLift)
     .disabled(toggle == nil)
     .help(names)
     .accessibilityLabel(Text(verbatim: "\(emoji) \(names)"))

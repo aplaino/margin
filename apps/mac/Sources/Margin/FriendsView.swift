@@ -57,7 +57,7 @@ struct FriendsView: View {
         .padding(.horizontal, 14).padding(.vertical, 7)
         .contentShape(Rectangle())
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.hoverFill)
       .overlay(alignment: .top) { Divider().overlay(theme.divider) }
       .accessibilityHint(Text("Opens Privacy & Security, where music sharing is set"))
     }
@@ -68,7 +68,7 @@ struct FriendsView: View {
   ) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).font(theme.bodyBold)
-      Button(action: perform) { Text(action) }.buttonStyle(.link).font(theme.small)
+      Button(action: perform) { Text(action) }.buttonStyle(.hoverLink).font(theme.small)
     }
     .padding(8)
   }
@@ -275,7 +275,7 @@ struct OfflineRow: View {
           .strokeBorder(model.keyboardNav && model.selected == friend.handle ? theme.accent : .clear, lineWidth: 1.5))
       .contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverFill)
   }
 }
 

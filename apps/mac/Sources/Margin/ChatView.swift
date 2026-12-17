@@ -33,7 +33,7 @@ struct ChatView: View {
           } label: {
             Text(verbatim: title).font(theme.bodyBold)
           }
-          .buttonStyle(.plain)
+          .buttonStyle(.hoverFill(bleed: 6))
           .accessibilityHint(group != nil ? "Shows who’s in the group" : "Shows their profile")
           if let group {
             Text(group.active ? "\(group.members.count) people" : "You’re no longer in this group")
@@ -202,7 +202,7 @@ struct ChatView: View {
             .menuStyle(.borderlessButton).fixedSize()
           }
         }
-        Button("Done") { showingMembers = false }.buttonStyle(.link)
+        Button("Done") { showingMembers = false }.buttonStyle(.hoverLink)
       }
       ForEach(group.members, id: \.self) { member in
         HStack(spacing: 6) {
@@ -249,7 +249,7 @@ struct ChatView: View {
       HStack {
         Text("Safety number").font(theme.bodyBold)
         Spacer()
-        Button("Done") { showingSafety = false }.buttonStyle(.link)
+        Button("Done") { showingSafety = false }.buttonStyle(.hoverLink)
       }
       if let number = model.safety[member] {
         Text(verbatim: Self.lines(number)).font(theme.font(15, bold: true).monospaced()).textSelection(.enabled)
@@ -483,7 +483,7 @@ struct ChatView: View {
       .overlay(RoundedRectangle(cornerRadius: theme.bubbleRadius).strokeBorder(theme.border, lineWidth: theme.borderWidth))
       .contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverLift)
     .help(preview.url)
   }
 
@@ -594,6 +594,7 @@ struct NudgeButton: View {
   @Environment(\.theme) private var theme
   @State private var pressedAt: Date?
   @State private var big = false
+  @State private var hovering = false
   static let holdFor: TimeInterval = 0.6
   private static let size = CGSize(width: 24, height: 32)
 
@@ -601,7 +602,10 @@ struct NudgeButton: View {
     Image(systemName: big ? "hand.wave.fill" : "hand.wave").font(theme.font(14))
       .foregroundStyle(big ? theme.accent : theme.secondary)
       .scaleEffect(pressedAt == nil ? 1 : 1.5)
-      .frame(width: Self.size.width, height: Self.size.height).contentShape(Rectangle())
+      .frame(width: Self.size.width, height: Self.size.height)
+      .hoverFill(hovering, pressed: pressedAt != nil)
+      .contentShape(Rectangle())
+      .onHover { hovering = $0 }
       .gesture(
         DragGesture(minimumDistance: 0)
           .onChanged { _ in press() }

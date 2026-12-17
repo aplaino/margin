@@ -16,10 +16,10 @@ struct PanelView: View {
           Button("Move to Applications") {
             do { try Mover.moveToApplications() } catch { model.moveError = error.localizedDescription }
           }
-          .buttonStyle(.link)
+          .buttonStyle(.hoverLink)
           if let error = model.moveError {
             Text(error).font(theme.caption).foregroundStyle(theme.danger).fixedSize(horizontal: false, vertical: true)
-            Button("Show Margin and Applications in Finder") { Mover.showForDragging() }.buttonStyle(.link)
+            Button("Show Margin and Applications in Finder") { Mover.showForDragging() }.buttonStyle(.hoverLink)
               .font(theme.caption)
           }
         }
@@ -34,7 +34,7 @@ struct PanelView: View {
       } else if model.me?.connection == "update-required" {
         StateView(title: "Margin needs an update", text: "This version can’t talk to the server any more.")
         if model.updates.enabled {
-          Button("Update now") { model.updates.checkNow() }.buttonStyle(.link).padding(.horizontal, 20)
+          Button("Update now") { model.updates.checkNow() }.buttonStyle(.hoverLink).padding(.horizontal, 20)
         }
       } else if model.needsSetup {
         SetupView()
@@ -184,7 +184,7 @@ struct PanelView: View {
       .background(RoundedRectangle(cornerRadius: theme.nested(10)).fill(selected ? theme.accent.opacity(0.12) : .clear))
       .contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverFill)
     .accessibilityLabel(count > 0 ? Text("\(String(localized: title)), \(count) new") : Text(title))
     .accessibilityAddTraits(selected ? .isSelected : [])
   }
@@ -214,8 +214,8 @@ struct WaitingErrorsView: View {
           if showing { model.request("reports.list") }
         }
       }
-      .buttonStyle(.link)
-      Button("Always send reports") { model.answerWaitingErrors(send: true, always: true) }.buttonStyle(.link)
+      .buttonStyle(.hoverLink)
+      Button("Always send reports") { model.answerWaitingErrors(send: true, always: true) }.buttonStyle(.hoverLink)
       if showing, let reports = model.waitingReports {
         ScrollView {
           LazyVStack(alignment: .leading, spacing: 10) {

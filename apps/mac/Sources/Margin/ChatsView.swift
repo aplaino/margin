@@ -22,7 +22,7 @@ struct ChatsView: View {
             Image(systemName: "square.and.pencil").font(theme.font(14)).foregroundStyle(theme.secondary)
               .frame(width: 26, height: 26).contentShape(Rectangle())
           }
-          .buttonStyle(.plain)
+          .buttonStyle(.hoverFill)
           .help("New Chat (⌘N)")
           .accessibilityLabel("New Chat")
         }
@@ -68,7 +68,7 @@ struct ChatsView: View {
         } label: {
           Text("Pick a friend to send them a message")
         }
-        .buttonStyle(.link).font(theme.small)
+        .buttonStyle(.hoverLink).font(theme.small)
       }
       .padding(8)
     }
@@ -127,11 +127,11 @@ struct NewChatView: View {
         Spacer()
         if model.newGroup {
           Button("Create") { model.createGroup() }
-            .buttonStyle(.borderedProminent).controlSize(.small)
+            .buttonStyle(.borderedProminent).controlSize(.small).tint(theme.accent)
             .disabled(model.groupPicks.count < 2)
             .help("Pick at least two friends")
         } else if model.friends.count >= 2 {
-          Button("New Group") { model.startNewGroup() }.buttonStyle(.link).font(theme.small)
+          Button("New Group") { model.startNewGroup() }.buttonStyle(.hoverLink).font(theme.small)
         }
       }
       .padding(.horizontal, 10).padding(.top, 8)
@@ -164,7 +164,7 @@ struct NewChatView: View {
                 } label: {
                   Text("Add a friend to message them")
                 }
-                .buttonStyle(.link).font(theme.small)
+                .buttonStyle(.hoverLink).font(theme.small)
               }
               .padding(8)
             } else if friends.isEmpty {
@@ -203,7 +203,7 @@ struct ChatsField: View {
         } label: {
           Image(systemName: "xmark.circle.fill").font(theme.small).foregroundStyle(theme.tertiary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverFill(bleed: 3))
         .accessibilityLabel("Clear")
       }
     }

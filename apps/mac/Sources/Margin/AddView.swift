@@ -25,7 +25,7 @@ struct AddView: View {
                   .frame(width: 30, height: 30).foregroundStyle(.white)
                   .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.inTool))
               }
-              .buttonStyle(.plain).accessibilityLabel("Accept \(handle)")
+              .buttonStyle(.hoverLift).accessibilityLabel("Accept \(handle)")
               .control("accept:\(handle)") { model.request("friend.accept", ["handle": handle]) }
               Button {
                 model.request("friend.decline", ["handle": handle])
@@ -35,7 +35,7 @@ struct AddView: View {
                   .overlay(RoundedRectangle(cornerRadius: theme.controlRadius).strokeBorder(theme.border, lineWidth: theme.borderWidth))
                   .contentShape(Rectangle())
               }
-              .buttonStyle(.plain).accessibilityLabel("Decline \(handle)")
+              .buttonStyle(.hoverFill).accessibilityLabel("Decline \(handle)")
               .control("decline:\(handle)") { model.request("friend.decline", ["handle": handle]) }
             }
           }
@@ -84,7 +84,7 @@ struct HandleField: View {
             .padding(.horizontal, 12).padding(.vertical, 7)
             .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverLift)
         .control("send", press: send)
       }
       if let sent, let result = model.results["friend.request"] {
@@ -146,7 +146,7 @@ struct FindFriends: View {
             if person.requested || asked.contains(person.handle) {
               Text("Requested").font(theme.caption).foregroundStyle(theme.tertiary)
             } else {
-              Button("Add") { add(person) }.buttonStyle(.link)
+              Button("Add") { add(person) }.buttonStyle(.hoverLink)
                 .control("find:\(person.handle)") { add(person) }
             }
           }

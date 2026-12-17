@@ -63,7 +63,7 @@ struct CalloutBubble: View {
       .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(theme.accent, lineWidth: 1.5))
       .contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverLift)
     .accessibilityHint(Text("Opens Margin"))
 
     Group {

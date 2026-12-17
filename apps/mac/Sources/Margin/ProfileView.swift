@@ -136,7 +136,7 @@ struct ProfileView: View {
           .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
           .contentShape(Rectangle())
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.hoverLift)
       NudgeButton(title: name) { big in model.nudge(handle, big: big) }
         .frame(width: 40, height: 28)
         .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.surface))

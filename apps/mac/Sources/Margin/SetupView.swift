@@ -92,7 +92,7 @@ struct SetupView: View {
           .overlay(RoundedRectangle(cornerRadius: theme.controlRadius).strokeBorder(theme.border, lineWidth: theme.borderWidth))
           .contentShape(Rectangle())
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.hoverFill)
     }
   }
 
@@ -141,7 +141,7 @@ struct SetupView: View {
         .frame(maxWidth: .infinity).padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverLift)
   }
 }
 

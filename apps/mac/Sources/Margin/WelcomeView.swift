@@ -103,7 +103,7 @@ struct WelcomeView: View {
       .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(selected ? theme.accent : .clear, lineWidth: 2))
       .contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverLift)
     .accessibilityLabel(Text(title))
     .accessibilityAddTraits(selected ? .isSelected : [])
   }

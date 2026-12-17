@@ -154,7 +154,7 @@ struct AppearanceTiles: View {
         Text(name).font(theme.caption).foregroundStyle(selected ? theme.text : theme.secondary)
       }
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.hoverLift)
     .accessibilityLabel("\(String(localized: name)) appearance")
     .accessibilityAddTraits(selected ? .isSelected : [])
   }
@@ -208,7 +208,7 @@ struct AccentRow: View {
               .overlay(Circle().strokeBorder(.black.opacity(0.15), lineWidth: 0.5))
               .overlay { if selection == accent { Circle().fill(.white).frame(width: 6, height: 6) } }
           }
-          .buttonStyle(.plain)
+          .buttonStyle(.hoverLift)
           .accessibilityLabel("\(String(localized: accent.name)) accent")
           .accessibilityAddTraits(selection == accent ? .isSelected : [])
         }
@@ -245,7 +245,7 @@ struct CornerPicker: View {
               .frame(width: 5, height: 18)
               .padding(5).contentShape(Rectangle())
           }
-          .buttonStyle(.plain)
+          .buttonStyle(.hoverFill)
           .accessibilityLabel(Text(option.name))
           .accessibilityAddTraits(corner == option.id ? .isSelected : [])
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: option.alignment)
@@ -291,7 +291,7 @@ struct ColorRow: View {
             .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(theme.border, lineWidth: 1))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(open ? theme.accent : .clear, lineWidth: 2).padding(-3))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverLift)
         .accessibilityLabel("\(String(localized: label)) colour")
         .control("colour:\(String(localized: label))") {
           open.toggle()
@@ -311,7 +311,7 @@ struct ColorRow: View {
                   .overlay(Circle().strokeBorder(.black.opacity(0.15), lineWidth: 0.5))
                   .overlay(Circle().strokeBorder(theme.accent, lineWidth: color.hex == value ? 2 : 0).padding(-3))
               }
-              .buttonStyle(.plain)
+              .buttonStyle(.hoverLift)
               .accessibilityLabel("#\(value)")
             }
           }
@@ -322,7 +322,7 @@ struct ColorRow: View {
               .frame(width: 76)
               .onSubmit { if let c = Color(hex: hex.uppercased()) { color = c } }
             Spacer()
-            Button("Other…") { ColorPanel.shared.open(color) { color = $0 } }.buttonStyle(.link)
+            Button("Other…") { ColorPanel.shared.open(color) { color = $0 } }.buttonStyle(.hoverLink)
           }
         }
         .padding(.bottom, 8)

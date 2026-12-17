@@ -151,4 +151,38 @@
   #Preview("Message tab · dark") { MessageTab(dark: true, preview: "want to pair on the sync bug after lunch?") }
   #Preview("Message tab · light") { MessageTab(dark: false, preview: "want to pair on the sync bug after lunch?") }
   #Preview("Message tab · name only") { MessageTab(dark: true, preview: nil) }
+
+  // One button of each hover kind; hover them in the canvas's live mode.
+  private struct HoverKinds: View {
+    var dark: Bool
+    var body: some View {
+      let theme = dark ? PreviewData.dark() : PreviewData.light()
+      VStack(alignment: .leading, spacing: 14) {
+        HStack(spacing: 10) {
+          Button {} label: {
+            Image(systemName: "square.and.pencil").font(theme.font(14)).foregroundStyle(theme.secondary)
+              .frame(width: 26, height: 26).contentShape(Rectangle())
+          }
+          .buttonStyle(.hoverFill)
+          Button("Skip") {}.buttonStyle(.hoverFill(bleed: 6)).foregroundStyle(theme.secondary)
+          Button {} label: {
+            Text("Message").font(theme.font(12, bold: true)).foregroundStyle(theme.onAccent)
+              .padding(.horizontal, 14).frame(height: 28)
+              .background(RoundedRectangle(cornerRadius: theme.controlRadius).fill(theme.accent))
+          }
+          .buttonStyle(.hoverLift)
+          Button("Check for Updates") {}.buttonStyle(.hoverLink)
+        }
+        NudgeButton(title: "Maya") { _ in }
+      }
+      .padding(20)
+      .background(theme.background)
+      .environment(\.theme, theme)
+      .environment(PreviewData.model())
+      .preferredColorScheme(dark ? .dark : .light)
+    }
+  }
+
+  #Preview("Button hover · dark") { HoverKinds(dark: true) }
+  #Preview("Button hover · light") { HoverKinds(dark: false) }
 #endif
