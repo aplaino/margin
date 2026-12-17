@@ -98,11 +98,16 @@ import Testing
     }
   }
 
-  // Margin's own alerts show once per burst; macOS gets every message, with one sound.
+  // Margin's own alerts pulse once per burst, and later messages in it update the tab; macOS
+  // gets every message, with one sound.
   @Test func bursts() {
     let recent = now.addingTimeInterval(-29)
     let earlier = now.addingTimeInterval(-31)
-    #expect(decide(lastAlert: recent) == .quiet)
+    let update = decide(lastAlert: recent)
+    #expect(update == .update(Peek(id: "m1", handle: "maya", name: "Maya Chen", preview: "want to pair?")))
+    #expect(!update.loud)
+    #expect(decide(content: "glow", lastAlert: recent) == .quiet)
+    #expect(decide(expanded: true, lastAlert: recent) == .quiet)
     #expect(decide(lastAlert: earlier).loud)
     guard case .notify(let inBurst) = decide(mode: "macos", lastAlert: recent),
       case .notify(let after) = decide(mode: "macos", lastAlert: earlier)
@@ -267,10 +272,10 @@ import Testing
       big, from: nil, mode: "margin", content: "preview", allowed: true, paused: false, reading: false,
       expanded: false, lastAlert: now.addingTimeInterval(-5), now: now)
     #expect(alert == .peek(Peek(id: "n1", handle: "maya", name: "maya", preview: "sent you a very large nudge")))
-    let quiet = Alerts.decide(
+    let small = Alerts.decide(
       nudge, from: nil, mode: "margin", content: "preview", allowed: true, paused: false, reading: false,
       expanded: false, lastAlert: now.addingTimeInterval(-5), now: now)
-    #expect(quiet == .quiet)
+    #expect(small == .update(Peek(id: "n1", handle: "maya", name: "maya", preview: "sent you a nudge")))
   }
 
   // Reported 2026-12-08: messages read, with no alert, before the chat was opened. A chat only

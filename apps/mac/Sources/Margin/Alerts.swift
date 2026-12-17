@@ -19,12 +19,14 @@ enum MessageAlert: Equatable {
   case pulse
   // Margin's own: the strip pulses and the tab slides out beside it.
   case peek(Peek)
+  // Margin's own, later in a burst: the tab shows this newest message, without pulsing again.
+  case update(Peek)
   case notify(NotificationContent)
 
-  // Starts a burst: anything but silence, or a notification without a sound.
+  // Starts a burst: anything but silence, a tab update, or a notification without a sound.
   var loud: Bool {
     switch self {
-    case .quiet: false
+    case .quiet, .update: false
     case .notify(let content): content.sound
     default: true
     }
@@ -71,12 +73,11 @@ enum Alerts {
           body: content == "preview" && !words.isEmpty ? clip(words, 300) : hidden,
           sound: !inBurst))
     }
-    if inBurst { return .quiet }
-    if content == "glow" || expanded { return .pulse }
+    if content == "glow" || expanded { return inBurst ? .quiet : .pulse }
     let line = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
     let words = line.trimmingCharacters(in: .whitespaces)
-    return .peek(
-      Peek(id: id, handle: message.peer, name: name, preview: content == "preview" && !words.isEmpty ? clip(words, 60) : nil))
+    let peek = Peek(id: id, handle: message.peer, name: name, preview: content == "preview" && !words.isEmpty ? clip(words, 60) : nil)
+    return inBurst ? .update(peek) : .peek(peek)
   }
 
   // What they're doing, as they share it with you; nothing when it would only say online or idle.

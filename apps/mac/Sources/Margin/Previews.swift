@@ -130,4 +130,25 @@
   #Preview("Group chat") { Drawer(dark: true) { ChatView(handle: "g:6f1c2d3e-0000-4000-8000-000000000001") } }
   #Preview("Chats with a group") { Drawer(dark: false) { ChatsView() } }
   #Preview("Profile · needs approval") { Drawer(dark: false) { ProfileView(handle: "leo-park") } }
+
+  // The tab beside the strip for a new message, at its real size.
+  private struct MessageTab: View {
+    var dark: Bool
+    var preview: String?
+    var body: some View {
+      let theme = dark ? PreviewData.dark() : PreviewData.light()
+      let model = PreviewData.model()
+      model.peek = Peek(id: "m1", handle: "maya-chen", name: "Maya Chen", preview: preview)
+      return PeekView(onOpen: {})
+        .frame(width: 300, height: 48)
+        .padding(20)
+        .environment(\.theme, theme)
+        .environment(model)
+        .preferredColorScheme(dark ? .dark : .light)
+    }
+  }
+
+  #Preview("Message tab · dark") { MessageTab(dark: true, preview: "want to pair on the sync bug after lunch?") }
+  #Preview("Message tab · light") { MessageTab(dark: false, preview: "want to pair on the sync bug after lunch?") }
+  #Preview("Message tab · name only") { MessageTab(dark: true, preview: nil) }
 #endif

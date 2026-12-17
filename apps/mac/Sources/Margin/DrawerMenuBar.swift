@@ -127,11 +127,11 @@ extension DrawerController {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.menuBarVisibilityChanged() }
   }
 
-  // Three pulses for a new message, like the strip: the glow rises and falls over half a
+  // Five pulses for a new message, like the strip: the glow rises and falls over half a
   // second each, drawn at 30 frames a second.
   func pulseMenuBar() {
     guard statusItem != nil else { return }
-    let frames = reduceMotion ? 0 : 45
+    let frames = reduceMotion ? 0 : 75
     for frame in 0...frames {
       let t = Double(frame) / 30
       let glow = frame == frames ? 0 : sin(.pi * (t.truncatingRemainder(dividingBy: 0.5) / 0.5))

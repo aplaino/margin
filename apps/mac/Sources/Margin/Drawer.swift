@@ -18,7 +18,7 @@ final class DrawerController {
   let peekPanel: DrawerPanel
   let peekView: TrackingHostingView<AnyView>
   var peekTimer: Timer?
-  let peekSize = CGSize(width: 250, height: 34)
+  var peekHovered = false
   var stripSize = CGSize(width: 8, height: 32)
   var openTimer: Timer?
   var closeTimer: Timer?
@@ -434,6 +434,9 @@ final class DrawerController {
     }
   }
 
+  // A message gets the taller two-line tab; a friend coming online, the quieter one-line one.
+  var peekSize: CGSize { model.peek?.online == nil ? CGSize(width: 300, height: 48) : CGSize(width: 250, height: 34) }
+
   func peekFrame() -> NSRect {
     // Under the menu bar item, kept on screen.
     if let anchor = menuBarAnchor, let screen {
@@ -487,8 +490,11 @@ final class DrawerController {
     if !peekPanel.isVisible {
       slideIn(peekPanel, to: peekFrame(), duration: 0.36)
       if !model.atTop { strip.orderFrontRegardless() }
+    } else {
+      peekPanel.setFrame(peekFrame(), display: true)
     }
-    schedulePeekHide(after: model.peek?.online == nil ? 4 : 3.5)
+    // A newer message while the pointer is on the tab leaves it out until the pointer leaves.
+    if !peekHovered { schedulePeekHide(after: model.peek?.online == nil ? 8 : 3.5) }
   }
 
   func schedulePeekHide(after seconds: TimeInterval) {
@@ -500,6 +506,7 @@ final class DrawerController {
 
   // Hovering keeps it out; leaving gives you a moment before it goes.
   func peekHover(_ inside: Bool) {
+    peekHovered = inside
     guard model.peek != nil else { return }
     if inside { peekTimer?.invalidate() } else { schedulePeekHide(after: 1.5) }
   }
