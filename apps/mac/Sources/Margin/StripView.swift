@@ -3,7 +3,7 @@ import SwiftUI
 // The always-visible strip: a dot per online friend (● in a tool, ◐ idle) up to the chosen
 // number (Settings → Placement → Dots) and then +N, in one column or a cluster of two (twice
 // as wide, half as tall), and the unread count. A friend with a message waiting has a ring
-// round their dot. A new message pulses it three times. With nobody online and nothing
+// round their dot. A new message pulses it five times. With nobody online and nothing
 // unread it fades to a hairline at the screen edge, back to full while the pointer is on it.
 struct StripView: View {
   @Environment(AppModel.self) private var model
@@ -59,9 +59,9 @@ struct StripView: View {
     .frame(width: width, alignment: model.prefs.edge == "left" ? .leading : .trailing)
     .animation(.easeOut(duration: 0.2), value: quiet)
     .shadow(color: theme.unread.opacity(glow ? 0.9 : 0), radius: glow ? 6 : 0)
-    // Three pulses for a new message.
+    // Five pulses for a new message.
     .onChange(of: model.pulse) {
-      for beat in 0..<3 {
+      for beat in 0..<5 {
         DispatchQueue.main.asyncAfter(deadline: .now() + Double(beat) * 0.5) {
           withAnimation(.easeOut(duration: 0.18)) { glow = true }
         }

@@ -25,11 +25,13 @@ struct PeekView: View {
             PresenceDot(status: status, size: theme.rowDot)
             Text(verbatim: peek.name).font(theme.small).lineLimit(1).fixedSize()
           } else {
-            Circle().fill(theme.unread).frame(width: 7, height: 7)
-            Text(peek.name).font(theme.bodyBold).lineLimit(1).fixedSize()
-          }
-          if let preview = peek.preview, !preview.isEmpty {
-            Text(preview).font(theme.small).foregroundStyle(theme.secondary).lineLimit(1)
+            Circle().fill(theme.unread).frame(width: 8, height: 8)
+            // The name, then the message (or "New message" with Show: Name only).
+            VStack(alignment: .leading, spacing: 2) {
+              Text(peek.name).font(theme.bodyBold).lineLimit(1)
+              Text(peek.preview.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "New message"))
+                .font(theme.small).foregroundStyle(theme.secondary).lineLimit(1)
+            }
           }
           Spacer(minLength: 0)
         }
@@ -37,6 +39,7 @@ struct PeekView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .foregroundStyle(theme.text)
         .themeSurface(shape, theme)
+        .overlay { if peek.online == nil { shape.strokeBorder(theme.unread, lineWidth: 1.5) } }
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)

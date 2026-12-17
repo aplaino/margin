@@ -528,8 +528,7 @@ final class AppModel {
     }
   }
 
-  // Paused, a burst from the same friend, or the chat open: it still counts as unread, it just
-  // doesn't call for attention.
+  // Paused or the chat open: it still counts as unread, it just doesn't call for attention.
   private func alert(_ message: ChatMessage, reaction: Reaction? = nil) {
     let now = Date.now
     let from = reaction?.by ?? message.from
@@ -553,6 +552,7 @@ final class AppModel {
     case .peek(let next):
       pulse += 1
       peek = next
+    case .update(let next): peek = next
     case .notify(let content): notifier.post(content)
     }
   }
