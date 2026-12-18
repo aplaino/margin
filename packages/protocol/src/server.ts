@@ -115,6 +115,8 @@ export const ClientFrame = v.variant('t', [
   v.object({ t: v.literal('ack'), id: MessageId }),
   // "I couldn't read your message `id`": the sender starts a new session and sends it again.
   v.object({ t: v.literal('reset'), to: Handle, id: MessageId }),
+  // Answered with a pong, so margind can tell a live connection from one that died unnoticed.
+  v.object({ t: v.literal('ping') }),
 ]);
 export type ClientFrame = v.InferOutput<typeof ClientFrame>;
 
@@ -161,6 +163,7 @@ export const ServerFrame = v.variant('t', [
   v.object({ t: v.literal('groups-changed') }),
   v.object({ t: v.literal('prekeys-low'), remaining: Count }),
   v.object({ t: v.literal('error'), error: v.pipe(v.string(), v.maxLength(200)) }),
+  v.object({ t: v.literal('pong') }),
 ]);
 export type ServerFrame = v.InferOutput<typeof ServerFrame>;
 

@@ -55,6 +55,11 @@ export function realtime(
     }
     const frame = parsed.output;
 
+    if (frame.t === 'ping') {
+      ws.send(JSON.stringify({ t: 'pong' } satisfies ServerFrame));
+      return;
+    }
+
     if (frame.t === 'presence') {
       if (!limits.presence(me.id)) return;
       const entry = online.get(me.id);

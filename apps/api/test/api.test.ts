@@ -397,6 +397,13 @@ describe('presence', () => {
     m.send({ t: 'presence', presence: { status: 'online', at: 1 } });
     expect(await m.unexpected((f) => f.t === 'error')).toEqual([]);
   });
+
+  test('a ping is answered with a pong', async () => {
+    const maya = await api.user('maya');
+    const m = await maya.connect();
+    m.send({ t: 'ping' });
+    expect(await m.next((f) => f.t === 'pong')).toEqual({ t: 'pong' });
+  });
 });
 
 describe('resend requests', () => {
